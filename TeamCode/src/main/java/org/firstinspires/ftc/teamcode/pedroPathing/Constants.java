@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.pedroPathing;
 
+import com.pedropathing.control.FilteredPIDFCoefficients;
 import com.pedropathing.control.PIDFCoefficients;
+import com.pedropathing.control.PIDFController;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.FollowerConstants;
 import com.pedropathing.ftc.FollowerBuilder;
@@ -19,9 +21,14 @@ public class Constants {
             .forwardZeroPowerAcceleration(-38.4f)
             .lateralZeroPowerAcceleration(-46.2f)
             .useSecondaryTranslationalPIDF(true)
-            .useSecondaryDrivePIDF(true)
-            .useSecondaryHeadingPIDF(true)
-            .translationalPIDFCoefficients(new PIDFCoefficients(0.05, 0, 0.01, 0));
+            .useSecondaryDrivePIDF(false)
+            .useSecondaryHeadingPIDF(false)
+            .translationalPIDFCoefficients(new PIDFCoefficients(0.08f, 0f, 0.01f, 0f))
+            .secondaryTranslationalPIDFCoefficients(new PIDFCoefficients(0.0f, 0.0f, 0.02f, 0.0f))
+            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.1, 0.0, 0.02, 0.0,0))
+            .headingPIDFCoefficients(new PIDFCoefficients(0.07f, 0.0f, 0.07f, 0.5f));
+//            .secondaryHeadingPIDFCoefficients(new PIDFCoefficients(0.02,0.01,0.02,0));
+
 
     public static MecanumConstants driveConstants = new MecanumConstants()
             .maxPower(1)
