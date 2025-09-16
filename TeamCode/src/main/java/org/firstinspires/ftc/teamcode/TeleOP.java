@@ -33,6 +33,11 @@ public class TeleOP extends LinearOpMode {
         DcMotorEx intake = hardwareMap.get(DcMotorEx.class, "intake");
         Servo gate = hardwareMap.servo.get("gate");
         CRServo helper = hardwareMap.get(CRServo.class,"helper");
+        frontLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backLeftMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        frontRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        backRightMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+
 
         frontLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         backLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
@@ -97,9 +102,9 @@ public class TeleOP extends LinearOpMode {
 
     // --- ROBOT-CENTRIC DRIVE ---
     private void driveRobotCentric(DcMotor lf, DcMotor lb, DcMotor rf, DcMotor rb) {
-        double y = gamepad1.left_stick_y;
-        double x = -gamepad1.left_stick_x;
-        double rx = -gamepad1.right_stick_x;
+        double y = -gamepad1.left_stick_y;
+        double x = gamepad1.left_stick_x;
+        double rx = gamepad1.right_stick_x;
 
         double frontLeftPower = y + x + rx;
         double frontRightPower = y - x - rx;

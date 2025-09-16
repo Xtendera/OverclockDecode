@@ -15,6 +15,8 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
+import javax.annotation.processing.Filer;
+
 public class Constants {
     public static FollowerConstants followerConstants = new FollowerConstants()
             .mass(4.99f)
@@ -26,7 +28,9 @@ public class Constants {
             .translationalPIDFCoefficients(new PIDFCoefficients(0.08f, 0f, 0.02f, 0f))
             .secondaryTranslationalPIDFCoefficients(new PIDFCoefficients(0.0f, 0.0f, 0.02f, 0.0f))
             .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.3, 0.0, 0.04, 0.0,0))
+//            .secondaryDrivePIDFCoefficients(new FilteredPIDFCoefficients(0.0, 0.0, 0.0, 0.0,0.0))
             .headingPIDFCoefficients(new PIDFCoefficients(0.05f, 0.0f, 0.04f, 0.5f));
+
 
 //            .secondaryHeadingPIDFCoefficients(new PIDFCoefficients(0.02,0.01,0.02,0));
 
