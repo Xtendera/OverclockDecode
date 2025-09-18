@@ -886,7 +886,7 @@ class DriveTuner extends OpMode {
     public void start() {
         follower.deactivateAllPIDFs();
         follower.activateDrive();
-        
+
         forwards = follower.pathBuilder()
                 .setGlobalDeceleration()
                 .addPath(new BezierLine(new Pose(0,0), new Pose(DISTANCE,0)))
@@ -1188,17 +1188,10 @@ class Drawing {
     private static final FieldManager panelsField = PanelsField.INSTANCE.getField();
 
     private static final Style robotLook = new Style(
-<<<<<<< HEAD
-            "", "#3F51B5", 0.0
-    );
-    private static final Style historyLook = new Style(
-            "", "#4CAF50", 0.0
-=======
             "", "#3F51B5", 0.75
     );
     private static final Style historyLook = new Style(
             "", "#4CAF50", 0.75
->>>>>>> upstream
     );
 
     /**
