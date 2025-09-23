@@ -20,12 +20,15 @@ public class Constants {
             .mass(4.99f)
             .forwardZeroPowerAcceleration(-38.1855f)
             .lateralZeroPowerAcceleration(-49.6466f)
+            .useSecondaryHeadingPIDF(false)
             .useSecondaryDrivePIDF(false)
             .useSecondaryTranslationalPIDF(true)
             .translationalPIDFCoefficients(new PIDFCoefficients(0.07f,0f,0.01f,0f))
             .secondaryTranslationalPIDFCoefficients(new PIDFCoefficients(0.025,0,0.0,0))
             .headingPIDFCoefficients(new PIDFCoefficients(0.85f,0f,0.04f,0.0f))
-            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.01,0,0,0,0))
+//            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.1,0.0,0.01,0.6,0.0))
+            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.05,0,0,0.6,0.03))
+//            .secondaryDrivePIDFCoefficients(new FilteredPIDFCoefficients(0.1,0,0.01,0.6,0.01))
             ;
 
     public static MecanumConstants driveConstants = new MecanumConstants()

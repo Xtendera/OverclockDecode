@@ -884,19 +884,19 @@ class DriveTuner extends OpMode {
 
     @Override
     public void start() {
-        follower.deactivateAllPIDFs();
+//        follower.deactivateAllPIDFs();
         follower.activateDrive();
 
         forwards = follower.pathBuilder()
                 .setGlobalDeceleration()
-                .addPath(new BezierLine(new Pose(0,0), new Pose(DISTANCE,0)))
-                .setConstantHeadingInterpolation(0)
+                .addPath(new BezierLine(new Pose(0,0, Math.toRadians(0)), new Pose(DISTANCE,0, Math.toRadians(0))))
+                .setLinearHeadingInterpolation(follower.getHeading(), Math.toRadians(0))
                 .build();
 
         backwards = follower.pathBuilder()
                 .setGlobalDeceleration()
-                .addPath(new BezierLine(new Pose(DISTANCE,0), new Pose(0,0)))
-                .setConstantHeadingInterpolation(0)
+                .addPath(new BezierLine(new Pose(DISTANCE,0, Math.toRadians(0)), new Pose(0,0, Math.toRadians(0))))
+                .setLinearHeadingInterpolation(follower.getHeading(), Math.toRadians(0))
                 .build();
 
         follower.followPath(forwards);
