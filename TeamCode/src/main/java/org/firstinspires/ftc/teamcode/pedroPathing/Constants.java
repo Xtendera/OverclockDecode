@@ -27,7 +27,7 @@ public class Constants {
             .secondaryTranslationalPIDFCoefficients(new PIDFCoefficients(0.025,0,0.0,0))
             .headingPIDFCoefficients(new PIDFCoefficients(0.85f,0f,0.04f,0.0f))
 //            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.1,0.0,0.01,0.6,0.0))
-            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.05,0,0,0.6,0.03))
+            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.35,0.8,0.05,0.6,0.05))
 //            .secondaryDrivePIDFCoefficients(new FilteredPIDFCoefficients(0.1,0,0.01,0.6,0.01))
             ;
 
