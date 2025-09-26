@@ -36,26 +36,23 @@ public class TestRC extends LinearOpMode {
 
         while (opModeIsActive()) {
             // Robot-centric drive
-            double y = -gamepad1.left_stick_y; // Forward/back
-            double x = gamepad1.left_stick_x;  // Strafe
-            double rx = gamepad1.right_stick_x; // Rotation
+            double y = -gamepad1.left_stick_y; // Remember, Y stick value is reversed
+            double x = gamepad1.left_stick_x * 1.1; // Counteract imperfect strafing
+            double rx = gamepad1.right_stick_x;
 
-            // Mecanum drive formula
-            double frontLeftPower  = y + x + rx;
-            double backLeftPower   = y - x + rx;
-            double frontRightPower = y - x - rx;
-            double backRightPower  = y + x - rx;
+            // Denominator is the largest motor power (absolute value) or 1
+            // This ensures all the powers maintain the same ratio,
+            // but only if at least one is out of the range [-1, 1]
+            double denominator = Math.max(Math.abs(y) + Math.abs(x) + Math.abs(rx), 1);
+            double frontLeftPower = (y + x + rx) / denominator;
+            double backLeftPower = (y - x + rx) / denominator;
+            double frontRightPower = (y - x - rx) / denominator;
+            double backRightPower = (y + x - rx) / denominator;
 
-            // Normalize powers so no value exceeds 1.0
-            double max = Math.max(1.0, Math.abs(frontLeftPower));
-            max = Math.max(max, Math.abs(backLeftPower));
-            max = Math.max(max, Math.abs(frontRightPower));
-            max = Math.max(max, Math.abs(backRightPower));
-
-            frontLeft.setPower(frontLeftPower / max);
-            backLeft.setPower(backLeftPower / max);
-            frontRight.setPower(frontRightPower / max);
-            backRight.setPower(backRightPower / max);
+            frontLeft.setPower(frontLeftPower);
+            backLeft.setPower(backLeftPower);
+            frontRight.setPower(frontRightPower);
+            backRight.setPower(backRightPower);
 
             telemetry.addData("FL", frontLeftPower);
             telemetry.addData("FR", frontRightPower);

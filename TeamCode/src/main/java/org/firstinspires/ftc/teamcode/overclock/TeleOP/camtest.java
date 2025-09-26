@@ -32,7 +32,7 @@ import java.util.List;
  * 3. Use Dpad Up/Down to adjust alignment threshold
  * 4. Integration methods available for autonomous use
  */
-@TeleOp(name = "AprilTag Center Detection v5 (FINAL)", group = "Vision")
+@TeleOp(name = "april tag alignment test", group = "Vision")
 public class camtest extends OpMode {
 
     // Vision components
