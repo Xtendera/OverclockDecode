@@ -214,7 +214,7 @@ public class camtest extends OpMode {
         boolean currentDpadUp = gamepad1.dpad_up;
         boolean currentDpadDown = gamepad1.dpad_down;
 
-        // Increase threshold (more forgiving alignment)
+        // Increase threshiold (more forgiving alignment)
         if (currentDpadUp && !lastDpadUp) {
             centerThreshold = Math.min(MAX_THRESHOLD, centerThreshold + THRESHOLD_STEP);
             telemetry.speak("Threshold increased to " + centerThreshold + " pixels");
@@ -301,6 +301,7 @@ public class camtest extends OpMode {
         } else {
             displayTagDetectionTelemetry();
         }
+        
 
         // Controls and streaming information
         displayControlsTelemetry();

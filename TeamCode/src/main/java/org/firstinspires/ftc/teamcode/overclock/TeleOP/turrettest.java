@@ -16,7 +16,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
 
-@TeleOp(name = "tagtest v2", group = "Competition")
+@TeleOp(name = "AprilTag Turret Tracker v6", group = "Competition")
 public class turrettest extends OpMode {
 
     // Hardware
@@ -44,8 +44,8 @@ public class turrettest extends OpMode {
 
     // State variables
     private double currentPosition = SERVO_CENTER;
-    private int targetTagID = -1;
-    private boolean trackingEnabled = false;
+    private int targetTagID = 12;  // Automatically target tag 12
+    private boolean trackingEnabled = true;  // Start with tracking enabled
 
     // Timing controls
     private ElapsedTime runtime = new ElapsedTime();
@@ -93,8 +93,8 @@ public class turrettest extends OpMode {
         if (detectionTimer.milliseconds() > DETECTION_INTERVAL_MS) {
             processDetections(currentDetections);
 
-            // Auto-track if enabled
-            if (trackingEnabled && targetTagID != -1) {
+            // Auto-track tag 12 if enabled
+            if (trackingEnabled) {
                 autoTrackTarget();
             }
 
@@ -247,9 +247,18 @@ public class turrettest extends OpMode {
         currentAlignment.tagCenterY = tagCenterY;
         currentAlignment.horizontalDiff = horizontalDiff;
         currentAlignment.verticalDiff = tagCenterY - CAMERA_CENTER_Y;
-        currentAlignment.distance = detection.ftcPose.range;
-        currentAlignment.bearing = detection.ftcPose.bearing;
-        currentAlignment.elevation = detection.ftcPose.elevation;
+
+        // Safely get pose data - check for null first
+        if (detection.ftcPose != null) {
+            currentAlignment.distance = detection.ftcPose.range;
+            currentAlignment.bearing = detection.ftcPose.bearing;
+            currentAlignment.elevation = detection.ftcPose.elevation;
+        } else {
+            // Set default values when pose data is not available
+            currentAlignment.distance = 0.0;
+            currentAlignment.bearing = 0.0;
+            currentAlignment.elevation = 0.0;
+        }
 
         // Determine alignment status based on current threshold
         if (Math.abs(horizontalDiff) <= centerThreshold) {
@@ -319,7 +328,14 @@ public class turrettest extends OpMode {
             telemetry.addData("Current Tag", currentAlignment.tagId);
             telemetry.addData("Tag Position", "X: %.0f, Y: %.0f",
                     currentAlignment.tagCenterX, currentAlignment.tagCenterY);
-            telemetry.addData("Distance", "%.1f inches", currentAlignment.distance);
+
+            // Only show distance if pose data is available
+            if (currentAlignment.distance > 0) {
+                telemetry.addData("Distance", "%.1f inches", currentAlignment.distance);
+            } else {
+                telemetry.addData("Distance", "No pose data");
+            }
+
             telemetry.addData("Horizontal Error", "%.1f pixels", currentAlignment.horizontalDiff);
             telemetry.addData("Alignment Quality", "%.1f%%", currentAlignment.alignmentQuality);
 
