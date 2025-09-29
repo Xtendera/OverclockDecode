@@ -234,6 +234,7 @@ public class tagtest extends OpMode {
             return;
         }
 
+
         // Find target tag or use first detection
         AprilTagDetection detection = null;
         if (targetTagID != -1) {
@@ -282,6 +283,9 @@ public class tagtest extends OpMode {
         } else {
             currentAlignment.status = AlignmentStatus.TAG_TO_LEFT;
         }
+
+
+
 
         // Calculate alignment quality percentage
         currentAlignment.alignmentQuality = Math.max(0,
@@ -339,11 +343,12 @@ public class tagtest extends OpMode {
             }
             telemetry.addData("Available Tags", tagIds.toString());
         }
+
         telemetry.addLine();
 
         // Alignment status (using your detailed display logic)
         if (currentAlignment.status == AlignmentStatus.NO_TAG) {
-            telemetry.addData("Status", "🔍 NO TAGS DETECTED");
+            telemetry.addData("Status", "🔍 NO TAGS");
         } else {
             telemetry.addData("Current Tag", currentAlignment.tagId);
             telemetry.addData("Tag Position", "X: %.0f, Y: %.0f",
@@ -371,6 +376,7 @@ public class tagtest extends OpMode {
                     telemetry.addData("Status", "➡️ TRACKING RIGHT");
                     break;
             }
+
         }
         telemetry.addLine();
 
