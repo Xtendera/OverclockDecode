@@ -24,7 +24,6 @@ public class WorkingTagTest extends LinearOpMode {
     private static final int CAMERA_WIDTH = 1280;
     private static final int CAMERA_HEIGHT = 800;
 
-    double CurrentPos = turretServo.getPosition();
 
 
     private static final boolean USE_WEBCAM = true;  // true for webcam, false for phone camera
@@ -38,6 +37,7 @@ public class WorkingTagTest extends LinearOpMode {
 
         initAprilTag();
         turretServo = hardwareMap.servo.get("turret_servo");
+        turretServo.setPosition(0);
 
 
 
@@ -49,10 +49,17 @@ public class WorkingTagTest extends LinearOpMode {
 
         if (opModeIsActive()) {
             while (opModeIsActive()) {
+                List<AprilTagDetection> currentDetections = aprilTag.getDetections();
 
                 telemetryAprilTag();
+                if (!currentDetections.isEmpty()) {
+                    double currentPos = turretServo.getPosition();
+                    double newPos = Math.min(1.0, currentPos + 0.01);
+                    turretServo.setPosition(newPos);
+                }
 
                 // Push telemetry to the Driver Station.
+                telemetry.addData("Servo Pos", turretServo.getPosition());
                 telemetry.update();
 
 
@@ -162,8 +169,7 @@ public class WorkingTagTest extends LinearOpMode {
                 telemetry.addLine(String.format("Center %6.0f %6.0f   (pixels)", detection.center.x, detection.center.y));
             }
             telemetry.addLine("Pos: " + turretServo.getPosition());
-            CurrentPos += 0.01;
-            turretServo.setPosition(CurrentPos);
+
 
 
         }   // end for() loop
