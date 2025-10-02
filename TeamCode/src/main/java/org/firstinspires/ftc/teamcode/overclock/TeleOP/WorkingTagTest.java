@@ -37,7 +37,7 @@ public class WorkingTagTest extends LinearOpMode {
 
         initAprilTag();
         turretServo = hardwareMap.servo.get("turret_servo");
-        turretServo.setPosition(0);
+        turretServo.setPosition(0.5);
 
 
 
@@ -53,14 +53,43 @@ public class WorkingTagTest extends LinearOpMode {
 
                 telemetryAprilTag();
                 if (!currentDetections.isEmpty()) {
-                    double currentPos = turretServo.getPosition();
-                    double newPos = Math.min(1.0, currentPos + 0.01);
-                    turretServo.setPosition(newPos);
+                    for (AprilTagDetection detection:
+                         currentDetections) {
+                        if (detection.id != 20) { // Red is 24
+//                            break;
+                            continue;
+                        }
+//                        double currentPos = turretServo.getPosition();
+//                        double pixelDiff = Math.pow(Math.abs(detection.center.x - ((double) CAMERA_WIDTH / 2)) * ((double) 1 /400), 2);
+//                        if (detection.center.x > (double) CAMERA_WIDTH / 2 && Math.abs(detection.center.x - (double) CAMERA_WIDTH / 2) >= 55f) {
+//                            double newPos = currentPos - (0.005d * pixelDiff);
+//                            turretServo.setPosition(newPos);
+//                        } else if (detection.center.x < (double) CAMERA_WIDTH / 2 && Math.abs(detection.center.x - (double) CAMERA_WIDTH / 2) >= 55f) {
+//                            double newPos = currentPos + (0.005d * pixelDiff);
+//                            turretServo.setPosition(newPos);
+//                        }
+
+                        double currentPos = turretServo.getPosition();
+                        double centerX = (double) CAMERA_WIDTH / 2;
+                        double error = detection.center.x - centerX;
+
+                        // Only move if outside deadzone
+                        if (Math.abs(error) >= 55f) {
+                            double adjustment = error * 0.0001; // Much smaller gain
+                            double newPos = currentPos - adjustment; // Negative because servo direction
+
+                            newPos = Math.max(-1.0, Math.min(1.0, newPos));
+                            turretServo.setPosition(newPos);
+                        }
+                        telemetry.addData("Error", error);
+                        telemetry.addData("Servo Pos", turretServo.getPosition());
+                        telemetry.update();
+                    }
+
                 }
 
                 // Push telemetry to the Driver Station.
-                telemetry.addData("Servo Pos", turretServo.getPosition());
-                telemetry.update();
+
 
 
                 // Save CPU resources; can resume streaming when needed.
@@ -127,7 +156,7 @@ public class WorkingTagTest extends LinearOpMode {
         builder.setCameraResolution(new Size(CAMERA_WIDTH, CAMERA_HEIGHT));
 
         // Enable the RC preview (LiveView).  Set "false" to omit camera monitoring.
-        //builder.enableLiveView(true);
+        builder.enableLiveView(false);
 
         // Set the stream format; MJPEG uses less bandwidth than default YUY2.
         //builder.setStreamFormat(VisionPortal.StreamFormat.YUY2);
