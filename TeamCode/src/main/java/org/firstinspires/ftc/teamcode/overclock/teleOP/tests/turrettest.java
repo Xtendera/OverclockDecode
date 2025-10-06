@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.overclock.TeleOP;
+package org.firstinspires.ftc.teamcode.overclock.teleOP.tests;
 
 import android.util.Size;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -17,7 +17,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import java.util.List;
 
 @TeleOp(name = "AprilTag Turret Tracker v6", group = "Competition")
-public class tagtest extends OpMode {
+public class turrettest extends OpMode {
 
     // Hardware
     private Servo turretServo;
@@ -34,14 +34,7 @@ public class tagtest extends OpMode {
     private static final double SERVO_MIN = 0.0;
     private static final double SERVO_MAX = 1.0;
     private static final double SERVO_CENTER = 0.5;
-    private static final double POSITION_STEP = 0.006;  // Fast step for edge tracking
-    private static final double SLOW_STEP = 0.002;      // Slow step for center tracking
-
-    // Edge detection boundaries
-    private static final double LEFT_EDGE_THRESHOLD = 100.0;    // If tag X < 100, it's leaving left
-    private static final double RIGHT_EDGE_THRESHOLD = 1180.0;  // If tag X > 1180, it's leaving right
-    private static final double CENTER_ZONE_LEFT = 540.0;       // Center zone boundaries
-    private static final double CENTER_ZONE_RIGHT = 740.0;
+    private static final double POSITION_STEP = 0.004;  // Faster tracking
 
     // Alignment settings - adjustable like your original code
     private int centerThreshold = 50; // Default: 50 pixels from center for "aligned" status
@@ -54,16 +47,10 @@ public class tagtest extends OpMode {
     private int targetTagID = 12;  // Automatically target tag 12
     private boolean trackingEnabled = true;  // Start with tracking enabled
 
-    // Edge detection state variables
-    private double lastKnownTagX = CAMERA_CENTER_X;
-    private boolean tagWasVisible = false;
-    private int currentTagStatus = 0; // Use int instead of enum for now
-    private ElapsedTime lastSeenTimer = new ElapsedTime();
-
     // Timing controls
     private ElapsedTime runtime = new ElapsedTime();
     private ElapsedTime detectionTimer = new ElapsedTime();
-    private static final double DETECTION_INTERVAL_MS = 30; // Fast detection for edge tracking
+    private static final double DETECTION_INTERVAL_MS = 50; // Process detections every 50ms
 
     // Detection results
     private AlignmentResult currentAlignment = new AlignmentResult();
@@ -93,7 +80,6 @@ public class tagtest extends OpMode {
     public void start() {
         runtime.reset();
         detectionTimer.reset();
-        lastSeenTimer.reset();
     }
 
     @Override
@@ -107,7 +93,7 @@ public class tagtest extends OpMode {
         if (detectionTimer.milliseconds() > DETECTION_INTERVAL_MS) {
             processDetections(currentDetections);
 
-            // Auto-track tag 12 with edge detection
+            // Auto-track tag 12 if enabled
             if (trackingEnabled) {
                 autoTrackTarget();
             }
@@ -234,7 +220,6 @@ public class tagtest extends OpMode {
             return;
         }
 
-
         // Find target tag or use first detection
         AprilTagDetection detection = null;
         if (targetTagID != -1) {
@@ -284,9 +269,6 @@ public class tagtest extends OpMode {
             currentAlignment.status = AlignmentStatus.TAG_TO_LEFT;
         }
 
-
-
-
         // Calculate alignment quality percentage
         currentAlignment.alignmentQuality = Math.max(0,
                 (1.0 - Math.abs(horizontalDiff) / (CAMERA_WIDTH / 2.0)) * 100);
@@ -321,14 +303,8 @@ public class tagtest extends OpMode {
 
         // Servo status
         telemetry.addData("Servo Position", "%.4f", currentPosition);
-        telemetry.addData("Target Tag ID", targetTagID);
-        telemetry.addData("Tracking Status", currentTagStatus);
-        telemetry.addLine();
-
-        // Edge detection boundaries
-        telemetry.addData("Left Edge Threshold", "< " + LEFT_EDGE_THRESHOLD + " px");
-        telemetry.addData("Center Zone", CENTER_ZONE_LEFT + " to " + CENTER_ZONE_RIGHT + " px");
-        telemetry.addData("Right Edge Threshold", "> " + RIGHT_EDGE_THRESHOLD + " px");
+        telemetry.addData("Target Tag ID", targetTagID == -1 ? "None" : targetTagID);
+        telemetry.addData("Tracking", trackingEnabled ? "ENABLED" : "DISABLED");
         telemetry.addLine();
 
         // Detection info
@@ -343,12 +319,11 @@ public class tagtest extends OpMode {
             }
             telemetry.addData("Available Tags", tagIds.toString());
         }
-
         telemetry.addLine();
 
         // Alignment status (using your detailed display logic)
         if (currentAlignment.status == AlignmentStatus.NO_TAG) {
-            telemetry.addData("Status", "🔍 NO TAGS");
+            telemetry.addData("Status", "🔍 NO TAGS DETECTED");
         } else {
             telemetry.addData("Current Tag", currentAlignment.tagId);
             telemetry.addData("Tag Position", "X: %.0f, Y: %.0f",
@@ -376,7 +351,6 @@ public class tagtest extends OpMode {
                     telemetry.addData("Status", "➡️ TRACKING RIGHT");
                     break;
             }
-
         }
         telemetry.addLine();
 
@@ -386,19 +360,6 @@ public class tagtest extends OpMode {
         telemetry.addData("Manual", "Left stick (when not tracking)");
 
         telemetry.update();
-    }
-
-    // Status enumeration for edge detection
-    public enum TagStatus {
-        SEARCHING,          // Initial state, looking for tag
-        CENTERED,           // Tag in center zone - locked
-        TRACKING_LEFT,      // Tag left of center - gentle correction
-        TRACKING_RIGHT,     // Tag right of center - gentle correction
-        LEAVING_LEFT,       // Tag near/past left edge - aggressive left
-        LEAVING_RIGHT,      // Tag near/past right edge - aggressive right
-        SEARCHING_LEFT,     // Tag lost, continuing left search
-        SEARCHING_RIGHT,    // Tag lost, continuing right search
-        LOST_HOLD          // Tag lost for too long - hold position
     }
 
     // Your alignment classes

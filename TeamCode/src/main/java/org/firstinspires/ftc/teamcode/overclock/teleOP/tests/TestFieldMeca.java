@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.overclock.TeleOP;
+package org.firstinspires.ftc.teamcode.overclock.teleOP.tests;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.IMU;

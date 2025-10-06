@@ -1,9 +1,10 @@
-package org.firstinspires.ftc.teamcode.overclock.TeleOP;
+package org.firstinspires.ftc.teamcode.overclock.teleOP.tests;
 
 import android.util.Size;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
@@ -14,9 +15,10 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
 
-@TeleOp(name = "WorkingTagTest")
-public class WorkingTagTest extends LinearOpMode {
-    private Servo turretServo;
+@TeleOp(name = "CRTurret")
+public class CRTurret extends LinearOpMode {
+    private long lastCycle = System.currentTimeMillis();
+    private CRServo turretServo;
     private AprilTagProcessor aprilTag;
     private VisionPortal visionPortal;
 
@@ -36,8 +38,8 @@ public class WorkingTagTest extends LinearOpMode {
     public void runOpMode() {
 
         initAprilTag();
-        turretServo = hardwareMap.servo.get("turret_servo");
-        turretServo.setPosition(0.5);
+        turretServo = hardwareMap.get(CRServo.class, "turret_servo");
+//        turretServo.setPosition(0.5);
 
 
 
@@ -52,37 +54,40 @@ public class WorkingTagTest extends LinearOpMode {
                 List<AprilTagDetection> currentDetections = aprilTag.getDetections();
 
                 telemetryAprilTag();
+                turretServo.setPower(0);
                 if (!currentDetections.isEmpty()) {
+                    long varvar = System.currentTimeMillis();
+                    telemetry.addData("Cycle Time: ", varvar - lastCycle);
+                    lastCycle = varvar;
                     for (AprilTagDetection detection:
                          currentDetections) {
                         if (detection.id != 20) { // Red is 24
 //                            break;
                             continue;
                         }
-//                        double currentPos = turretServo.getPosition();
-//                        double pixelDiff = Math.pow(Math.abs(detection.center.x - ((double) CAMERA_WIDTH / 2)) * ((double) 1 /400), 2);
-//                        if (detection.center.x > (double) CAMERA_WIDTH / 2 && Math.abs(detection.center.x - (double) CAMERA_WIDTH / 2) >= 55f) {
-//                            double newPos = currentPos - (0.005d * pixelDiff);
-//                            turretServo.setPosition(newPos);
-//                        } else if (detection.center.x < (double) CAMERA_WIDTH / 2 && Math.abs(detection.center.x - (double) CAMERA_WIDTH / 2) >= 55f) {
-//                            double newPos = currentPos + (0.005d * pixelDiff);
-//                            turretServo.setPosition(newPos);
-//                        }
 
-                        double currentPos = turretServo.getPosition();
-                        double centerX = (double) CAMERA_WIDTH / 2;
-                        double error = detection.center.x - centerX;
+                        double TurretPower = Math.abs(detection.center.x - ((double) CAMERA_WIDTH / 2))/600;
+                        ///  distance
+                        if (detection.center.x > (double) CAMERA_WIDTH / 2 && Math.abs(detection.center.x - ((double) CAMERA_WIDTH / 2)) > 60) {
+                            turretServo.setPower(-(Math.pow(TurretPower, 2.0)) * 0.8);
+                        } else if (Math.abs(detection.center.x - ((double) CAMERA_WIDTH / 2)) > 60) {
+                            turretServo.setPower((Math.pow(TurretPower, 2.0)) * 0.8);
+                        }
+
+//                        double currentPos = turretServo.getPosition();
+//                        double centerX = (double) CAMERA_WIDTH / 2;
+//                        double error = detection.center.x - centerX;
 
                         // Only move if outside deadzone
-                        if (Math.abs(error) >= 55f) {
-                            double adjustment = error * 0.0001; // Much smaller gain
-                            double newPos = currentPos - adjustment; // Negative because servo direction
-
-                            newPos = Math.max(-1.0, Math.min(1.0, newPos));
-                            turretServo.setPosition(newPos);
-                        }
-                        telemetry.addData("Error", error);
-                        telemetry.addData("Servo Pos", turretServo.getPosition());
+//                        if (Math.abs(error) >= 55f) {
+//                            double adjustment = error * 0.0001; // Much smaller gain
+//                            double newPos = currentPos - adjustment; // Negative because servo direction
+//
+//                            newPos = Math.max(-1.0, Math.min(1.0, newPos));
+//                            turretServo.setPosition(newPos);
+//                        }
+//                        telemetry.addData("Error", error);
+//                        telemetry.addData("Servo Pos", turretServo.getPosition());
                         telemetry.update();
                     }
 
@@ -159,7 +164,7 @@ public class WorkingTagTest extends LinearOpMode {
         builder.enableLiveView(false);
 
         // Set the stream format; MJPEG uses less bandwidth than default YUY2.
-        //builder.setStreamFormat(VisionPortal.StreamFormat.YUY2);
+        builder.setStreamFormat(VisionPortal.StreamFormat.MJPEG);
 
         // Choose whether or not LiveView stops if no processors are enabled.
         // If set "true", monitor shows solid orange screen if no processors enabled.
@@ -197,7 +202,7 @@ public class WorkingTagTest extends LinearOpMode {
                 telemetry.addLine(String.format("\n==== (ID %d) Unknown", detection.id));
                 telemetry.addLine(String.format("Center %6.0f %6.0f   (pixels)", detection.center.x, detection.center.y));
             }
-            telemetry.addLine("Pos: " + turretServo.getPosition());
+//            telemetry.addLine("Pos: " + turretServo.getPosition());
 
 
 
