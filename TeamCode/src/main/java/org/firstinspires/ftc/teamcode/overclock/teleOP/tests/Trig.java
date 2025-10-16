@@ -39,7 +39,7 @@ public class Trig extends LinearOpMode {
         turretServo = hardwareMap.servo.get("turret_servo");
 
         waitForStart();
-        turretServo.setPosition(0);
+        turretServo.setPosition(0.6);
 //        turretServo.setPosition(0.71);
         while (opModeIsActive()) {
             telemetryAprilTag();
@@ -51,14 +51,16 @@ public class Trig extends LinearOpMode {
                         continue;
                     }
                     double deg = Math.toDegrees(Math.atan2(detection.ftcPose.x , detection.ftcPose.y));
+                    double servoPos = 0.6 + (detection.ftcPose.yaw * (0.71/360));
+                    turretServo.setPosition(servoPos);
 
-                    if (gamepad1.a && !isPressed) {
-                        isPressed = true;
-                        double servoPos = turretServo.getPosition();
-                        // Change servo
-                    } else if (!gamepad1.a && isPressed) {
-                        isPressed = false;
-                    }
+//                    if (gamepad1.a && !isPressed) {
+//                        isPressed = true;
+//
+//                        // Change servo
+//                    } else if (!gamepad1.a && isPressed) {
+//                        isPressed = false;
+//                    }
 
                     telemetry.addData("Rot", deg);
 
