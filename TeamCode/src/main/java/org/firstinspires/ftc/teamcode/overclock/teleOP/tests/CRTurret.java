@@ -15,10 +15,10 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
 
-@TeleOp(name = "CRTurret")
+@TeleOp(name = "Not CRTurret")
 public class CRTurret extends LinearOpMode {
     private long lastCycle = System.currentTimeMillis();
-    private CRServo turretServo;
+    private Servo turretServo;
     private AprilTagProcessor aprilTag;
     private VisionPortal visionPortal;
 
@@ -38,8 +38,8 @@ public class CRTurret extends LinearOpMode {
     public void runOpMode() {
 
         initAprilTag();
-        turretServo = hardwareMap.get(CRServo.class, "turret_servo");
-//        turretServo.setPosition(0.5);
+        turretServo = hardwareMap.servo.get("turret_servo");
+        turretServo.setPosition(0);
 
 
 
@@ -54,7 +54,7 @@ public class CRTurret extends LinearOpMode {
                 List<AprilTagDetection> currentDetections = aprilTag.getDetections();
 
                 telemetryAprilTag();
-                turretServo.setPower(0);
+                turretServo.setPosition(0);
                 if (!currentDetections.isEmpty()) {
                     long varvar = System.currentTimeMillis();
                     telemetry.addData("Cycle Time: ", varvar - lastCycle);
@@ -65,18 +65,31 @@ public class CRTurret extends LinearOpMode {
 //                            break;
                             continue;
                         }
+                        // Calculate how far the detection is from center (normalized)
+                        double TurretPower = Math.abs(detection.center.x - ((double) CAMERA_WIDTH / 2)) / 600;
 
-                        double TurretPower = Math.abs(detection.center.x - ((double) CAMERA_WIDTH / 2))/600;
-                        ///  distance
+                        // Get current servo position
+                        double currentPosition = turretServo.getPosition();
+
+                        // Calculate movement amount (scaled for 0-0.71 range)
+                        double movement = (Math.pow(TurretPower, 2.0)) * 0.8 * 0.71; // Scale by max rotation
+
+                        // Apply deadzone of 60 pixels from center
                         if (detection.center.x > (double) CAMERA_WIDTH / 2 && Math.abs(detection.center.x - ((double) CAMERA_WIDTH / 2)) > 60) {
-                            turretServo.setPower(-(Math.pow(TurretPower, 2.0)) * 0.8);
+                            // Target is to the right, move servo positively
+                            double newPosition = Math.min(currentPosition + movement, 0.71);
+                            turretServo.setPosition(newPosition);
                         } else if (Math.abs(detection.center.x - ((double) CAMERA_WIDTH / 2)) > 60) {
-                            turretServo.setPower((Math.pow(TurretPower, 2.0)) * 0.8);
+                            // Target is to the left, move servo negatively
+                            double newPosition = Math.max(currentPosition - movement, 0.0);
+                            turretServo.setPosition(newPosition);
                         }
+
+
 
 //                        double currentPos = turretServo.getPosition();
 //                        double centerX = (double) CAMERA_WIDTH / 2;
-//                        double error = detection.center.x - centerX;
+//                        double error = ion.center.x - centerX;
 
                         // Only move if outside deadzone
 //                        if (Math.abs(error) >= 55f) {

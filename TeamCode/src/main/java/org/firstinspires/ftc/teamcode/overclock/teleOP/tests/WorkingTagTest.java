@@ -55,7 +55,7 @@ public class WorkingTagTest extends LinearOpMode {
                 if (!currentDetections.isEmpty()) {
                     for (AprilTagDetection detection:
                          currentDetections) {
-                        if (detection.id != 20) { // Red is 24
+                        if (detection.id != 18) { // Red is 24
 //                            break;
                             continue;
                         }
