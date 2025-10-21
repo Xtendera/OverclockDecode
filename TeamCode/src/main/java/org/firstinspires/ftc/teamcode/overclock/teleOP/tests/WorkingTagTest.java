@@ -4,7 +4,8 @@ import android.util.Size;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
@@ -16,13 +17,15 @@ import java.util.List;
 
 @TeleOp(name = "WorkingTagTest")
 public class WorkingTagTest extends LinearOpMode {
-    private Servo turretServo;
+    private DcMotorEx turretServo;
     private AprilTagProcessor aprilTag;
     private VisionPortal visionPortal;
 
 
     private static final int CAMERA_WIDTH = 1280;
     private static final int CAMERA_HEIGHT = 800;
+
+    private static final double ticksPerPixel = 0.15f;
 
 
 
@@ -36,10 +39,8 @@ public class WorkingTagTest extends LinearOpMode {
     public void runOpMode() {
 
         initAprilTag();
-        turretServo = hardwareMap.servo.get("turret_servo");
-        turretServo.setPosition(0.5);
-
-
+        turretServo = hardwareMap.get(DcMotorEx.class, "turret_motor");
+        turretServo.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
         // Wait for the DS start button to be touched.
         telemetry.addData("DS preview on/off", "3 dots, Camera Stream");
@@ -52,21 +53,27 @@ public class WorkingTagTest extends LinearOpMode {
                 List<AprilTagDetection> currentDetections = aprilTag.getDetections();
 
                 telemetryAprilTag();
+                turretServo.setPower(0f);
                 if (!currentDetections.isEmpty()) {
                     for (AprilTagDetection detection:
                          currentDetections) {
-                        if (detection.id != 20) { // Red is 24
+                        if (detection.id != 1) { // Red is 24
 //                            break;
                             continue;
                         }
-                        double currentPos = turretServo.getPosition();
-                        double pixelDiff = Math.pow(Math.abs(detection.center.x - ((double) CAMERA_WIDTH / 2)) * ((double) 1 /400), 2);
+                        double currentPos = turretServo.getCurrentPosition();
+//                        double pixelDiff = Math.pow(Math.abs(detection.center.x - ((double) CAMERA_WIDTH / 2)) * ((double) 1 /400), 2);
+                        double pixelDiff = Math.abs(detection.center.x - ((double) CAMERA_WIDTH / 2));
                         if (detection.center.x > (double) CAMERA_WIDTH / 2 && Math.abs(detection.center.x - (double) CAMERA_WIDTH / 2) >= 55f) {
-                            double newPos = currentPos - (0.005d * pixelDiff);
-                            turretServo.setPosition(newPos);
+                            int newPos = (int) (currentPos + (ticksPerPixel * pixelDiff));
+                            turretServo.setTargetPosition(newPos);
+                            turretServo.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+                            turretServo.setPower(0.4f);
                         } else if (detection.center.x < (double) CAMERA_WIDTH / 2 && Math.abs(detection.center.x - (double) CAMERA_WIDTH / 2) >= 55f) {
-                            double newPos = currentPos + (0.005d * pixelDiff);
-                            turretServo.setPosition(newPos);
+                            int newPos = (int) (currentPos - (ticksPerPixel * pixelDiff));
+                            turretServo.setTargetPosition(newPos);
+                            turretServo.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+                            turretServo.setPower(-0.4f);
                         }
 
 //                        double currentPos = turretServo.getPosition();
@@ -82,7 +89,7 @@ public class WorkingTagTest extends LinearOpMode {
 //                            turretServo.setPosition(newPos);
 //                        }
 //                        telemetry.addData("Error", error);
-                        telemetry.addData("Servo Pos", turretServo.getPosition());
+                        telemetry.addData("Servo Pos", turretServo.getCurrentPosition());
                         telemetry.update();
                     }
 
@@ -159,7 +166,7 @@ public class WorkingTagTest extends LinearOpMode {
         builder.enableLiveView(false);
 
         // Set the stream format; MJPEG uses less bandwidth than default YUY2.
-        //builder.setStreamFormat(VisionPortal.StreamFormat.YUY2);
+        builder.setStreamFormat(VisionPortal.StreamFormat.MJPEG);
 
         // Choose whether or not LiveView stops if no processors are enabled.
         // If set "true", monitor shows solid orange screen if no processors enabled.
@@ -197,7 +204,7 @@ public class WorkingTagTest extends LinearOpMode {
                 telemetry.addLine(String.format("\n==== (ID %d) Unknown", detection.id));
                 telemetry.addLine(String.format("Center %6.0f %6.0f   (pixels)", detection.center.x, detection.center.y));
             }
-            telemetry.addLine("Pos: " + turretServo.getPosition());
+            telemetry.addLine("Pos: " + turretServo.getTargetPosition());
 
 
 
