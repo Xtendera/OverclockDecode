@@ -13,20 +13,25 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 public class Constants {
+
     public static FollowerConstants followerConstants = new FollowerConstants()
+
             .mass(4.99f)
             .forwardZeroPowerAcceleration(-30.464054000599095f)
             .lateralZeroPowerAcceleration(-54.63170357625682f)
             .useSecondaryHeadingPIDF(false)
             .useSecondaryDrivePIDF(false)
             .useSecondaryTranslationalPIDF(false)
-            .translationalPIDFCoefficients(new PIDFCoefficients(0.28f,0f,0.04f,0f))
+            .translationalPIDFCoefficients(new PIDFCoefficients(0.15f,0f,0.02f,0f))
 //            .secondaryTranslationalPIDFCoefficients(new PIDFCoefficients(0.05f,0f,0.01f,0f))
             .headingPIDFCoefficients(new PIDFCoefficients(0.8f,0f,0.05f,0f))
-            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.5,0.3,-0.005,0.3,0.5))
+            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.6,0.08,0.06,0.3,0.01))
+//            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.5,0.3,-0.005,0.3,0.5))
+
             // p = Proportional gain: speed or correcting strength
             // i = integral gain: eliminate steady-state bias
             // d = derivative gain: finds future error from derivative of the error
@@ -50,6 +55,7 @@ public class Constants {
             ;
 
     public static PinpointConstants localizerConstants = new PinpointConstants()
+
             .forwardPodY(6.5f) //13 3/4ths
             .strafePodX(0.472441f)
             .distanceUnit(DistanceUnit.INCH)
@@ -58,7 +64,7 @@ public class Constants {
             .forwardEncoderDirection(GoBildaPinpointDriver.EncoderDirection.FORWARD)
             .strafeEncoderDirection(GoBildaPinpointDriver.EncoderDirection.FORWARD);
 
-    public static PathConstraints pathConstraints = new PathConstraints(0.99, 100, 1, 1);
+    public static PathConstraints pathConstraints = new PathConstraints(0.99, 100, 3.5, 1);
 
     public static Follower createFollower(HardwareMap hardwareMap) {
         return new FollowerBuilder(followerConstants, hardwareMap)
