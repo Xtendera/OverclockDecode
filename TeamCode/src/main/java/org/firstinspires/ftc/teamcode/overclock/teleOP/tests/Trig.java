@@ -32,7 +32,7 @@ public class Trig extends LinearOpMode {
      */
 
     private double lastServoPos = 0.6;
-//    private static final double SMOOTHING = 0.3; // Adjust 0.1-0.5
+    //    private static final double SMOOTHING = 0.3; // Adjust 0.1-0.5
     @Override
     public void runOpMode() throws InterruptedException {
         boolean isPressed = false;
