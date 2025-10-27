@@ -52,6 +52,7 @@ public class Constants {
             .rightRearMotorDirection(DcMotorSimple.Direction.FORWARD)
             .xVelocity(83.7192853792446f)
             .yVelocity(69.11274346779652f)
+            .useBrakeModeInTeleOp(true)
             ;
 
     public static PinpointConstants localizerConstants = new PinpointConstants()
