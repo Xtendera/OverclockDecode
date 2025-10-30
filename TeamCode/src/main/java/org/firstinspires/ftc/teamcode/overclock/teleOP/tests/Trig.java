@@ -31,8 +31,10 @@ public class Trig extends LinearOpMode {
      * The variable to store our instance of the AprilTag processor.
      */
 
+    private double lastServoPos = 0.6;
+//    private static final double SMOOTHING = 0.3; // Adjust 0.1-0.5
     @Override
-    public void runOpMode() {
+    public void runOpMode() throws InterruptedException {
         boolean isPressed = false;
         initAprilTag();
 
@@ -41,6 +43,7 @@ public class Trig extends LinearOpMode {
         waitForStart();
         turretServo.setPosition(0.6);
 //        turretServo.setPosition(0.71);
+
         while (opModeIsActive()) {
             telemetryAprilTag();
             List<AprilTagDetection> currentDetections = aprilTag.getDetections();
@@ -50,9 +53,20 @@ public class Trig extends LinearOpMode {
                     if (detection.id != 20) { // Red is 24
                         continue;
                     }
-                    double deg = Math.toDegrees(Math.atan2(detection.ftcPose.x , detection.ftcPose.y));
-                    double servoPos = 0.6 + (detection.ftcPose.yaw * (0.71/360));
-                    turretServo.setPosition(servoPos);
+                    double targetPos = 0.6 + (detection.ftcPose.yaw/ 180.0) * 0.355; // 0.71/2 = 0.355
+
+                    // Clamp to valid servo range
+                    targetPos = Math.max(0.0, Math.min(1.0, targetPos));
+
+                    // Smooth the movement (exponential moving average)
+//                    double servoPos = lastServoPos + SMOOTHING * (targetPos - lastServoPos);
+//                    lastServoPos = servoPos;
+
+                    turretServo.setPosition(targetPos);
+//
+                    telemetry.addData("Yaw", detection.ftcPose.yaw);
+                    telemetry.addData("Target Pos", targetPos);
+//                    telemetry.addData("Actual Pos", servoPos);
 
 //                    if (gamepad1.a && !isPressed) {
 //                        isPressed = true;
@@ -62,7 +76,7 @@ public class Trig extends LinearOpMode {
 //                        isPressed = false;
 //                    }
 
-                    telemetry.addData("Rot", deg);
+                    telemetry.addData("Rot", Math.toDegrees(Math.atan2(detection.ftcPose.x, detection.ftcPose.y)));
 
                     telemetry.update();
                 }
@@ -73,6 +87,7 @@ public class Trig extends LinearOpMode {
             } else if (gamepad1.left_trigger > 0.5) {
                 turretServo.setPosition(0.71);
             }
+//            Thread.sleep(1000);
             telemetry.update();
         }
     }
@@ -93,7 +108,7 @@ public class Trig extends LinearOpMode {
                 // == CAMERA CALIBRATION ==
                 // If you do not manually specify calibration parameters, the SDK will attempt
                 // to load a predefined calibration for your camera.
-                //.setLensIntrinsics(578.272, 578.272, 402.145, 221.506)
+                .setLensIntrinsics(918.258, 918.258, 628.026, 393.736)
                 // ... these parameters are fx, fy, cx, cy.
 
                 .build();
