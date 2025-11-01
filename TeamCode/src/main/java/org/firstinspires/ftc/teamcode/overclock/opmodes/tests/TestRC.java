@@ -1,7 +1,6 @@
-package org.firstinspires.ftc.teamcode.overclock.teleOP.tests;
+package org.firstinspires.ftc.teamcode.overclock.opmodes.tests;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
 //@TeleOp(name = "RobotCentricDrive", group = "Linear Opmode")

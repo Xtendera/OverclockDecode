@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.overclock.teleOP.tests;
+package org.firstinspires.ftc.teamcode.overclock.opmodes.tests;
 
 import com.bylazar.gamepad.GamepadManager;
 import com.bylazar.gamepad.PanelsGamepad;

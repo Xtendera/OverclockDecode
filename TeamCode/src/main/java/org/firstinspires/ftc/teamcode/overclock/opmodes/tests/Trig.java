@@ -1,9 +1,8 @@
-package org.firstinspires.ftc.teamcode.overclock.teleOP.tests;
+package org.firstinspires.ftc.teamcode.overclock.opmodes.tests;
 
 import android.util.Size;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
