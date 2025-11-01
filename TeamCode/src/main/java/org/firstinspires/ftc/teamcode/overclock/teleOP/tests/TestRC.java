@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
-@TeleOp(name = "RobotCentricDrive", group = "Linear Opmode")
+//@TeleOp(name = "RobotCentricDrive", group = "Linear Opmode")
 public class TestRC extends LinearOpMode {
 
     // Declare motors

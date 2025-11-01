@@ -14,7 +14,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
 
-@TeleOp(name = "Trig Test")
+//@TeleOp(name = "Trig Test")
 public class Trig extends LinearOpMode {
     private Servo turretServo;
     private AprilTagProcessor aprilTag;

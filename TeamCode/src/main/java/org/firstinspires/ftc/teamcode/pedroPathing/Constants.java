@@ -20,16 +20,17 @@ public class Constants {
 
     public static FollowerConstants followerConstants = new FollowerConstants()
 
-            .mass(4.99f)
-            .forwardZeroPowerAcceleration(-30.464054000599095f)
-            .lateralZeroPowerAcceleration(-54.63170357625682f)
-            .useSecondaryHeadingPIDF(false)
+            .mass(8f)
+            .forwardZeroPowerAcceleration(-29.76859d)
+            .lateralZeroPowerAcceleration(-64.90133d)
+            .useSecondaryHeadingPIDF(true)
             .useSecondaryDrivePIDF(false)
             .useSecondaryTranslationalPIDF(false)
-            .translationalPIDFCoefficients(new PIDFCoefficients(0.15f,0f,0.02f,0f))
-//            .secondaryTranslationalPIDFCoefficients(new PIDFCoefficients(0.05f,0f,0.01f,0f))
-            .headingPIDFCoefficients(new PIDFCoefficients(0.8f,0f,0.05f,0f))
-            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.6,0.08,0.06,0.3,0.01))
+            .translationalPIDFCoefficients(new PIDFCoefficients(0.28f,0f,0.03f,0f))
+//            .secondaryTranslationalPIDFCoefficients(new PIDFCoefficients(0f,0f,0.02f,0f))
+            .headingPIDFCoefficients(new PIDFCoefficients(1.2f,0f,0f,0f))
+            .secondaryHeadingPIDFCoefficients(new PIDFCoefficients(0.1f, 0f, 0f, 0f))
+            .drivePIDFCoefficients(new FilteredPIDFCoefficients(1f,0,0,0.3f,0f))
 //            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.5,0.3,-0.005,0.3,0.5))
 
             // p = Proportional gain: speed or correcting strength
@@ -50,9 +51,9 @@ public class Constants {
             .leftRearMotorDirection(DcMotorSimple.Direction.REVERSE)
             .rightFrontMotorDirection(DcMotorSimple.Direction.FORWARD)
             .rightRearMotorDirection(DcMotorSimple.Direction.FORWARD)
-            .xVelocity(83.7192853792446f)
-            .yVelocity(69.11274346779652f)
-            .useBrakeModeInTeleOp(true)
+            .xVelocity(75.22648d)
+            .yVelocity(57.68244d)
+//            .useBrakeModeInTeleOp(true)
             ;
 
     public static PinpointConstants localizerConstants = new PinpointConstants()
@@ -65,7 +66,7 @@ public class Constants {
             .forwardEncoderDirection(GoBildaPinpointDriver.EncoderDirection.FORWARD)
             .strafeEncoderDirection(GoBildaPinpointDriver.EncoderDirection.FORWARD);
 
-    public static PathConstraints pathConstraints = new PathConstraints(0.99, 100, 3.5, 1);
+    public static PathConstraints pathConstraints = new PathConstraints(0.99, 100, 1, 1);
 
     public static Follower createFollower(HardwareMap hardwareMap) {
         return new FollowerBuilder(followerConstants, hardwareMap)

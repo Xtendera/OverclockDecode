@@ -16,7 +16,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
 
-@TeleOp(name = "AprilTag Turret Tracker v6", group = "Competition")
+//@TeleOp(name = "AprilTag Turret Tracker v6", group = "Competition")
 public class turrettest extends OpMode {
 
     // Hardware

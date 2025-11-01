@@ -17,6 +17,10 @@ apply from: '../build.dependencies.gradle'
 apply plugin: 'dev.frozenmilk.sinister.sloth.load'
 
 android {
+    compileSdk 36
+    defaultConfig {
+        minSdk 24
+    }
     namespace = 'org.firstinspires.ftc.teamcode'
 
     packagingOptions {
@@ -45,4 +49,6 @@ repositories {
 dependencies {
     implementation project(':FtcRobotController')
     implementation("dev.frozenmilk.sinister:Sloth:0.2.4")
+    implementation("org.solverslib:core:0.3.3")
+    implementation("org.solverslib:pedroPathing:0.3.3")
 }

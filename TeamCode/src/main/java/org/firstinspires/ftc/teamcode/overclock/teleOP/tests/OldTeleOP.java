@@ -1,59 +1,61 @@
-package org.firstinspires.ftc.teamcode.overclock.teleOP;
+package org.firstinspires.ftc.teamcode.overclock.teleOP.tests;
 
+import com.bylazar.gamepad.GamepadManager;
+import com.bylazar.gamepad.PanelsGamepad;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
-import com.pedropathing.paths.HeadingInterpolator;
-import com.pedropathing.paths.Path;
 import com.pedropathing.paths.PathChain;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.Gamepad;
 
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 import java.util.function.Supplier;
 
-@TeleOp(name="TeleOP", group = "AAA")
-public class TeleOP extends OpMode {
+//@TeleOp(name="TeleOP", group = "AAA")
+public class OldTeleOP extends OpMode {
+
     private Follower follower;
+    private DcMotor leftFront, rightFront, leftBack, rightBack;
 
     private Supplier<PathChain> pathChain;
     private boolean automatedDrive = false;
 
+    private GamepadManager g1 = PanelsGamepad.INSTANCE.getFirstManager();
+    private GamepadManager g2 = PanelsGamepad.INSTANCE.getSecondManager();
 
-
+    private Gamepad ga1;
+    private Gamepad ga2;
 
     @Override
     public void init() {
         follower = Constants.createFollower(hardwareMap);
         follower.update();
-
-        pathChain = () -> follower.pathBuilder() //Lazy Curve Generation
-                .addPath(new Path(new BezierLine(follower::getPose, new Pose(0, 0))))
-                .setHeadingInterpolation(HeadingInterpolator.linearFromPoint(follower::getHeading, Math.toRadians(0), 0.8))
-                .build();
     }
 
 
     @Override
     public void start() {
-        follower.startTeleopDrive(true);
     }
 
     @Override
     public void loop() {
         follower.update();
+
+        ga1 = g1.asCombinedFTCGamepad(gamepad1);
+        ga2 = g2.asCombinedFTCGamepad(gamepad2);
         if (!automatedDrive) {
             follower.setTeleOpDrive(
-                    -gamepad1.left_stick_y,
-                    -gamepad1.left_stick_x,
-                    -gamepad1.right_stick_x,
+                    -ga1.left_stick_y,
+                    -ga1.left_stick_x,
+                    -ga1.right_stick_x,
                     false // Robot Centric
             );
         }
 
         if (gamepad1.aWasPressed()) {
-            follower.followPath(pathChain.get(), 1f, true);
+            follower.followPath(pathChain.get(), true);
             automatedDrive = true;
         }
 
@@ -63,7 +65,8 @@ public class TeleOP extends OpMode {
 //            automatedDrive = false;
         }
 
-        if (automatedDrive && gamepad1.bWasPressed()) {
+        //follower.getVelocity().getMagnitude() < 0.5f ||
+        if (automatedDrive && (gamepad1.bWasPressed())) {
             follower.startTeleopDrive(true);
             automatedDrive = false;
         }

@@ -15,7 +15,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
 
-@TeleOp(name = "Not CRTurret")
+//@TeleOp(name = "Not CRTurret")
 public class CRTurret extends LinearOpMode {
     private long lastCycle = System.currentTimeMillis();
     private Servo turretServo;

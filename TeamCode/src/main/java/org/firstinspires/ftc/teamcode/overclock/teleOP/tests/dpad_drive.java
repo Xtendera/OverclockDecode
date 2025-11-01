@@ -4,7 +4,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 
-@TeleOp(name = "dpad drive", group = "Linear Opmode")
+//@TeleOp(name = "dpad drive", group = "Linear Opmode")
 public class dpad_drive extends LinearOpMode {
 
     // Declare motors
