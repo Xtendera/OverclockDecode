@@ -10,6 +10,7 @@ import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.overclock.commands.FlipperCommand;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
@@ -42,10 +43,9 @@ public class TeleOpFull extends CommandOpMode {
         );
 
         driver.getGamepadButton(GamepadKeys.Button.A).whenPressed(
-                new InstantCommand(() -> robot.flipperServo.set(0.5f))
-        );
-        driver.getGamepadButton(GamepadKeys.Button.B).whenPressed(
-                new InstantCommand(() -> robot.flipperServo.set(0.8f))
+                new FlipperCommand()
+        ).whenReleased(
+                new InstantCommand(() -> robot.shooter.setFlipper(MConstants.FLIPPER_DOWN))
         );
 
         Trigger leftTrigger = new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.02f);
@@ -71,6 +71,8 @@ public class TeleOpFull extends CommandOpMode {
         }
 
         telemetry.addData("Flipper Position", robot.flipperServo.getRawPosition());
+        telemetry.addData("Shooter Velocity", robot.shooterMotor.getVelocity());
+        telemetry.addData("Target Velocity", MConstants.MAX_SHOOTER_TPS);
         updateTelemetry(telemetry);
         super.run();
     }

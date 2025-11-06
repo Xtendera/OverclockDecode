@@ -13,7 +13,7 @@ public class Shooter extends SubsystemBase {
 
     public void setShooterVel(long shooterTPS) {
         currVel = shooterTPS;
-        robot.shooterMotor.set(Math.min(Math.max(shooterTPS, 0), MConstants.MAX_SHOOTER_TPS));
+        robot.shooterMotor.setVelocity(Math.min(Math.max(shooterTPS, 0), MConstants.MAX_SHOOTER_TPS));
     }
 
     public void toggleShooter() {
@@ -27,5 +27,9 @@ public class Shooter extends SubsystemBase {
             robot.shooterMotor.stopMotor();
             currVel = 0;
         }
+    }
+
+    public void setFlipper(Double pos) {
+        robot.flipperServo.set(pos);
     }
 }
