@@ -17,10 +17,6 @@ apply from: '../build.dependencies.gradle'
 apply plugin: 'dev.frozenmilk.sinister.sloth.load'
 
 android {
-    compileSdk 36
-    defaultConfig {
-        minSdk 24
-    }
     namespace = 'org.firstinspires.ftc.teamcode'
 
     packagingOptions {

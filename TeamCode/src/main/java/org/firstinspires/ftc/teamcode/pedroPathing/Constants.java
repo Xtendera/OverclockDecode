@@ -5,7 +5,6 @@ import com.pedropathing.control.PIDFCoefficients;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.FollowerConstants;
 import com.pedropathing.ftc.FollowerBuilder;
-import com.pedropathing.ftc.drivetrains.Mecanum;
 import com.pedropathing.ftc.drivetrains.MecanumConstants;
 import com.pedropathing.ftc.localization.constants.PinpointConstants;
 import com.pedropathing.paths.PathConstraints;
@@ -13,33 +12,23 @@ import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 public class Constants {
-
     public static FollowerConstants followerConstants = new FollowerConstants()
+            .mass(12.247d)
+            .forwardZeroPowerAcceleration(-25.9916662631d) // -26.062202620740116 -25.74176048236893 -26.171035686288253
+            .lateralZeroPowerAcceleration(-63.422250029d)
+            .translationalPIDFCoefficients(new PIDFCoefficients(0.1f, 0f, 0.01f, 0.0f))
+            .headingPIDFCoefficients(new PIDFCoefficients(1.0f, 0.0f, 0.03f, 0.0f))
+            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.3f, 0.03f, 0.04f, 0.6f, 0.0f))
+//            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.5f, 0.3f, 0.00f, 0.3f, 0.05f))
 
-            .mass(8f)
-            .forwardZeroPowerAcceleration(-29.76859d)
-            .lateralZeroPowerAcceleration(-64.90133d)
-            .useSecondaryHeadingPIDF(true)
             .useSecondaryDrivePIDF(false)
-            .useSecondaryTranslationalPIDF(false)
-            .translationalPIDFCoefficients(new PIDFCoefficients(0.28f,0f,0.03f,0f))
-//            .secondaryTranslationalPIDFCoefficients(new PIDFCoefficients(0f,0f,0.02f,0f))
-            .headingPIDFCoefficients(new PIDFCoefficients(1.2f,0f,0f,0f))
-            .secondaryHeadingPIDFCoefficients(new PIDFCoefficients(0.1f, 0f, 0f, 0f))
-            .drivePIDFCoefficients(new FilteredPIDFCoefficients(1f,0,0,0.3f,0f))
-//            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.5,0.3,-0.005,0.3,0.5))
-
-            // p = Proportional gain: speed or correcting strength
-            // i = integral gain: eliminate steady-state bias
-            // d = derivative gain: finds future error from derivative of the error
-            // t = time interval "a larger T means more weight on past derivative values (more smoothing, slower response to change), whereas a smaller T means the derivative term is more "fresh"
-            // f = feed forward or friction: "applies a minimum power output to the motors to compensate for the friction between the motors, wheels"
-//            .secondaryDrivePIDFCoefficients(new FilteredPIDFCoefficients(0.1,0,0.01,0.6,0.01))
+            .secondaryDrivePIDFCoefficients(new FilteredPIDFCoefficients(0.1f, 0.0f, 0.01f, 0.6f, 0.0f))
             ;
+
+    public static PathConstraints pathConstraints = new PathConstraints(0.99, 100, 2.1f, 1.2f);
 
     public static MecanumConstants driveConstants = new MecanumConstants()
             .maxPower(1)
@@ -51,14 +40,11 @@ public class Constants {
             .leftRearMotorDirection(DcMotorSimple.Direction.REVERSE)
             .rightFrontMotorDirection(DcMotorSimple.Direction.FORWARD)
             .rightRearMotorDirection(DcMotorSimple.Direction.FORWARD)
-            .xVelocity(75.22648d)
-            .yVelocity(57.68244d)
-//            .useBrakeModeInTeleOp(true)
-            ;
+            .xVelocity(84.55169d) // 85.30513637272392 84.68011330431841 83.66982575664369
+            .yVelocity(63.610491d); // 63.71409594918801 63.631969061423476  63.48540827233022
 
     public static PinpointConstants localizerConstants = new PinpointConstants()
-
-            .forwardPodY(6.5f) //13 3/4ths
+            .forwardPodY(6.5f)
             .strafePodX(0.472441f)
             .distanceUnit(DistanceUnit.INCH)
             .hardwareMapName("pinpoint")
@@ -66,14 +52,11 @@ public class Constants {
             .forwardEncoderDirection(GoBildaPinpointDriver.EncoderDirection.FORWARD)
             .strafeEncoderDirection(GoBildaPinpointDriver.EncoderDirection.FORWARD);
 
-    public static PathConstraints pathConstraints = new PathConstraints(0.99, 100, 1, 1);
-
     public static Follower createFollower(HardwareMap hardwareMap) {
         return new FollowerBuilder(followerConstants, hardwareMap)
                 .pathConstraints(pathConstraints)
                 .mecanumDrivetrain(driveConstants)
                 .pinpointLocalizer(localizerConstants)
-
                 .build();
     }
 }
