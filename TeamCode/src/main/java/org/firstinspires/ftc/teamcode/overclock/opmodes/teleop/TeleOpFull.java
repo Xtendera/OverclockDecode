@@ -1,7 +1,11 @@
 package org.firstinspires.ftc.teamcode.overclock.opmodes.teleop;
 
+import com.bylazar.gamepad.GamepadManager;
+import com.bylazar.gamepad.PanelsGamepad;
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.Gamepad;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.button.GamepadButton;
@@ -17,6 +21,12 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @TeleOp(name = "TeleOpFull")
 public class TeleOpFull extends CommandOpMode {
+    private GamepadManager g1 = PanelsGamepad.INSTANCE.getFirstManager();
+    private GamepadManager g2 = PanelsGamepad.INSTANCE.getSecondManager();
+
+    private Gamepad ga1;
+    private Gamepad ga2;
+
     private final Robot robot = Robot.getInstance();
 
     private Follower follower;
@@ -24,7 +34,20 @@ public class TeleOpFull extends CommandOpMode {
     private GamepadEx driver;
     private GamepadEx operator;
 
+    private Double power = 1.0d;
+
     private boolean isAuto = false;
+
+    double getBatteryVoltage() {
+        double result = Double.POSITIVE_INFINITY;
+        for (VoltageSensor sensor : hardwareMap.voltageSensor) {
+            double voltage = sensor.getVoltage();
+            if (voltage > 0) {
+                result = Math.min(result, voltage);
+            }
+        }
+        return result;
+    }
 
     @Override
     public void initialize() {
@@ -34,12 +57,19 @@ public class TeleOpFull extends CommandOpMode {
         robot.init(hardwareMap);
         follower = Constants.createFollower(hardwareMap);
 
+        ga1 = g1.asCombinedFTCGamepad(gamepad1);
+        ga2 = g2.asCombinedFTCGamepad(gamepad2);
+
         driver = new GamepadEx(gamepad1);
         operator = new GamepadEx(gamepad2);
 
         // Add command triggers here
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(
-                new InstantCommand(() -> robot.shooter.toggleShooter())
+                new InstantCommand(() -> {
+                    robot.shooter.toggleShooter();
+//                    power += 0.01;
+//                    robot.shooter.setPower(power);
+                })
         );
 
         driver.getGamepadButton(GamepadKeys.Button.A).whenPressed(
@@ -65,14 +95,25 @@ public class TeleOpFull extends CommandOpMode {
 
     @Override
     public void run() {
+        // Update controller position from panels
+        ga1 = g1.asCombinedFTCGamepad(gamepad1);
+        ga2 = g2.asCombinedFTCGamepad(gamepad2);
+
         follower.update();
         if (!isAuto) {
             fieldCentricDrive();
         }
+//        Double volts = getBatteryVoltage();
 
         telemetry.addData("Flipper Position", robot.flipperServo.getRawPosition());
-        telemetry.addData("Shooter Velocity", robot.shooterMotor.getVelocity());
+
+        telemetry.addData("Shooter Velocity", robot.shooterMotor.getCorrectedVelocity());
+//        telemetry.addData("Shooter Power", power);
+//        telemetry.addData("kS", (volts - 0.0079) / robot.shooterMotor.getCorrectedVelocity());
+//        telemetry.addData("Shooter Voltage", power / volts);
+//        telemetry.addData("Battery Voltage", volts);
         telemetry.addData("Target Velocity", MConstants.MAX_SHOOTER_TPS);
+        telemetry.addData("Max TPS", robot.shooterMotor.ACHIEVABLE_MAX_TICKS_PER_SECOND);
         updateTelemetry(telemetry);
         super.run();
     }

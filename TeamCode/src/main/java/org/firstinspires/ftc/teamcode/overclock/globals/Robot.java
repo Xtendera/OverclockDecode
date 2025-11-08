@@ -47,8 +47,11 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         BLmotor.setRunMode(Motor.RunMode.RawPower);
         BRmotor.setRunMode(Motor.RunMode.RawPower);
 
-        shooterMotor = new MotorEx(hwMap, "shooter").setCachingTolerance(0.01f);
+        shooterMotor = new MotorEx(hwMap, "shooter"); // .setCachingTolerance(0.01f);
         shooterMotor.setRunMode(Motor.RunMode.VelocityControl);
+//        shooterMotor.setRunMode(Motor.RunMode.RawPower);
+//        shooterMotor.setVeloCoefficients(0.0079f, 0.0056f, 0.0f);
+        shooterMotor.setFeedforwardCoefficients(0.0079f, 0.0056f);
         shooter = new Shooter();
 
         intakeMotor = new MotorEx(hwMap, "intake").setCachingTolerance(0.01f);

@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.overclock.subsystems;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 
@@ -13,7 +14,14 @@ public class Shooter extends SubsystemBase {
 
     public void setShooterVel(long shooterTPS) {
         currVel = shooterTPS;
-        robot.shooterMotor.setVelocity(Math.min(Math.max(shooterTPS, 0), MConstants.MAX_SHOOTER_TPS));
+        robot.shooterMotor.motorEx.setVelocity(Math.min(Math.max(shooterTPS, 0), MConstants.MAX_SHOOTER_TPS));
+//        robot.shooterMotor.motorEx.setVelocity(1500);
+//        robot.shooterMotor.set(1.0f);
+    }
+
+    public void setPower(Double power) {
+//        robot.shooterMotor.setRunMode(Motor.RunMode.RawPower);
+        robot.shooterMotor.set(power);
     }
 
     public void toggleShooter() {
