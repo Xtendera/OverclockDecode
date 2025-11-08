@@ -14,9 +14,9 @@ public class FlipperCommand extends CommandBase {
 
     @Override
     public void initialize() {
-        if (Math.abs(robot.shooterMotor.getVelocity() - MConstants.MAX_SHOOTER_TPS) <= MConstants.SHOOTER_TPS_THRESHOLD) {
+//        if (Math.abs(robot.shooterMotor.getVelocity() - MConstants.MAX_SHOOTER_TPS) <= MConstants.SHOOTER_TPS_THRESHOLD) {
             robot.intake.stopIntake();
             robot.shooter.setFlipper(MConstants.FLIPPER_UP);
-        }
+//        }
     }
 }

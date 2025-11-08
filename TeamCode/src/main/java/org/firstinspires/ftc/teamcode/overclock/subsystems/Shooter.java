@@ -19,13 +19,16 @@ public class Shooter extends SubsystemBase {
 //        robot.shooterMotor.set(1.0f);
     }
 
+    public long getCurrVel() {
+        return currVel;
+    }
     public void setPower(Double power) {
 //        robot.shooterMotor.setRunMode(Motor.RunMode.RawPower);
         robot.shooterMotor.set(power);
     }
 
     public void toggleShooter() {
-        toggleShooter(MConstants.MAX_SHOOTER_TPS);
+        toggleShooter(currVel);
     }
 
     public void toggleShooter(long shooterTPS) {

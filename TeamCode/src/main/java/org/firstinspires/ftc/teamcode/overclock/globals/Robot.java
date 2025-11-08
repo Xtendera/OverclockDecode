@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.overclock.globals;
 
+import com.pedropathing.follower.Follower;
+import com.pedropathing.geometry.Pose;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.hardware.motors.CRServo;
 import com.seattlesolvers.solverslib.hardware.motors.CRServoGroup;
@@ -9,6 +11,7 @@ import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Shooter;
+import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 public class Robot extends com.seattlesolvers.solverslib.command.Robot {
     private static final Robot instance = new Robot();
@@ -35,6 +38,9 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
 
     // Flipper
     public ServoEx flipperServo;
+
+    // The hood
+    public ServoEx hoodServo;
 
     public void init(HardwareMap hwMap) {
         FRmotor = new MotorEx(hwMap, "frontRight").setCachingTolerance(0.01);
@@ -66,5 +72,22 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         intake = new Intake();
 
         flipperServo = new ServoEx(hwMap, "flipper");
+
+        hoodServo = new ServoEx(hwMap, "hood");
+        hoodServo.set(0.5f);
+    }
+
+    public Pose fromRed(Pose pose) {
+        if (MConstants.ALLIANCE_COLOR == MConstants.AllianceColor.RED) {
+            return pose;
+        }
+        return pose.mirror();
+    }
+
+    public Double degreesFromRed(Double heading) {
+        if (MConstants.ALLIANCE_COLOR == MConstants.AllianceColor.RED) {
+            return heading;
+        }
+        return 180 - heading;
     }
 }
