@@ -57,7 +57,8 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         shooterMotor.setRunMode(Motor.RunMode.VelocityControl);
 //        shooterMotor.setRunMode(Motor.RunMode.RawPower);
 //        shooterMotor.setVeloCoefficients(0.0079f, 0.0056f, 0.0f);
-        shooterMotor.setFeedforwardCoefficients(0.0079f, 0.0056f);
+//        shooterMotor.setFeedforwardCoefficients(0.0079f, 0.0056f);
+        shooterMotor.motorEx.setVelocityPIDFCoefficients(5.5f, 0.117f, 0.04f, 12.5f);
         shooter = new Shooter();
 
         intakeMotor = new MotorEx(hwMap, "intake").setCachingTolerance(0.01f);
@@ -89,5 +90,9 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
             return heading;
         }
         return 180 - heading;
+    }
+
+    public boolean thres(Number source, Number target, Number threshold) {
+        return Math.abs(source.doubleValue() - target.doubleValue()) <= threshold.doubleValue();
     }
 }

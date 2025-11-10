@@ -24,7 +24,6 @@ import java.util.function.Supplier;
 
 @TeleOp(name = "TeleOpFull")
 public class TeleOpFull extends CommandOpMode {
-    public boolean isInit = false;
     private GamepadManager g1 = PanelsGamepad.INSTANCE.getFirstManager();
     private GamepadManager g2 = PanelsGamepad.INSTANCE.getSecondManager();
 
@@ -36,6 +35,7 @@ public class TeleOpFull extends CommandOpMode {
     private Follower follower;
 
     private GamepadEx driver;
+    private GamepadEx operator;
 
     private boolean isAuto = false;
     private boolean isHolding = false;
@@ -43,6 +43,7 @@ public class TeleOpFull extends CommandOpMode {
     private Supplier<PathChain> jumper;
     private Supplier<PathChain> dunk;
     private Supplier<PathChain> corner;
+    private Supplier<PathChain> park;
 
     private Pose currPath;
 
@@ -57,17 +58,25 @@ public class TeleOpFull extends CommandOpMode {
 //        return result;
 //    }
 
-    public void initialize_selected() {
+    @Override
+    public void initialize() {
         MConstants.OP_MODE_TYPE = MConstants.OpModeType.TELEOP;
         super.reset();
 
         robot.init(hardwareMap);
         follower = Constants.createFollower(hardwareMap);
-        follower.setStartingPose(robot.fromRed(new Pose(80, 9, Math.toRadians(90))));
+        try {
+            MConstants.robotPos.getY();
+
+        } catch (Exception e) {
+            // pose is null
+            MConstants.robotPos = robot.fromRed(new Pose(80, 9, Math.toRadians(90)));
+        }
+        follower.setStartingPose(MConstants.robotPos);
         follower.update();
         jumper = () -> follower.pathBuilder()
                 .addPath(new Path(new BezierLine(follower::getPose, robot.fromRed(new Pose(72, 83)))))
-                .setHeadingInterpolation(HeadingInterpolator.linear(follower.getHeading(), Math.toRadians(robot.degreesFromRed(41.0d)), 0.85f))
+                .setHeadingInterpolation(HeadingInterpolator.linear(follower.getHeading(), Math.toRadians(robot.degreesFromRed(43.5d)), 0.85f))
                 .build();
         dunk = () -> follower.pathBuilder()
                 .addPath(new Path(new BezierLine(follower::getPose, robot.fromRed(new Pose(91, 109)))))
@@ -75,13 +84,24 @@ public class TeleOpFull extends CommandOpMode {
                 .build();
         corner = () -> follower.pathBuilder()
                 .addPath(new Path(new BezierLine(follower::getPose, robot.fromRed(new Pose(57, 131)))))
-                .setHeadingInterpolation(HeadingInterpolator.linear(follower.getHeading(), Math.toRadians(robot.degreesFromRed(0.0d))))
+                .setHeadingInterpolation(HeadingInterpolator.linear(follower.getHeading(), Math.toRadians(robot.degreesFromRed(5.0d))))
+                .build();
+        park = () -> follower.pathBuilder()
+                .addPath(new Path(new BezierLine(follower::getPose, robot.fromRed(new Pose(39, 33)))))
+                .setHeadingInterpolation(HeadingInterpolator.linear(follower.getHeading(), Math.toRadians(robot.degreesFromRed(90.0d))))
                 .build();
         ga1 = g1.asCombinedFTCGamepad(gamepad1);
         ga2 = g2.asCombinedFTCGamepad(gamepad2);
 
         driver = new GamepadEx(gamepad1);
-//        operator = new GamepadEx(gamepad2);
+        operator = new GamepadEx(gamepad2);
+
+        // Operator controls
+        operator.getGamepadButton(GamepadKeys.Button.A).whenPressed(
+                new InstantCommand(() -> {
+                    follower.setPose(robot.fromRed(new Pose(80, 9, Math.toRadians(90))));
+                })
+        );
 
         // Add command triggers here
 
@@ -106,7 +126,8 @@ public class TeleOpFull extends CommandOpMode {
         driver.getGamepadButton(GamepadKeys.Button.A).whileActiveContinuous(
 //                new FlipperCommand()
                 new InstantCommand(() -> {
-                    if (Math.abs(robot.shooterMotor.getVelocity() - robot.shooter.getCurrVel()) > MConstants.SHOOTER_TPS_THRESHOLD) {
+                    // Math.abs(robot.shooterMotor.getVelocity() - robot.shooter.getCurrVel()) > MConstants.SHOOTER_TPS_THRESHOLD
+                    if (!robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getCurrVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
                         gamepad1.rumbleBlips(2);
                         return;
                     }
@@ -154,8 +175,14 @@ public class TeleOpFull extends CommandOpMode {
             robot.hoodServo.set(MConstants.JUMPER_HOOD);
             robot.shooter.setShooterVel(MConstants.CORNER_SHOOTER_TPS);
             follower.followPath(corner.get());
-            currPath = robot.fromRed(new Pose(57, 131, Math.toRadians(0)));
+            currPath = robot.fromRed(new Pose(57, 131, Math.toRadians(5)));
             isAuto = true;
+        });
+
+        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(() -> {
+            robot.shooter.setShooterVel(0);
+            follower.followPath(park.get());
+            currPath = robot.fromRed(new Pose(39, 33, Math.toRadians(90)));
         });
 
         driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(
@@ -179,42 +206,16 @@ public class TeleOpFull extends CommandOpMode {
     }
 
     @Override
-    public void initialize_loop() {
-        if (isInit) return;
-        telemetry.addLine("Select Your Alliance! (Press A to Confirm)");
-        telemetry.addLine("==============");
-        if (gamepad1.dpad_up) {
-            MConstants.ALLIANCE_COLOR = MConstants.AllianceColor.RED;
-        } else if (gamepad1.dpad_down) {
-            MConstants.ALLIANCE_COLOR = MConstants.AllianceColor.BLUE;
-        } else if (gamepad1.a) {
-            telemetry.addData("Alliance", MConstants.ALLIANCE_COLOR);
-            telemetry.update();
-            isInit = true;
-            initialize_selected();
-            return;
-        }
-
-        if (MConstants.ALLIANCE_COLOR == MConstants.AllianceColor.RED) {
-            telemetry.addLine("> Red");
-            telemetry.addLine("Blue");
-        } else if (MConstants.ALLIANCE_COLOR == MConstants.AllianceColor.BLUE) {
-            telemetry.addLine("Red");
-            telemetry.addLine("> Blue");
-        }
-        telemetry.update();
-    }
-
-    @Override
     public void run() {
         // Update controller position from panels
         ga1 = g1.asCombinedFTCGamepad(gamepad1);
         ga2 = g2.asCombinedFTCGamepad(gamepad2);
 
         follower.update();
+        MConstants.robotPos = follower.getPose();
 
         if ((isAuto || isHolding) && (gamepad1.left_stick_x > 0.01f || gamepad1.left_stick_y > 0.01f)) {
-            robot.shooter.setShooterVel(0);
+            robot.shooter.setShooterVel(MConstants.IDLE_SHOOTER_TPS);
             follower.breakFollowing();
             isAuto = false;
             isHolding = false;
@@ -243,15 +244,10 @@ public class TeleOpFull extends CommandOpMode {
 //        telemetry.addData("kS", (volts - 0.0079) / robot.shooterMotor.getCorrectedVelocity());
 //        telemetry.addData("Shooter Voltage", power / volts);
 //        telemetry.addData("Battery Voltage", volts);
-        telemetry.addData("Target Velocity", MConstants.JUMPER_SHOOTER_TPS);
+        telemetry.addData("Target Velocity", robot.shooter.getCurrVel());
         telemetry.addData("Max TPS", robot.shooterMotor.ACHIEVABLE_MAX_TICKS_PER_SECOND);
         updateTelemetry(telemetry);
         super.run();
-    }
-
-    @Override
-    public void initialize() {
-
     }
 
     private void fieldCentricDrive() {

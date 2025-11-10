@@ -35,8 +35,7 @@ public class Shooter extends SubsystemBase {
         if (currVel != shooterTPS) {
             setShooterVel(shooterTPS);
         } else {
-            robot.shooterMotor.stopMotor();
-            currVel = 0;
+            setShooterVel(MConstants.IDLE_SHOOTER_TPS);
         }
     }
 

@@ -1,5 +1,7 @@
 package org.firstinspires.ftc.teamcode.overclock.globals;
 
+import com.pedropathing.geometry.Pose;
+
 public class MConstants {
     public enum OpModeType {
         AUTO,
@@ -13,6 +15,8 @@ public class MConstants {
     public static OpModeType OP_MODE_TYPE;
     public static AllianceColor ALLIANCE_COLOR = AllianceColor.BLUE;
 
+    public static Pose robotPos;
+
     // In revolutions per minute
     public static long toTPS(long RPM) {
         return (28*RPM) / 60;
@@ -20,9 +24,11 @@ public class MConstants {
 
     // Shooter
     public static final long MAX_SHOOTER_TPS = toTPS(6000);
-    public static final long CORNER_SHOOTER_TPS = toTPS(2415);
-    public static final long JUMPER_SHOOTER_TPS = toTPS(2435);
-    public static final long DUNK_SHOOTER_TPS = toTPS(2075);
+    public static final long IDLE_SHOOTER_TPS = toTPS(1600);
+    public static final long CORNER_SHOOTER_TPS = toTPS(2388);
+    public static final long JUMPER_SHOOTER_TPS = toTPS(2420);
+    public static final long DUNK_SHOOTER_TPS = toTPS(2100);
+    public static final long S3_SHOOTER_TPS = toTPS(3070); // 98,35
     public static final long SHOOTER_TPS_THRESHOLD = 50; // 75 if 2 slow
 
     // Flipper
@@ -34,5 +40,6 @@ public class MConstants {
     // Hood
     public static final double JUMPER_HOOD = 0.5f;
     public static final double DUNK_HOOD = 0.42f;
+    public static final double S3_HOOD = 0.5f;
 
 }
