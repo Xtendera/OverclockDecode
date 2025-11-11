@@ -105,14 +105,14 @@ public class CamLockTest extends LinearOpMode {
 
     private GoBildaPinpointDriver pinpoint;
 
-    public static double RED_GOAL_X = 130;
-    public static double RED_GOAL_Y = 135;
+    public static double GOAL_X = 144.0;
+    public static double GOAL_Y = 144.0;
 
     public static double TURRET_TICKS_PER_DEGREE = (537.7 * 3.0) / 360.0;
     public static double TURRET_KP = 0.05;
-    public static double TURRET_MAX_POWER = 1;
+    public static double TURRET_MAX_POWER = 1.0;
 
-    private static final Pose START_POSE = new Pose(80, 7, 90);
+    private static final Pose START_POSE = new Pose(72.0, 0.0, Math.toRadians(90.0));
 
     @Override
     public void runOpMode() {
@@ -122,7 +122,8 @@ public class CamLockTest extends LinearOpMode {
         follower.setStartingPose(START_POSE);
 
         telemetry.addLine("Initialized");
-        telemetry.addLine("Red Goal: (" + RED_GOAL_X + ", " + RED_GOAL_Y + ")");
+        telemetry.addLine("Goal: (" + GOAL_X + ", " + GOAL_Y + ")");
+
         telemetry.update();
 
         waitForStart();
@@ -133,35 +134,39 @@ public class CamLockTest extends LinearOpMode {
             Pose robotPose = follower.getPose();
             double robotX = robotPose.getX();
             double robotY = robotPose.getY();
-            double drivebaseHeading = robotPose.getHeading();
+            double drivebaseHeading = robotPose.getHeading(); // rad
 
-            double angleToGoal = calculateAngleToGoal(robotX, robotY);
 
-            double turretTargetAngle = angleToGoal - drivebaseHeading;
+            double deltaX = GOAL_X - robotX;
+            double deltaY = GOAL_Y - robotY;
+            double angleToGoalFieldFrame = Math.atan2(deltaY, deltaX);
 
-            turretTargetAngle = normalizeAngle(turretTargetAngle);
 
-            double turretTargetDegrees = Math.toDegrees(turretTargetAngle);
+            double turretAngleRobotFrame = angleToGoalFieldFrame - drivebaseHeading;
 
+            turretAngleRobotFrame = normalizeAngle(turretAngleRobotFrame);
+            double turretTargetDegrees = Math.toDegrees(turretAngleRobotFrame);
             double targetTicks = turretTargetDegrees * TURRET_TICKS_PER_DEGREE;
 
             turretMotor.setTargetPosition((int) targetTicks);
 
+            // error
             double errorTicks = targetTicks - turretMotor.getCurrentPosition();
             double errorDegrees = errorTicks / TURRET_TICKS_PER_DEGREE;
+            double distanceToGoal = Math.hypot(deltaX, deltaY);
 
-            double distanceToGoal = Math.hypot(RED_GOAL_X - robotX, RED_GOAL_Y - robotY);
-
-            telemetry.addData("Robot Position", "X: %.1f, Y: %.1f", robotX, robotY);
-            telemetry.addData("Drivebase Heading", "%.1f°", Math.toDegrees(drivebaseHeading));
-            telemetry.addData("Angle to Goal", "%.1f°", Math.toDegrees(angleToGoal));
-            telemetry.addData("Turret Target", "%.1f°", turretTargetDegrees);
+            telemetry.addData("Robot Pos", "(%.1f, %.1f)", robotX, robotY);
+            telemetry.addData("Robot Heading", "%.1f°", Math.toDegrees(drivebaseHeading));
+            telemetry.addLine();
+            telemetry.addData("Field Angle to Goal", "%.1f°", Math.toDegrees(angleToGoalFieldFrame));
+            telemetry.addData("Turret Angle", "%.1f°", turretTargetDegrees);
             telemetry.addData("Turret Current", "%.1f° (%d ticks)",
                     turretMotor.getCurrentPosition() / TURRET_TICKS_PER_DEGREE,
                     turretMotor.getCurrentPosition());
-            telemetry.addData("Turret Error", "%.1f°", errorDegrees);
-            telemetry.addData("Distance to Goal", "%.1f in", distanceToGoal);
-            telemetry.addData("On Target", Math.abs(errorDegrees) < 2.0 ? "YES" : "NO");
+            telemetry.addLine();
+            telemetry.addData("Error", "%.1f°", errorDegrees);
+            telemetry.addData("Distance", "%.1f in", distanceToGoal);
+            telemetry.addData("Locked", Math.abs(errorDegrees) < 2.0 ? "YES ✓" : "NO");
             telemetry.update();
         }
     }
@@ -184,13 +189,6 @@ public class CamLockTest extends LinearOpMode {
         turretMotor.setPositionTolerance(10.0);
 
         turretMotor.resetEncoder();
-    }
-
-    /**@return */
-    private double calculateAngleToGoal(double robotX, double robotY) {
-        double deltaX = RED_GOAL_X - robotX;
-        double deltaY = RED_GOAL_Y - robotY;
-        return Math.atan2(deltaY, deltaX);
     }
 
 
