@@ -30,6 +30,8 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
 
     // Intake
     public MotorEx intakeMotor;
+    // turret motor
+    public MotorEx turretMotor;
 
     private CRServo indexServo1;
     private CRServo indexServo2;
@@ -47,6 +49,14 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         FLmotor = new MotorEx(hwMap, "frontLeft").setCachingTolerance(0.01);
         BLmotor = new MotorEx(hwMap, "backLeft").setCachingTolerance(0.01);
         BRmotor = new MotorEx(hwMap, "backRight").setCachingTolerance(0.01);
+
+        turretMotor = new MotorEx(hwMap,"turretMotor");
+        turretMotor.setRunMode(Motor.RunMode.PositionControl);
+        turretMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
+//        turretMotor.setPositionCoefficient(0.05);
+//        double kP = turretMotor.getPositionCoefficient();
+
+
 
         FRmotor.setRunMode(Motor.RunMode.RawPower);
         FLmotor.setRunMode(Motor.RunMode.RawPower);
