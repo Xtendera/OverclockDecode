@@ -26,10 +26,10 @@ public class MConstants {
     public static final long MAX_SHOOTER_TPS = toTPS(6000);
     public static final long IDLE_SHOOTER_TPS = toTPS(1600);
     public static final long CORNER_SHOOTER_TPS = toTPS(2388);
-    public static final long JUMPER_SHOOTER_TPS = toTPS(2420);
+    public static final long JUMPER_SHOOTER_TPS = toTPS(2470);
     public static final long DUNK_SHOOTER_TPS = toTPS(2100);
-    public static final long S3_SHOOTER_TPS = toTPS(3070); // 98,35
-    public static final long SHOOTER_TPS_THRESHOLD = 50; // 75 if 2 slow
+    public static final long S3_SHOOTER_TPS = toTPS(3000); // 98,35
+    public static final long SHOOTER_TPS_THRESHOLD = 75; // 75 if 2 slow
 
     // Flipper
     public static final double FLIPPER_UP = 0.5f;
@@ -38,7 +38,7 @@ public class MConstants {
     public static final double intakePower = 1d;
 
     // Hood
-    public static final double JUMPER_HOOD = 0.5f;
+    public static final double JUMPER_HOOD = 0.48f;
     public static final double DUNK_HOOD = 0.42f;
     public static final double S3_HOOD = 0.5f;
 

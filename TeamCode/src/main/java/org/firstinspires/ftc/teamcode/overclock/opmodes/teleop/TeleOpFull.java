@@ -9,12 +9,14 @@ import com.pedropathing.paths.HeadingInterpolator;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.PathChain;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
+import com.seattlesolvers.solverslib.hardware.motors.Motor;
 
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
@@ -43,6 +45,7 @@ public class TeleOpFull extends CommandOpMode {
     private Supplier<PathChain> jumper;
     private Supplier<PathChain> dunk;
     private Supplier<PathChain> corner;
+    private Supplier<PathChain> s3;
     private Supplier<PathChain> park;
 
     private Pose currPath;
@@ -85,6 +88,10 @@ public class TeleOpFull extends CommandOpMode {
         corner = () -> follower.pathBuilder()
                 .addPath(new Path(new BezierLine(follower::getPose, robot.fromRed(new Pose(57, 131)))))
                 .setHeadingInterpolation(HeadingInterpolator.linear(follower.getHeading(), Math.toRadians(robot.degreesFromRed(5.0d))))
+                .build();
+        s3 = () -> follower.pathBuilder()
+                .addPath(new Path(new BezierLine(follower::getPose, robot.fromRed(new Pose(85, 17)))))
+                .setHeadingInterpolation(HeadingInterpolator.linear(follower.getHeading(), Math.toRadians(robot.degreesFromRed(69.0d))))
                 .build();
         park = () -> follower.pathBuilder()
                 .addPath(new Path(new BezierLine(follower::getPose, robot.fromRed(new Pose(39, 33)))))
@@ -179,10 +186,19 @@ public class TeleOpFull extends CommandOpMode {
             isAuto = true;
         });
 
+        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(() -> {
+            robot.hoodServo.set(MConstants.S3_HOOD);
+            robot.shooter.setShooterVel(MConstants.S3_SHOOTER_TPS);
+            follower.followPath(s3.get());
+            currPath = robot.fromRed(new Pose(85, 17, Math.toRadians(69)));
+            isAuto = true;
+        });
+
         driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(() -> {
             robot.shooter.setShooterVel(0);
             follower.followPath(park.get());
             currPath = robot.fromRed(new Pose(39, 33, Math.toRadians(90)));
+            isAuto = true;
         });
 
         driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(
@@ -231,6 +247,7 @@ public class TeleOpFull extends CommandOpMode {
             isAuto = false;
             isHolding = true;
         }
+
         telemetry.clear();
         telemetry.addData("Robot Pos", follower.getPose());
         telemetry.addData("Alliance", MConstants.ALLIANCE_COLOR);
@@ -245,6 +262,7 @@ public class TeleOpFull extends CommandOpMode {
 //        telemetry.addData("Shooter Voltage", power / volts);
 //        telemetry.addData("Battery Voltage", volts);
         telemetry.addData("Target Velocity", robot.shooter.getCurrVel());
+        telemetry.addData("Turret Position", robot.turretMotor.getCurrentPosition());
         telemetry.addData("Max TPS", robot.shooterMotor.ACHIEVABLE_MAX_TICKS_PER_SECOND);
         updateTelemetry(telemetry);
         super.run();
@@ -279,5 +297,11 @@ public class TeleOpFull extends CommandOpMode {
         robot.BLmotor.set(backLeftPower);
         robot.FRmotor.set(frontRightPower);
         robot.BRmotor.set(backRightPower);
+
+        robot.turretMotor.setPositionCoefficient(0.1);
+        robot.turretMotor.setTargetPosition(0);
+        robot.turretMotor.set(0.1);
+        robot.turretMotor.setPositionTolerance(2);
+//        robot.turretMotor.set(0d);
     }
 }

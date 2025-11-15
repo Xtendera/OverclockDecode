@@ -52,7 +52,6 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
 
         turretMotor = new MotorEx(hwMap,"turret");
         turretMotor.setRunMode(Motor.RunMode.PositionControl);
-        turretMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
 //        turretMotor.setPositionCoefficient(0.05);
 //        double kP = turretMotor.getPositionCoefficient();
 
