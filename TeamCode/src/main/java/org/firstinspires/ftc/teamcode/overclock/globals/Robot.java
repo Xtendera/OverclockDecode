@@ -52,6 +52,7 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
 
         turretMotor = new MotorEx(hwMap,"turret");
         turretMotor.setRunMode(Motor.RunMode.PositionControl);
+        turretMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
 //        turretMotor.setPositionCoefficient(0.05);
 //        double kP = turretMotor.getPositionCoefficient();
 
@@ -63,10 +64,12 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         BRmotor.setRunMode(Motor.RunMode.RawPower);
 
         shooterMotor = new MotorEx(hwMap, "shooter"); // .setCachingTolerance(0.01f);
-        shooterMotor.setRunMode(Motor.RunMode.VelocityControl);
+        shooterMotor.setRunMode(Motor.RunMode.RawPower);
 //        shooterMotor.setRunMode(Motor.RunMode.RawPower);
-//        shooterMotor.setVeloCoefficients(0.0079f, 0.0056f, 0.0f);
+//        shooterMotor.setVeloCoefficients(0.01f, 0.00f, 0.0f);
+//        shooterMotor.setVeloCoefficients(0.00f, 0.00f, 0.0f);
 //        shooterMotor.setFeedforwardCoefficients(0.0079f, 0.0056f);
+//        shooterMotor.setFeedforwardCoefficients(0.035f, 0.42f, 40.93f);
 
         //shooterMotor.motorEx.setVelocityPIDFCoefficients(5.5f, 0.117f, 0.04f, 12.5f);
         shooter = new Shooter();

@@ -48,7 +48,7 @@ public class Far3 extends OpMode {
                 setPathState(1);
                 break;
             case 1:
-                if (!follower.isBusy() && robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getCurrVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
+                if (!follower.isBusy() && robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
                     robot.flipperServo.set(MConstants.FLIPPER_UP);
                     setPathState(2);
                 }
@@ -67,7 +67,7 @@ public class Far3 extends OpMode {
                 }
                 break;
             case 4:
-                if (robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getCurrVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
+                if (robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
                     robot.flipperServo.set(MConstants.FLIPPER_UP);
                     if (isThird) {
                         setPathState(5);
@@ -147,7 +147,7 @@ public class Far3 extends OpMode {
         telemetry.addData("x", follower.getPose().getX());
         telemetry.addData("y", follower.getPose().getY());
         telemetry.addData("heading", follower.getPose().getHeading());
-        telemetry.addData("Target Velocity", robot.shooter.getCurrVel());
+        telemetry.addData("Target Velocity", robot.shooter.getTargetVel());
         telemetry.addData("Shooter Velocity", robot.shooterMotor.getCorrectedVelocity());
         telemetry.addData("Pose", robot.fromRed(startPose));
         telemetry.addData("Pose", startPose);

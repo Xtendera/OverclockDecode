@@ -9,14 +9,12 @@ import com.pedropathing.paths.HeadingInterpolator;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.PathChain;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
-import com.seattlesolvers.solverslib.hardware.motors.Motor;
 
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
@@ -133,8 +131,8 @@ public class TeleOpFull extends CommandOpMode {
         driver.getGamepadButton(GamepadKeys.Button.A).whileActiveContinuous(
 //                new FlipperCommand()
                 new InstantCommand(() -> {
-                    // Math.abs(robot.shooterMotor.getVelocity() - robot.shooter.getCurrVel()) > MConstants.SHOOTER_TPS_THRESHOLD
-                    if (!robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getCurrVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
+                    // Math.abs(robot.shooterMotor.getVelocity() - robot.shooter.getTargetVel()) > MConstants.SHOOTER_TPS_THRESHOLD
+                    if (!robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
                         gamepad1.rumbleBlips(2);
                         return;
                     }
@@ -229,6 +227,7 @@ public class TeleOpFull extends CommandOpMode {
 
         follower.update();
         MConstants.robotPos = follower.getPose();
+        robot.shooter.update();
 
         if ((isAuto || isHolding) && (gamepad1.left_stick_x > 0.01f || gamepad1.left_stick_y > 0.01f)) {
             robot.shooter.setShooterVel(MConstants.IDLE_SHOOTER_TPS);
@@ -261,7 +260,7 @@ public class TeleOpFull extends CommandOpMode {
 //        telemetry.addData("kS", (volts - 0.0079) / robot.shooterMotor.getCorrectedVelocity());
 //        telemetry.addData("Shooter Voltage", power / volts);
 //        telemetry.addData("Battery Voltage", volts);
-        telemetry.addData("Target Velocity", robot.shooter.getCurrVel());
+        telemetry.addData("Target Velocity", robot.shooter.getTargetVel());
         telemetry.addData("Turret Position", robot.turretMotor.getCurrentPosition());
         telemetry.addData("Max TPS", robot.shooterMotor.ACHIEVABLE_MAX_TICKS_PER_SECOND);
         updateTelemetry(telemetry);

@@ -65,7 +65,7 @@ public class FarPushDunk3 extends OpMode {
                 break;
             case 2:
                 // This is "Shot 1" of a 3-shot batch
-                if (!follower.isBusy() && robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getCurrVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
+                if (!follower.isBusy() && robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
                     robot.flipperServo.set(MConstants.FLIPPER_UP);
                     setPathState(3);
                 }
@@ -85,7 +85,7 @@ public class FarPushDunk3 extends OpMode {
                 break;
             case 5:
                 // This state handles "Shot 2" and "Shot 3"
-                if (robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getCurrVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
+                if (robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
                     robot.flipperServo.set(MConstants.FLIPPER_UP); // This is a "shoot" command
 
                     if (!isSixth) {
@@ -194,6 +194,7 @@ public class FarPushDunk3 extends OpMode {
         // These loop the movements of the robot, these must be called continuously in order to work
         follower.update();
         MConstants.robotPos = follower.getPose();
+        robot.shooter.update();
         autonomousPathUpdate();
 
         // Feedback to Driver Hub for debugging
@@ -201,6 +202,8 @@ public class FarPushDunk3 extends OpMode {
         telemetry.addData("x", follower.getPose().getX());
         telemetry.addData("y", follower.getPose().getY());
         telemetry.addData("heading", follower.getPose().getHeading());
+        telemetry.addData("Target Shooter TPS", robot.shooter.getTargetVel());
+//        telemetry.addData("")
         telemetry.update();
     }
 

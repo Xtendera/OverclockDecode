@@ -8,7 +8,12 @@ import com.pedropathing.util.Timer;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
+import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.WaitCommand;
+import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
+import org.firstinspires.ftc.teamcode.overclock.commands.ShooterCommand;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
@@ -48,9 +53,6 @@ public class SolverFarPushDunk3 extends CommandOpMode {
                 .build();
     }
 
-    public void autonomousPathUpdate() {
-    }
-
     @Override
     public void initialize() {
 
@@ -65,6 +67,18 @@ public class SolverFarPushDunk3 extends CommandOpMode {
         follower.setStartingPose(robot.fromRed(startPose));
 
         robot.hoodServo.set(MConstants.DUNK_HOOD);
+
+        SequentialCommandGroup autoSequence = new SequentialCommandGroup(
+                new ParallelCommandGroup(
+                        new SequentialCommandGroup(
+                                new FollowPathCommand(follower, strafe),
+                                new FollowPathCommand(follower, dunk)
+                        ),
+                        new ShooterCommand(robot.shooter, MConstants.DUNK_SHOOTER_TPS)
+                )
+        );
+
+        schedule(autoSequence);
     }
 
     @Override
@@ -101,7 +115,6 @@ public class SolverFarPushDunk3 extends CommandOpMode {
         // These loop the movements of the robot, these must be called continuously in order to work
         follower.update();
         MConstants.robotPos = follower.getPose();
-        autonomousPathUpdate();
 
         // Feedback to Driver Hub for debugging
         telemetry.addData("x", follower.getPose().getX());
