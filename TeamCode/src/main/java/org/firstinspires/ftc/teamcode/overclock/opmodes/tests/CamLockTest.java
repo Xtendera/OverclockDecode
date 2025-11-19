@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.overclock.opmodes.tests;
 
-import com.bylazar.gamepad.GamepadManager;
-import com.bylazar.gamepad.PanelsGamepad;
+//import com.bylazar.gamepad.GamepadManager;
+//import com.bylazar.gamepad.PanelsGamepad;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
@@ -104,6 +104,8 @@ public class CamLockTest extends LinearOpMode {
 
     private MotorEx turretMotor;
 
+    private Robot robot = Robot.getInstance();
+
     private static final Pose START_POSE = new Pose(80, 10, Math.toRadians(90.0));
     public static double TURRET_KP = 0.05;
     public static double TURRET_MAX_POWER = 1.0;
@@ -129,11 +131,13 @@ public class CamLockTest extends LinearOpMode {
             double robotY = robotPose.getY();      // inch
             double heading = robotPose.getHeading(); // rad
 
+            double goalX = 130;
+            double goalY = 135;
 
-            double xDiff = 144 - robotX;
-            double yDiff = 144 - robotY;
+            double xDiff = goalX - robotX;
+            double yDiff = goalY - robotY;
             double hypot = Math.hypot(xDiff, yDiff);
-            double angleToTarget = Math.atan2(yDiff, xDiff); // rad
+            double angleToTarget = Math.atan2(xDiff,yDiff); // rad
             double turretError = angleToTarget - heading;
             while (turretError > Math.PI) turretError -= 2 * Math.PI;
             while (turretError < -Math.PI) turretError += 2 * Math.PI;
@@ -155,10 +159,44 @@ public class CamLockTest extends LinearOpMode {
             telemetry.addData("Turret Error", "%.2f", turretErrorDeg);
 
             telemetry.update();
+
+
         }
     }
 
 
+    private void fieldCentricDrive() {
+        double y = -gamepad1.left_stick_y; // Remember, Y stick value is reversed
+        double x = gamepad1.left_stick_x;
+        double rx = gamepad1.right_stick_x;
+
+        double botHeading = follower.getHeading() + Math.toRadians(180);
+        if (MConstants.ALLIANCE_COLOR == MConstants.AllianceColor.RED) {
+            botHeading = follower.getHeading();
+        }
+
+        // Rotate the movement direction counter to the bot's rotation
+        double rotX = x * Math.cos(-botHeading) - y * Math.sin(-botHeading);
+        double rotY = x * Math.sin(-botHeading) + y * Math.cos(-botHeading);
+
+        rotX = rotX * 1.1;  // Counteract imperfect strafing
+
+        // Denominator is the largest motor power (absolute value) or 1
+        // This ensures all the powers maintain the same ratio,
+        // but only if at least one is out of the range [-1, 1]
+        double denominator = Math.max(Math.abs(rotY) + Math.abs(rotX) + Math.abs(rx), 1);
+        double frontLeftPower = (rotY + rotX + rx) / denominator;
+        double backLeftPower = (rotY - rotX + rx) / denominator;
+        double frontRightPower = (rotY - rotX - rx) / denominator;
+        double backRightPower = (rotY + rotX - rx) / denominator;
+
+        robot.FLmotor.set(frontLeftPower);
+        robot.BLmotor.set(backLeftPower);
+        robot.FRmotor.set(frontRightPower);
+        robot.BRmotor.set(backRightPower);
+
+
+    }
     private void initHardware() {
         FRmotor = new MotorEx(hardwareMap, "frontRight").setCachingTolerance(0.01);
         FLmotor = new MotorEx(hardwareMap, "frontLeft").setCachingTolerance(0.01);
