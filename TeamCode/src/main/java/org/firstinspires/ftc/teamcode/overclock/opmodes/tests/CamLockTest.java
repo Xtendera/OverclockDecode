@@ -1,7 +1,7 @@
 package org.firstinspires.ftc.teamcode.overclock.opmodes.tests;
 
-import com.bylazar.gamepad.GamepadManager;
-import com.bylazar.gamepad.PanelsGamepad;
+//import com.bylazar.gamepad.GamepadManager;
+//import com.bylazar.gamepad.PanelsGamepad;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
@@ -100,77 +100,103 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 public class CamLockTest extends LinearOpMode {
 
     private MotorEx FRmotor, FLmotor, BLmotor, BRmotor;
-    private MotorEx turretMotor;
     private Follower follower;
 
-    private GoBildaPinpointDriver pinpoint;
+    private MotorEx turretMotor;
 
-    public static double GOAL_X = 144.0;
-    public static double GOAL_Y = 144.0;
+    private Robot robot = Robot.getInstance();
 
-    public static double TURRET_TICKS_PER_DEGREE = (537.7 * 3.0) / 360.0;
+    private static final Pose START_POSE = new Pose(80, 10, Math.toRadians(90.0));
     public static double TURRET_KP = 0.05;
     public static double TURRET_MAX_POWER = 1.0;
 
-    private static final Pose START_POSE = new Pose(72.0, 0.0, Math.toRadians(90.0));
-
     @Override
     public void runOpMode() {
+
         initHardware();
 
         follower = Constants.createFollower(hardwareMap);
         follower.setStartingPose(START_POSE);
 
-        telemetry.addLine("Initialized");
-        telemetry.addLine("Goal: (" + GOAL_X + ", " + GOAL_Y + ")");
-
         telemetry.update();
-
         waitForStart();
 
         while (opModeIsActive()) {
+
             follower.update();
 
             Pose robotPose = follower.getPose();
-            double robotX = robotPose.getX();
-            double robotY = robotPose.getY();
-            double drivebaseHeading = robotPose.getHeading(); // rad
+
+            double robotX = robotPose.getX();      // inch
+            double robotY = robotPose.getY();      // inch
+            double heading = robotPose.getHeading(); // rad
+
+            double goalX = 130;
+            double goalY = 135;
+
+            double xDiff = goalX - robotX;
+            double yDiff = goalY - robotY;
+            double hypot = Math.hypot(xDiff, yDiff);
+            double angleToTarget = Math.atan2(xDiff,yDiff); // rad
+            double turretError = angleToTarget - heading;
+            while (turretError > Math.PI) turretError -= 2 * Math.PI;
+            while (turretError < -Math.PI) turretError += 2 * Math.PI;
+            double turretErrorDeg = Math.toDegrees(turretError);
+
+            double turretPower = Range.clip(turretErrorDeg * TURRET_KP, -TURRET_MAX_POWER, TURRET_MAX_POWER);
+            turretMotor.set(turretPower);
 
 
-            double deltaX = GOAL_X - robotX;
-            double deltaY = GOAL_Y - robotY;
-            double angleToGoalFieldFrame = Math.atan2(deltaY, deltaX);
 
 
-            double turretAngleRobotFrame = angleToGoalFieldFrame - drivebaseHeading;
+            telemetry.addData("Pos X", "%.2f", robotX);
+            telemetry.addData("Pos Y ", "%.2f", robotY);
+            telemetry.addData("Heading", "%.2f", Math.toDegrees(heading));
+            telemetry.addData("xDiff", "%.2f", xDiff);
+            telemetry.addData("yDiff","%.2f",yDiff);
+            telemetry.addData("hypot", hypot);
+            telemetry.addData("Angle to Tar", "%.2f", Math.toDegrees(angleToTarget));
+            telemetry.addData("Turret Error", "%.2f", turretErrorDeg);
 
-            turretAngleRobotFrame = normalizeAngle(turretAngleRobotFrame);
-            double turretTargetDegrees = Math.toDegrees(turretAngleRobotFrame);
-            double targetTicks = turretTargetDegrees * TURRET_TICKS_PER_DEGREE;
-
-            turretMotor.setTargetPosition((int) targetTicks);
-
-            // error
-            double errorTicks = targetTicks - turretMotor.getCurrentPosition();
-            double errorDegrees = errorTicks / TURRET_TICKS_PER_DEGREE;
-            double distanceToGoal = Math.hypot(deltaX, deltaY);
-
-            telemetry.addData("Robot Pos", "(%.1f, %.1f)", robotX, robotY);
-            telemetry.addData("Robot Heading", "%.1f°", Math.toDegrees(drivebaseHeading));
-            telemetry.addLine();
-            telemetry.addData("Field Angle to Goal", "%.1f°", Math.toDegrees(angleToGoalFieldFrame));
-            telemetry.addData("Turret Angle", "%.1f°", turretTargetDegrees);
-            telemetry.addData("Turret Current", "%.1f° (%d ticks)",
-                    turretMotor.getCurrentPosition() / TURRET_TICKS_PER_DEGREE,
-                    turretMotor.getCurrentPosition());
-            telemetry.addLine();
-            telemetry.addData("Error", "%.1f°", errorDegrees);
-            telemetry.addData("Distance", "%.1f in", distanceToGoal);
-            telemetry.addData("Locked", Math.abs(errorDegrees) < 2.0 ? "YES ✓" : "NO");
             telemetry.update();
+
+
         }
     }
 
+
+    private void fieldCentricDrive() {
+        double y = -gamepad1.left_stick_y; // Remember, Y stick value is reversed
+        double x = gamepad1.left_stick_x;
+        double rx = gamepad1.right_stick_x;
+
+        double botHeading = follower.getHeading() + Math.toRadians(180);
+        if (MConstants.ALLIANCE_COLOR == MConstants.AllianceColor.RED) {
+            botHeading = follower.getHeading();
+        }
+
+        // Rotate the movement direction counter to the bot's rotation
+        double rotX = x * Math.cos(-botHeading) - y * Math.sin(-botHeading);
+        double rotY = x * Math.sin(-botHeading) + y * Math.cos(-botHeading);
+
+        rotX = rotX * 1.1;  // Counteract imperfect strafing
+
+        // Denominator is the largest motor power (absolute value) or 1
+        // This ensures all the powers maintain the same ratio,
+        // but only if at least one is out of the range [-1, 1]
+        double denominator = Math.max(Math.abs(rotY) + Math.abs(rotX) + Math.abs(rx), 1);
+        double frontLeftPower = (rotY + rotX + rx) / denominator;
+        double backLeftPower = (rotY - rotX + rx) / denominator;
+        double frontRightPower = (rotY - rotX - rx) / denominator;
+        double backRightPower = (rotY + rotX - rx) / denominator;
+
+        robot.FLmotor.set(frontLeftPower);
+        robot.BLmotor.set(backLeftPower);
+        robot.FRmotor.set(frontRightPower);
+        robot.BRmotor.set(backRightPower);
+
+
+    }
     private void initHardware() {
         FRmotor = new MotorEx(hardwareMap, "frontRight").setCachingTolerance(0.01);
         FLmotor = new MotorEx(hardwareMap, "frontLeft").setCachingTolerance(0.01);
@@ -182,19 +208,11 @@ public class CamLockTest extends LinearOpMode {
         BLmotor.setRunMode(MotorEx.RunMode.RawPower);
         BRmotor.setRunMode(MotorEx.RunMode.RawPower);
 
+
         turretMotor = new MotorEx(hardwareMap, "turretMotor");
-        turretMotor.setRunMode(MotorEx.RunMode.PositionControl);
+        turretMotor.setRunMode(MotorEx.RunMode.RawPower);
         turretMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.BRAKE);
-        turretMotor.setPositionCoefficient(TURRET_KP);
-        turretMotor.setPositionTolerance(10.0);
-
         turretMotor.resetEncoder();
-    }
 
-
-    private double normalizeAngle(double angle) {
-        while (angle > Math.PI) angle -= 2 * Math.PI;
-        while (angle < -Math.PI) angle += 2 * Math.PI;
-        return angle;
     }
 }
