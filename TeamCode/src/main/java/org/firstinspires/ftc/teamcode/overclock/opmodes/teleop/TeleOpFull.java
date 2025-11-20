@@ -9,6 +9,7 @@ import com.pedropathing.paths.HeadingInterpolator;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.PathChain;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.InstantCommand;
@@ -227,7 +228,30 @@ public class TeleOpFull extends CommandOpMode {
 
         follower.update();
         MConstants.robotPos = follower.getPose();
-        robot.shooter.update();
+        robot.shooter.update(follower.getPose());
+
+        // TURRET TRACKING
+        Pose robotPose = follower.getPose();
+
+        double robotX = robotPose.getX();      // inch
+        double robotY = robotPose.getY();      // inch
+        double heading = robotPose.getHeading(); // rad
+
+
+        double xDiff = robot.fromRed(MConstants.GOAL_POS).getX() - robotX;
+        double yDiff = robot.fromRed(MConstants.GOAL_POS).getY() - robotY;
+        double hypot = Math.hypot(xDiff, yDiff);
+        double angleToTarget = Math.atan2(yDiff,xDiff); // rad
+        double turretError = angleToTarget - heading;
+        while (turretError > (Math.PI + 0.25 * Math.PI)) turretError -= 2 * Math.PI;
+        while (turretError < (-Math.PI - 0.25 * Math.PI)) turretError += 2 * Math.PI;
+//            double turretErrorDeg = Math.toDegrees(turretError);
+
+        robot.turretMotor.motorEx.setTargetPosition((int) (turretError * MConstants.TURRET_KP));
+        robot.turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        robot.turretMotor.motorEx.setPower(1.0f);
+
+        // END OF TURRET TRACKING
 
         if ((isAuto || isHolding) && (gamepad1.left_stick_x > 0.01f || gamepad1.left_stick_y > 0.01f)) {
             robot.shooter.setShooterVel(MConstants.IDLE_SHOOTER_TPS);

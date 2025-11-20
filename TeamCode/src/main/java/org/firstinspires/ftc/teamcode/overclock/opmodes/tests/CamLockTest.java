@@ -99,30 +99,27 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 @TeleOp(name = "CamLockTest")
 public class CamLockTest extends LinearOpMode {
 
-    private MotorEx FRmotor, FLmotor, BLmotor, BRmotor;
     private Follower follower;
 
-    private MotorEx turretMotor;
 
-    private Robot robot = Robot.getInstance();
+    private final Robot robot = Robot.getInstance();
 
-    private static final Pose START_POSE = new Pose(80, 10, Math.toRadians(90.0));
-    public static double TURRET_KP = 0.05;
+    private static final Pose START_POSE = new Pose(80, 9, Math.toRadians(90.0));
+    public static double TURRET_KP = 1612.8/(2 * Math.PI);
     public static double TURRET_MAX_POWER = 1.0;
 
     @Override
     public void runOpMode() {
-
-        initHardware();
-
         follower = Constants.createFollower(hardwareMap);
         follower.setStartingPose(START_POSE);
 
         telemetry.update();
+        robot.init(hardwareMap);
         waitForStart();
 
+        follower.startTeleOpDrive();
         while (opModeIsActive()) {
-
+            follower.setTeleOpDrive(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x, false);
             follower.update();
 
             Pose robotPose = follower.getPose();
@@ -137,17 +134,15 @@ public class CamLockTest extends LinearOpMode {
             double xDiff = goalX - robotX;
             double yDiff = goalY - robotY;
             double hypot = Math.hypot(xDiff, yDiff);
-            double angleToTarget = Math.atan2(xDiff,yDiff); // rad
+            double angleToTarget = Math.atan2(yDiff,xDiff); // rad
             double turretError = angleToTarget - heading;
-            while (turretError > Math.PI) turretError -= 2 * Math.PI;
-            while (turretError < -Math.PI) turretError += 2 * Math.PI;
-            double turretErrorDeg = Math.toDegrees(turretError);
-
-            double turretPower = Range.clip(turretErrorDeg * TURRET_KP, -TURRET_MAX_POWER, TURRET_MAX_POWER);
-            turretMotor.set(turretPower);
-
-
-
+            while (turretError > (Math.PI + 0.25 * Math.PI)) turretError -= 2 * Math.PI;
+            while (turretError < (-Math.PI - 0.25 * Math.PI)) turretError += 2 * Math.PI;
+//            double turretErrorDeg = Math.toDegrees(turretError);
+//            turretError = turretError + Math.PI / 4;
+            robot.turretMotor.motorEx.setTargetPosition((int) (turretError * TURRET_KP));
+            robot.turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            robot.turretMotor.motorEx.setPower(1.0f);
 
             telemetry.addData("Pos X", "%.2f", robotX);
             telemetry.addData("Pos Y ", "%.2f", robotY);
@@ -156,7 +151,7 @@ public class CamLockTest extends LinearOpMode {
             telemetry.addData("yDiff","%.2f",yDiff);
             telemetry.addData("hypot", hypot);
             telemetry.addData("Angle to Tar", "%.2f", Math.toDegrees(angleToTarget));
-            telemetry.addData("Turret Error", "%.2f", turretErrorDeg);
+            telemetry.addData("Turret Error", "%.2f", Math.toDegrees(turretError));
 
             telemetry.update();
 
@@ -195,24 +190,6 @@ public class CamLockTest extends LinearOpMode {
         robot.FRmotor.set(frontRightPower);
         robot.BRmotor.set(backRightPower);
 
-
-    }
-    private void initHardware() {
-        FRmotor = new MotorEx(hardwareMap, "frontRight").setCachingTolerance(0.01);
-        FLmotor = new MotorEx(hardwareMap, "frontLeft").setCachingTolerance(0.01);
-        BLmotor = new MotorEx(hardwareMap, "backLeft").setCachingTolerance(0.01);
-        BRmotor = new MotorEx(hardwareMap, "backRight").setCachingTolerance(0.01);
-
-        FRmotor.setRunMode(MotorEx.RunMode.RawPower);
-        FLmotor.setRunMode(MotorEx.RunMode.RawPower);
-        BLmotor.setRunMode(MotorEx.RunMode.RawPower);
-        BRmotor.setRunMode(MotorEx.RunMode.RawPower);
-
-
-        turretMotor = new MotorEx(hardwareMap, "turretMotor");
-        turretMotor.setRunMode(MotorEx.RunMode.RawPower);
-        turretMotor.setZeroPowerBehavior(MotorEx.ZeroPowerBehavior.BRAKE);
-        turretMotor.resetEncoder();
 
     }
 }

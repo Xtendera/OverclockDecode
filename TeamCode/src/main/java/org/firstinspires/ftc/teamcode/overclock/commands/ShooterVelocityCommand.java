@@ -3,11 +3,10 @@ package org.firstinspires.ftc.teamcode.overclock.commands;
 import com.seattlesolvers.solverslib.command.CommandBase;
 
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
-import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.overclock.globals.Util;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Shooter;
 
-public class ShooterCommand extends CommandBase {
+public class ShooterVelocityCommand extends CommandBase {
     private final Shooter shooter;
     private final double shooterVelocity;
 
@@ -21,8 +20,9 @@ public class ShooterCommand extends CommandBase {
         return Util.thres(shooter.getCurrVel(), shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD);
     }
 
-    public ShooterCommand(Shooter shooter, double shooterVelocity) {
+    public ShooterVelocityCommand(Shooter shooter, double shooterVelocity) {
         this.shooter = shooter;
         this.shooterVelocity = shooterVelocity;
+        addRequirements(shooter);
     }
 }

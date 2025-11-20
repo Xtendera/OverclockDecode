@@ -24,6 +24,10 @@ public class MConstants {
         return (28*RPM) / 60;
     }
 
+    // Turret
+    public static final double TURRET_KP =  1612.8/(2 * Math.PI);
+    public static final Pose GOAL_POS = new Pose(130, 135);
+
     // Shooter
     public static final PIDFCoefficients SHOOTER_COEFF = new PIDFCoefficients(0.5d, 0.00d, 0.0001d, 0.00009d);
     public static final long MAX_SHOOTER_TPS = toTPS(6000);

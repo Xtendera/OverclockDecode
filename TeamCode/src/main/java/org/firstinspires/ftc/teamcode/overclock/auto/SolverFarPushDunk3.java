@@ -4,16 +4,13 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.paths.PathChain;
-import com.pedropathing.util.Timer;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
-import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
-import org.firstinspires.ftc.teamcode.overclock.commands.ShooterCommand;
+import org.firstinspires.ftc.teamcode.overclock.commands.ShooterVelocityCommand;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
@@ -61,7 +58,6 @@ public class SolverFarPushDunk3 extends CommandOpMode {
     public void initialize_selected() {
         robot.init(hardwareMap);
 
-
         follower = Constants.createFollower(hardwareMap);
         buildPaths();
         follower.setStartingPose(robot.fromRed(startPose));
@@ -74,7 +70,7 @@ public class SolverFarPushDunk3 extends CommandOpMode {
                                 new FollowPathCommand(follower, strafe),
                                 new FollowPathCommand(follower, dunk)
                         ),
-                        new ShooterCommand(robot.shooter, MConstants.DUNK_SHOOTER_TPS)
+                        new ShooterVelocityCommand(robot.shooter, MConstants.DUNK_SHOOTER_TPS)
                 )
         );
 
@@ -115,6 +111,7 @@ public class SolverFarPushDunk3 extends CommandOpMode {
         // These loop the movements of the robot, these must be called continuously in order to work
         follower.update();
         MConstants.robotPos = follower.getPose();
+        robot.shooter.update(MConstants.robotPos);
 
         // Feedback to Driver Hub for debugging
         telemetry.addData("x", follower.getPose().getX());

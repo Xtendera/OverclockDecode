@@ -4,19 +4,26 @@ import com.seattlesolvers.solverslib.command.CommandBase;
 
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
+import org.firstinspires.ftc.teamcode.overclock.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.overclock.subsystems.Shooter;
 
 public class FlipperCommand extends CommandBase {
-    private Robot robot;
+    private final Intake intake;
+    private final Shooter shooter;
 
-    public FlipperCommand() {
-        robot = Robot.getInstance();
+    private final Double position;
+
+    public FlipperCommand(Intake intake, Shooter shooter, Double position) {
+        this.intake = intake;
+        this.shooter = shooter;
+        this.position = position;
+        addRequirements(intake);
+        addRequirements(shooter);
     }
 
     @Override
     public void initialize() {
-//        if (Math.abs(robot.shooterMotor.getVelocity() - MConstants.MAX_SHOOTER_TPS) <= MConstants.SHOOTER_TPS_THRESHOLD) {
-            robot.intake.stopIntake();
-            robot.shooter.setFlipper(MConstants.FLIPPER_UP);
-//        }
+            intake.stopIntake();
+            shooter.setFlipper(position);
     }
 }

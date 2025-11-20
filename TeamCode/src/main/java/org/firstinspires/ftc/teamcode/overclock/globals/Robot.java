@@ -9,6 +9,7 @@ import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
+import org.firstinspires.ftc.teamcode.overclock.subsystems.Drive;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
@@ -18,6 +19,8 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
     public static Robot getInstance() {
         return instance;
     }
+
+    public Drive drive;
 
     public MotorEx FRmotor;
     public MotorEx FLmotor;
@@ -53,7 +56,7 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         turretMotor = new MotorEx(hwMap,"turret");
         turretMotor.setRunMode(Motor.RunMode.PositionControl);
         turretMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
-//        turretMotor.setPositionCoefficient(0.05);
+        turretMotor.setPositionCoefficient(0.05);
 //        double kP = turretMotor.getPositionCoefficient();
 
 
@@ -62,6 +65,8 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         FLmotor.setRunMode(Motor.RunMode.RawPower);
         BLmotor.setRunMode(Motor.RunMode.RawPower);
         BRmotor.setRunMode(Motor.RunMode.RawPower);
+
+        drive = new Drive();
 
         shooterMotor = new MotorEx(hwMap, "shooter"); // .setCachingTolerance(0.01f);
         shooterMotor.setRunMode(Motor.RunMode.RawPower);
