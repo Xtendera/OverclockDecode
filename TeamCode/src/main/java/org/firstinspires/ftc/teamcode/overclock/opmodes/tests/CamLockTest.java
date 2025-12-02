@@ -122,27 +122,47 @@ public class CamLockTest extends LinearOpMode {
             follower.setTeleOpDrive(-gamepad1.left_stick_y, -gamepad1.left_stick_x, -gamepad1.right_stick_x, false);
             follower.update();
 
+//            Pose robotPose = follower.getPose();
+//
+//            double robotX = robotPose.getX();      // inch
+//            double robotY = robotPose.getY();      // inch
+//            double heading = robotPose.getHeading(); // rad
+//
+//            double goalX = 130;
+//            double goalY = 135;
+//
+//            double xDiff = goalX - robotX;
+//            double yDiff = goalY - robotY;
+//            double hypot = Math.hypot(xDiff, yDiff);
+//            double angleToTarget = Math.atan2(yDiff,xDiff); // rad
+//            double turretError = angleToTarget - heading;
+//            while (turretError > (Math.PI + 0.25 * Math.PI)) turretError -= 2 * Math.PI;
+//            while (turretError < (-Math.PI - 0.25 * Math.PI)) turretError += 2 * Math.PI;
+////            double turretErrorDeg = Math.toDegrees(turretError);
+////            turretError = turretError + Math.PI / 4;
+//            robot.turretMotor.motorEx.setTargetPosition((int) (turretError * TURRET_KP));
+//            robot.turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+//            robot.turretMotor.motorEx.setPower(1.0f);
+
             Pose robotPose = follower.getPose();
 
             double robotX = robotPose.getX();      // inch
             double robotY = robotPose.getY();      // inch
             double heading = robotPose.getHeading(); // rad
 
-            double goalX = 130;
-            double goalY = 135;
 
-            double xDiff = goalX - robotX;
-            double yDiff = goalY - robotY;
+            double xDiff = robot.fromRed(MConstants.GOAL_POS).getX() - robotX;
+            double yDiff = robot.fromRed(MConstants.GOAL_POS).getY() - robotY;
             double hypot = Math.hypot(xDiff, yDiff);
             double angleToTarget = Math.atan2(yDiff,xDiff); // rad
             double turretError = angleToTarget - heading;
             while (turretError > (Math.PI + 0.25 * Math.PI)) turretError -= 2 * Math.PI;
             while (turretError < (-Math.PI - 0.25 * Math.PI)) turretError += 2 * Math.PI;
 //            double turretErrorDeg = Math.toDegrees(turretError);
-//            turretError = turretError + Math.PI / 4;
-            robot.turretMotor.motorEx.setTargetPosition((int) (turretError * TURRET_KP));
-            robot.turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            robot.turretMotor.motorEx.setPower(1.0f);
+
+            robot.turretMotor.setTargetPosition((int) (turretError * MConstants.TURRET_KP));
+            robot.turretMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            robot.turretMotor.setPower(1.0f);
 
             telemetry.addData("Pos X", "%.2f", robotX);
             telemetry.addData("Pos Y ", "%.2f", robotY);

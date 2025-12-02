@@ -66,6 +66,7 @@ public class TeleOpFull extends CommandOpMode {
         super.reset();
 
         robot.init(hardwareMap);
+        com.seattlesolvers.solverslib.command.Robot.enable();
         follower = Constants.createFollower(hardwareMap);
         try {
             MConstants.robotPos.getY();
@@ -159,8 +160,6 @@ public class TeleOpFull extends CommandOpMode {
 
         driver.getGamepadButton(GamepadKeys.Button.B).whenPressed(
                 new InstantCommand(() -> {
-                    robot.hoodServo.set(MConstants.JUMPER_HOOD);
-                    robot.shooter.setShooterVel(MConstants.JUMPER_SHOOTER_TPS);
                     follower.followPath(jumper.get());
                     currPath = robot.fromRed(new Pose(72, 83, Math.toRadians(41)));
                     isAuto = true;
@@ -169,8 +168,6 @@ public class TeleOpFull extends CommandOpMode {
 
         driver.getGamepadButton(GamepadKeys.Button.Y).whenPressed(
                 new InstantCommand(() -> {
-                    robot.hoodServo.set(MConstants.DUNK_HOOD);
-                    robot.shooter.setShooterVel(MConstants.DUNK_SHOOTER_TPS);
                     follower.followPath(dunk.get());
                     currPath = robot.fromRed(new Pose(91, 109, Math.toRadians(34)));
                     isAuto = true;
@@ -178,23 +175,18 @@ public class TeleOpFull extends CommandOpMode {
         );
 
         driver.getGamepadButton(GamepadKeys.Button.X).whenPressed(() -> {
-            robot.hoodServo.set(MConstants.JUMPER_HOOD);
-            robot.shooter.setShooterVel(MConstants.CORNER_SHOOTER_TPS);
             follower.followPath(corner.get());
             currPath = robot.fromRed(new Pose(57, 131, Math.toRadians(5)));
             isAuto = true;
         });
 
         driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(() -> {
-            robot.hoodServo.set(MConstants.S3_HOOD);
-            robot.shooter.setShooterVel(MConstants.S3_SHOOTER_TPS);
             follower.followPath(s3.get());
             currPath = robot.fromRed(new Pose(85, 17, Math.toRadians(69)));
             isAuto = true;
         });
 
         driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(() -> {
-            robot.shooter.setShooterVel(0);
             follower.followPath(park.get());
             currPath = robot.fromRed(new Pose(39, 33, Math.toRadians(90)));
             isAuto = true;
@@ -202,19 +194,16 @@ public class TeleOpFull extends CommandOpMode {
 
         driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(
                 new InstantCommand(() -> {
-                    robot.hoodServo.set(MConstants.JUMPER_HOOD);
                     robot.shooter.setShooterVel(MConstants.JUMPER_SHOOTER_TPS);
                 })
         );
         driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
                 new InstantCommand(() -> {
-                    robot.hoodServo.set(MConstants.DUNK_HOOD);
                     robot.shooter.setShooterVel(MConstants.DUNK_SHOOTER_TPS);
                 })
         );
         driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
                 new InstantCommand(() -> {
-                    robot.hoodServo.set(MConstants.JUMPER_HOOD);
                     robot.shooter.setShooterVel(MConstants.CORNER_SHOOTER_TPS);
                 })
         );
@@ -231,30 +220,10 @@ public class TeleOpFull extends CommandOpMode {
         robot.shooter.update(follower.getPose());
 
         // TURRET TRACKING
-        Pose robotPose = follower.getPose();
-
-        double robotX = robotPose.getX();      // inch
-        double robotY = robotPose.getY();      // inch
-        double heading = robotPose.getHeading(); // rad
-
-
-        double xDiff = robot.fromRed(MConstants.GOAL_POS).getX() - robotX;
-        double yDiff = robot.fromRed(MConstants.GOAL_POS).getY() - robotY;
-        double hypot = Math.hypot(xDiff, yDiff);
-        double angleToTarget = Math.atan2(yDiff,xDiff); // rad
-        double turretError = angleToTarget - heading;
-        while (turretError > (Math.PI + 0.25 * Math.PI)) turretError -= 2 * Math.PI;
-        while (turretError < (-Math.PI - 0.25 * Math.PI)) turretError += 2 * Math.PI;
-//            double turretErrorDeg = Math.toDegrees(turretError);
-
-        robot.turretMotor.motorEx.setTargetPosition((int) (turretError * MConstants.TURRET_KP));
-        robot.turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        robot.turretMotor.motorEx.setPower(1.0f);
 
         // END OF TURRET TRACKING
 
         if ((isAuto || isHolding) && (gamepad1.left_stick_x > 0.01f || gamepad1.left_stick_y > 0.01f)) {
-            robot.shooter.setShooterVel(MConstants.IDLE_SHOOTER_TPS);
             follower.breakFollowing();
             isAuto = false;
             isHolding = false;
@@ -285,7 +254,9 @@ public class TeleOpFull extends CommandOpMode {
 //        telemetry.addData("Shooter Voltage", power / volts);
 //        telemetry.addData("Battery Voltage", volts);
         telemetry.addData("Target Velocity", robot.shooter.getTargetVel());
+//        telemetry.addData("Turret error: ", Math.toDegrees(turretError));
         telemetry.addData("Turret Position", robot.turretMotor.getCurrentPosition());
+        telemetry.addData("Turret Radians", robot.turretMotor.getCurrentPosition() / MConstants.TURRET_KP);
         telemetry.addData("Max TPS", robot.shooterMotor.ACHIEVABLE_MAX_TICKS_PER_SECOND);
         updateTelemetry(telemetry);
         super.run();
@@ -320,11 +291,6 @@ public class TeleOpFull extends CommandOpMode {
         robot.BLmotor.set(backLeftPower);
         robot.FRmotor.set(frontRightPower);
         robot.BRmotor.set(backRightPower);
-
-        robot.turretMotor.setPositionCoefficient(0.1);
-        robot.turretMotor.setTargetPosition(0);
-        robot.turretMotor.set(0.1);
-        robot.turretMotor.setPositionTolerance(2);
 //        robot.turretMotor.set(0d);
     }
 }

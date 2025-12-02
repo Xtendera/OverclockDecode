@@ -5,9 +5,12 @@ import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.paths.PathChain;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
+import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.teamcode.overclock.commands.ShooterVelocityCommand;
@@ -30,51 +33,88 @@ public class SolverFarPushDunk3 extends CommandOpMode {
     private final Pose preLoadPose = new Pose(99, 83, Math.toRadians(0));
     private final Pose postLoadPose = new Pose(125, 83, Math.toRadians(0));
 
-    private PathChain strafe, dunk, dunkToLoad, load;
+    // SolverFarPush3 Auto
+    private final Pose jumperPose = new Pose(88, 75, Math.toRadians(90));
+
+    private PathChain strafe, jumper, jumperToLoad, load1;
+
     public void buildPaths() {
         strafe = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(startPose), robot.fromRed(strafePose)))
                 .setConstantHeadingInterpolation(robot.fromRed(strafePose).getHeading())
                 .build();
-        dunk = follower.pathBuilder()
-                .addPath(new BezierLine(robot.fromRed(strafePose), robot.fromRed(dunkPose)))
-                .setLinearHeadingInterpolation(robot.fromRed(strafePose).getHeading(), robot.fromRed(dunkPose).getHeading())
+        jumper = follower.pathBuilder()
+                .addPath(new BezierLine(robot.fromRed(strafePose), robot.fromRed(jumperPose)))
+                .setLinearHeadingInterpolation(robot.fromRed(strafePose).getHeading(), robot.fromRed(jumperPose).getHeading())
                 .build();
-        dunkToLoad = follower.pathBuilder()
-                .addPath(new BezierLine(robot.fromRed(dunkPose), robot.fromRed(preLoadPose)))
-                .setLinearHeadingInterpolation(robot.fromRed(dunkPose).getHeading(), robot.fromRed(preLoadPose).getHeading())
+        jumperToLoad = follower.pathBuilder()
+                .addPath(new BezierLine(robot.fromRed(jumperPose), robot.fromRed(preLoadPose)))
+                .setLinearHeadingInterpolation(robot.fromRed(jumperPose).getHeading(), robot.fromRed(preLoadPose).getHeading())
                 .build();
-        load = follower.pathBuilder()
+        load1 = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(preLoadPose), robot.fromRed(postLoadPose)))
                 .setLinearHeadingInterpolation(robot.fromRed(preLoadPose).getHeading(), robot.fromRed(postLoadPose).getHeading())
                 .build();
     }
 
+    // VERY IMPORTANT: If this is not set,
     @Override
     public void initialize() {
-
+        disable();
     }
+
+    private SequentialCommandGroup shoot() {
+        return new SequentialCommandGroup(
+                new InstantCommand(() ->
+                    robot.shooter.setFlipper(MConstants.FLIPPER_UP)),
+                new WaitCommand(200),
+                new InstantCommand(() -> robot.shooter.setFlipper(MConstants.FLIPPER_DOWN))
+        );
+    }
+    private SequentialCommandGroup shootThree() {
+        return new SequentialCommandGroup(
+                new ParallelCommandGroup(
+                        new ShooterVelocityCommand(robot.shooter),
+                        new InstantCommand(() -> robot.intake.setIntakeMotorPower(MConstants.intakePower)),
+                        new WaitCommand(1000)
+                ),
+                new InstantCommand(() -> robot.intake.stopIntake()),
+                shoot(),
+                new ParallelCommandGroup(
+                        new ShooterVelocityCommand(robot.shooter),
+                        new InstantCommand(() -> robot.intake.setIntakeMotorPower(MConstants.intakePower)),
+                        new WaitCommand(1000)
+                ),
+                new InstantCommand(() -> robot.intake.stopIntake()),
+                shoot(),
+                new ParallelCommandGroup(
+                        new ShooterVelocityCommand(robot.shooter),
+                        new InstantCommand(() -> robot.intake.setIntakeMotorPower(MConstants.intakePower)),
+                        new WaitCommand(1000)
+                ),
+                new InstantCommand(() -> robot.intake.stopIntake()),
+                shoot()
+        );
+    }
+
+    SequentialCommandGroup autoSequence;
 
     public void initialize_selected() {
         robot.init(hardwareMap);
+
+        robot.turretMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
         follower = Constants.createFollower(hardwareMap);
         buildPaths();
         follower.setStartingPose(robot.fromRed(startPose));
 
-        robot.hoodServo.set(MConstants.DUNK_HOOD);
-
-        SequentialCommandGroup autoSequence = new SequentialCommandGroup(
-                new ParallelCommandGroup(
-                        new SequentialCommandGroup(
-                                new FollowPathCommand(follower, strafe),
-                                new FollowPathCommand(follower, dunk)
-                        ),
-                        new ShooterVelocityCommand(robot.shooter, MConstants.DUNK_SHOOTER_TPS)
-                )
+        autoSequence = new SequentialCommandGroup(
+                new FollowPathCommand(follower, strafe),
+                new FollowPathCommand(follower, jumper),
+                shootThree()
         );
 
-        schedule(autoSequence);
+
     }
 
     @Override
@@ -108,6 +148,12 @@ public class SolverFarPushDunk3 extends CommandOpMode {
 
     @Override
     public void run() {
+        super.run();
+        if (Robot.isDisabled) {
+            Robot.enable();
+            schedule(autoSequence);
+        }
+
         // These loop the movements of the robot, these must be called continuously in order to work
         follower.update();
         MConstants.robotPos = follower.getPose();

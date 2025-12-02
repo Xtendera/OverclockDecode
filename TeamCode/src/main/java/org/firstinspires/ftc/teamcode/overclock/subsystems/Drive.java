@@ -13,6 +13,8 @@ public class Drive extends SubsystemBase {
     public final Pose jumper = pos(72, 83, Math.toRadians(43.5));
     public final Pose dunk = pos(91, 109, Math.toRadians(34));
     public final Pose s3 = pos(85, 17, Math.toRadians(69));
+    public final Pose midtown = pos(65.2, 13);
+    public final Pose downtown = pos(43, 9);
     public final Pose corner = pos(57, 131, Math.toRadians(5));
     public final Pose park = pos(39, 33, Math.toRadians(90));
     
