@@ -22,6 +22,7 @@ public class Shooter extends SubsystemBase {
         Pose goalPose = robot.fromRed(MConstants.GOAL_POS);
         velocityLut.add(robot.drive.dunk.distanceFrom(goalPose), MConstants.DUNK_SHOOTER_TPS);
         velocityLut.add(robot.drive.corner.distanceFrom(goalPose), MConstants.CORNER_SHOOTER_TPS);
+        velocityLut.add(robot.drive.freeThrow.distanceFrom(goalPose), MConstants.FREE_THROW_SHOOTER_TPS);
         velocityLut.add(robot.drive.jumper.distanceFrom(goalPose), MConstants.JUMPER_SHOOTER_TPS);
         velocityLut.add(robot.drive.s3.distanceFrom(goalPose), MConstants.S3_SHOOTER_TPS);
         velocityLut.add(robot.drive.midtown.distanceFrom(goalPose), MConstants.MIDTOWN_SHOOTER_TPS);
@@ -60,8 +61,7 @@ public class Shooter extends SubsystemBase {
 //        double hypot = Math.hypot(xDiff, yDiff);
         double angleToTarget = Math.atan2(yDiff,xDiff); // rad
         double turretError = angleToTarget - heading;
-        while (turretError > (Math.PI + 0.25 * Math.PI)) turretError -= 2 * Math.PI;
-        while (turretError < (-Math.PI - 0.25 * Math.PI)) turretError += 2 * Math.PI;
+//        turretError = turretError % (2 * Math.PI);
 
         robot.turretMotor.setTargetPosition((int) (turretError * MConstants.TURRET_KP));
         robot.turretMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);

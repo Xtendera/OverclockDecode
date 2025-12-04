@@ -26,13 +26,14 @@ public class MConstants {
 
     // Turret
     public static final double TURRET_KP =  1612.8/(2 * Math.PI);
-    public static final Pose GOAL_POS = new Pose(130, 135);
+    public static final Pose GOAL_POS = new Pose(133, 140);
 
     // Shooter
     public static final PIDFCoefficients SHOOTER_COEFF = new PIDFCoefficients(0.5d, 0.00d, 0.0001d, 0.00009d);
     public static final long MAX_SHOOTER_TPS = toTPS(6000);
     public static final long IDLE_SHOOTER_TPS = toTPS(1600);
     public static final long CORNER_SHOOTER_TPS = toTPS(2388);
+    public static final long FREE_THROW_SHOOTER_TPS = toTPS(2450);
     public static final long JUMPER_SHOOTER_TPS = toTPS(2470);
     public static final long DUNK_SHOOTER_TPS = toTPS(2100);
     public static final long S3_SHOOTER_TPS = toTPS(3000); // 98,35
@@ -47,8 +48,8 @@ public class MConstants {
     public static final double intakePower = 1d;
 
     // Hood
-    public static final double JUMPER_HOOD = 0.48f;
-    public static final double DUNK_HOOD = 0.42f;
-    public static final double S3_HOOD = 0.5f;
+    public static final double JUMPER_HOOD = 0.43f;
+    public static final double DUNK_HOOD = 0.37f;
+    public static final double S3_HOOD = 0.46f;
 
 }
