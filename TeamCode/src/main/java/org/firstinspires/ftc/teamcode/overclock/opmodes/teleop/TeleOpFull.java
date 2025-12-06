@@ -120,7 +120,7 @@ public class TeleOpFull extends CommandOpMode {
         );
         driver.getGamepadButton(GamepadKeys.Button.SHARE).whileActiveContinuous(
                 new InstantCommand(() -> {
-                    follower.breakFollowing();
+                    follower.setPose(robot.fromRed(new Pose(8, 9, Math.toRadians(0))));
                 })
         );
 
@@ -257,6 +257,8 @@ public class TeleOpFull extends CommandOpMode {
 //        telemetry.addData("Turret error: ", Math.toDegrees(turretError));
         telemetry.addData("Turret Position", robot.turretMotor.getCurrentPosition());
         telemetry.addData("Turret Radians", robot.turretMotor.getCurrentPosition() / MConstants.TURRET_KP);
+        telemetry.addData("turret deg", Math.toDegrees(robot.turretMotor.getCurrentPosition() / MConstants.TURRET_KP));
+//        telemetry.addData("dt heading", Math.toDegrees(robot.shooter.heading))
         telemetry.addData("Max TPS", robot.shooterMotor.ACHIEVABLE_MAX_TICKS_PER_SECOND);
         updateTelemetry(telemetry);
         super.run();

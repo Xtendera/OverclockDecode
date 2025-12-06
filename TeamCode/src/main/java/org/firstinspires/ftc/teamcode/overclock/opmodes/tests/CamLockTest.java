@@ -96,7 +96,7 @@ import org.firstinspires.ftc.teamcode.overclock.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 
-@TeleOp(name = "CamLockTest")
+//@TeleOp(name = "CamLockTest")
 public class CamLockTest extends LinearOpMode {
 
     private Follower follower;

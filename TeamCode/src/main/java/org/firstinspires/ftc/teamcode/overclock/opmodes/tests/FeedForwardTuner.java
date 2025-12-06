@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Gamepad;
 
-@TeleOp
+//@TeleOp
 public class FeedForwardTuner extends LinearOpMode {
     double initVoltage = 0.0f;
     @Override

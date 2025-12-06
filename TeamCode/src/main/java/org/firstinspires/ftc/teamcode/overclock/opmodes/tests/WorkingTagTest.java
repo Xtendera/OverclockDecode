@@ -15,7 +15,7 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
 
-@TeleOp(name = "WorkingTagTest")
+//@TeleOp(name = "WorkingTagTest")
 public class WorkingTagTest extends LinearOpMode {
     private DcMotorEx turretServo;
     private AprilTagProcessor aprilTag;

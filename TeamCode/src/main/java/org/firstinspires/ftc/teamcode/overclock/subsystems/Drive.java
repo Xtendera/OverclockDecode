@@ -18,7 +18,16 @@ public class Drive extends SubsystemBase {
     public final Pose downtown = pos(43, 9);
     public final Pose corner = pos(57, 131, Math.toRadians(5));
     public final Pose park = pos(39, 33, Math.toRadians(90));
-    
+
+    public class FarFar9 {
+        public final Pose start = pos(104,8, Math.toRadians(0));
+        public final Pose preLoad1ControlPoint = pos(92, 25);
+        public final Pose preLoad1 = pos(99, 37.5, Math.toRadians(0));
+        public final Pose postLoad1 = pos(127, 37.5, Math.toRadians(0));
+    }
+
+//    public final FarFar9 farFar9 = new FarFar9();
+
     private Pose pos(double x, double y, double heading) {
         Pose pose = new Pose(x, y, heading);
         if (poseOrigin != MConstants.ALLIANCE_COLOR) {

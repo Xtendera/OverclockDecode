@@ -20,18 +20,32 @@ public class Shooter extends SubsystemBase {
 
     public Shooter() {
         Pose goalPose = robot.fromRed(MConstants.GOAL_POS);
-        velocityLut.add(robot.drive.dunk.distanceFrom(goalPose), MConstants.DUNK_SHOOTER_TPS);
-        velocityLut.add(robot.drive.corner.distanceFrom(goalPose), MConstants.CORNER_SHOOTER_TPS);
-        velocityLut.add(robot.drive.freeThrow.distanceFrom(goalPose), MConstants.FREE_THROW_SHOOTER_TPS);
-        velocityLut.add(robot.drive.jumper.distanceFrom(goalPose), MConstants.JUMPER_SHOOTER_TPS);
-        velocityLut.add(robot.drive.s3.distanceFrom(goalPose), MConstants.S3_SHOOTER_TPS);
-        velocityLut.add(robot.drive.midtown.distanceFrom(goalPose), MConstants.MIDTOWN_SHOOTER_TPS);
-        velocityLut.add(robot.drive.downtown.distanceFrom(goalPose), MConstants.DOWNTOWN_SHOOTER_TPS);
+//        velocityLut.add(robot.drive.dunk.distanceFrom(goalPose), MConstants.DUNK_SHOOTER_TPS);
+//        velocityLut.add(robot.drive.corner.distanceFrom(goalPose), MConstants.CORNER_SHOOTER_TPS);
+//        velocityLut.add(robot.drive.freeThrow.distanceFrom(goalPose), MConstants.FREE_THROW_SHOOTER_TPS);
+//        velocityLut.add(robot.drive.jumper.distanceFrom(goalPose), MConstants.JUMPER_SHOOTER_TPS);
+//        velocityLut.add(robot.drive.s3.distanceFrom(goalPose), MConstants.S3_SHOOTER_TPS);
+//        velocityLut.add(robot.drive.midtown.distanceFrom(goalPose), MConstants.MIDTOWN_SHOOTER_TPS);
+//        velocityLut.add(robot.drive.downtown.distanceFrom(goalPose), MConstants.DOWNTOWN_SHOOTER_TPS);
+        velocityLut.add(40.21187f, 994.93333f);
+        velocityLut.add(64.9327f, 1066.9333f);
+        velocityLut.add(90.34973f, 1204.0156f);
+        velocityLut.add(99.0683f, 1236.0156f);
+        velocityLut.add(124.9044f, 1371.9215f);
+        velocityLut.add(139.5629f, 1458.5725f);
+        velocityLut.add(159.5383f, 1544.988f);
         velocityLut.createLUT();
 
-        hoodLut.add(robot.drive.dunk.distanceFrom(goalPose), MConstants.DUNK_HOOD);
-        hoodLut.add(robot.drive.jumper.distanceFrom(goalPose), MConstants.JUMPER_HOOD);
-        hoodLut.add(robot.drive.s3.distanceFrom(goalPose), MConstants.S3_HOOD);
+//        hoodLut.add(robot.drive.dunk.distanceFrom(goalPose), MConstants.DUNK_HOOD);
+//        hoodLut.add(robot.drive.jumper.distanceFrom(goalPose), MConstants.JUMPER_HOOD);
+//        hoodLut.add(robot.drive.s3.distanceFrom(goalPose), MConstants.S3_HOOD);
+        hoodLut.add(40.21187f, 0.365f);
+        hoodLut.add(64.9327f, 0.43111f);
+        hoodLut.add(90.34973f, 0.440555f);
+        hoodLut.add(99.0683f, 0.46555f);
+        hoodLut.add(124.9044f, 0.5f);
+        hoodLut.add(139.5629f, 0.5f);
+        hoodLut.add(159.5383f, 0.5f);
         hoodLut.createLUT();
     }
 
@@ -61,6 +75,10 @@ public class Shooter extends SubsystemBase {
 //        double hypot = Math.hypot(xDiff, yDiff);
         double angleToTarget = Math.atan2(yDiff,xDiff); // rad
         double turretError = angleToTarget - heading;
+
+        turretError = Math.atan2(Math.sin(turretError), Math.cos(turretError));
+
+//        turretError = Math.max(Math.min(turretError, Math.PI * 3/4), -Math.PI * 3/4);
 //        turretError = turretError % (2 * Math.PI);
 
         robot.turretMotor.setTargetPosition((int) (turretError * MConstants.TURRET_KP));

@@ -14,7 +14,7 @@ import com.qualcomm.robotcore.hardware.PIDCoefficients;
  * PID-related functions of the DcMotorControllerEx class.
  */
 
-@Autonomous(name="PID Shooter")
+//@Autonomous(name="PID Shooter")
 public class PIDTuner extends LinearOpMode {
 
     // our DC motor.
