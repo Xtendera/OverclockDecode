@@ -120,7 +120,7 @@ public class TeleOpFull extends CommandOpMode {
         );
         driver.getGamepadButton(GamepadKeys.Button.SHARE).whileActiveContinuous(
                 new InstantCommand(() -> {
-                    follower.setPose(robot.fromRed(new Pose(8, 9, Math.toRadians(0))));
+                    follower.setPose(robot.fromRed(new Pose(9, 8, Math.toRadians(0))));
                 })
         );
 

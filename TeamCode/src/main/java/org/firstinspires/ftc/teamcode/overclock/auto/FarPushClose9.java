@@ -117,7 +117,7 @@ public class FarPushClose9 extends CommandOpMode {
                 shoot(),
                 new ParallelCommandGroup(
                         new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
-                        new WaitCommand(800)
+                        new WaitCommand(1000)
                 ),
                 new InstantCommand(() -> robot.intake.stopIntake()),
                 new ShooterVelocityCommand(robot.shooter),

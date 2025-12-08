@@ -35,8 +35,8 @@ public class FarFar9 extends CommandOpMode {
 
     private final Pose start = new Pose(104,8, Math.toRadians(0));
     private final Pose preLoad1ControlPoint = new Pose(92, 25);
-    private final Pose preLoad1 = new Pose(99, 37.5, Math.toRadians(0));
-    private final Pose postLoad1 = new Pose(131, 37.5, Math.toRadians(0));
+    private final Pose preLoad1 = new Pose(99, 36, Math.toRadians(0));
+    private final Pose postLoad1 = new Pose(131, 34, Math.toRadians(0));
     private final Pose preLoad2ControlPoint = new Pose(109, 50);
     private final Pose preLoad2 = new Pose(134.5f, 31, Math.toRadians(280));
     private final Pose post1Load2 = new Pose(134.5f, 17, Math.toRadians(280));
@@ -69,8 +69,8 @@ public class FarFar9 extends CommandOpMode {
                 .setConstantHeadingInterpolation(robot.fromRed(post1Load2).getHeading())
                 .build();
         load2 = follower.pathBuilder()
-                .addPath(new BezierLine(robot.fromRed(post1Load2), robot.fromRed(preLoad2)))
-                .setConstantHeadingInterpolation(robot.fromRed(post1Load2).getHeading())
+//                .addPath(new BezierLine(robot.fromRed(post1Load2), robot.fromRed(preLoad2)))
+//                .setConstantHeadingInterpolation(robot.fromRed(post1Load2).getHeading())
                 .addPath(new BezierLine(robot.fromRed(post1Load2), robot.fromRed(post2Load2)))
                 .setLinearHeadingInterpolation(robot.fromRed(post1Load2).getHeading(), robot.fromRed(post2Load2).getHeading())
                 .build();
@@ -111,7 +111,7 @@ public class FarFar9 extends CommandOpMode {
                 shoot(),
                 new ParallelCommandGroup(
                         new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
-                        new WaitCommand(800)
+                        new WaitCommand(1000)
                 ),
                 new InstantCommand(() -> robot.intake.stopIntake()),
                 new ShooterVelocityCommand(robot.shooter),
@@ -142,11 +142,9 @@ public class FarFar9 extends CommandOpMode {
                 shootThree(),
                 new FollowPathCommand(follower, startToLoad2),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
-                new InstantCommand(() -> follower.setMaxPower(0.24f)),
+//                new InstantCommand(() -> follower.setMaxPower(0.24f)),
                 new FollowPathCommand(follower, load2Mid),
-                new InstantCommand(() -> follower.setMaxPower(0.7f)),
                 new FollowPathCommand(follower, load2),
-                new InstantCommand(() -> follower.setMaxPower(1.0f)),
 //                new WaitCommand(400),
                 new InstantCommand(() -> robot.intake.stopIntake()),
                 new FollowPathCommand(follower, load2ToShoot2),

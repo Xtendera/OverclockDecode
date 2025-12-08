@@ -29,8 +29,8 @@ public class Shooter extends SubsystemBase {
 //        velocityLut.add(robot.drive.downtown.distanceFrom(goalPose), MConstants.DOWNTOWN_SHOOTER_TPS);
         velocityLut.add(40.21187f, 994.93333f);
         velocityLut.add(64.9327f, 1066.9333f);
-        velocityLut.add(90.34973f, 1204.0156f);
-        velocityLut.add(99.0683f, 1236.0156f);
+        velocityLut.add(90.34973f, 1254.0156f);
+        velocityLut.add(99.0683f, 1271.0156f);
         velocityLut.add(124.9044f, 1371.9215f);
         velocityLut.add(139.5629f, 1458.5725f);
         velocityLut.add(159.5383f, 1544.988f);
@@ -40,9 +40,9 @@ public class Shooter extends SubsystemBase {
 //        hoodLut.add(robot.drive.jumper.distanceFrom(goalPose), MConstants.JUMPER_HOOD);
 //        hoodLut.add(robot.drive.s3.distanceFrom(goalPose), MConstants.S3_HOOD);
         hoodLut.add(40.21187f, 0.365f);
-        hoodLut.add(64.9327f, 0.43111f);
-        hoodLut.add(90.34973f, 0.440555f);
-        hoodLut.add(99.0683f, 0.46555f);
+        hoodLut.add(64.9327f, 0.42111f);
+        hoodLut.add(90.34973f, 0.430555f);
+        hoodLut.add(99.0683f, 0.45555f);
         hoodLut.add(124.9044f, 0.5f);
         hoodLut.add(139.5629f, 0.5f);
         hoodLut.add(159.5383f, 0.5f);
