@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
+import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
@@ -134,6 +135,10 @@ public class TeleOpFull extends CommandOpMode {
 //                new FlipperCommand()
                 new InstantCommand(() -> {
                     // Math.abs(robot.shooterMotor.getVelocity() - robot.shooter.getTargetVel()) > MConstants.SHOOTER_TPS_THRESHOLD
+//                    robot.intake.setIntakePower(MConstants.intakePower);
+                    if (robot.sensor3.getColorSensor().getLightDetected() <= 0.05f) {
+                        gamepad1.rumble(400);
+                    }
                     if (!robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
                         gamepad1.rumbleBlips(2);
                         return;
@@ -141,11 +146,14 @@ public class TeleOpFull extends CommandOpMode {
                     robot.shooter.setFlipper(MConstants.FLIPPER_UP);
                 })
         ).whenInactive(
-                new InstantCommand(() -> robot.shooter.setFlipper(MConstants.FLIPPER_DOWN))
+                new InstantCommand(() -> {
+                    robot.shooter.setFlipper(MConstants.FLIPPER_DOWN);
+                    robot.intake.setIndexPower(0.0d);
+                })
         );
 
         Trigger leftTrigger = new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.02f);
-        leftTrigger.whenActive(
+        leftTrigger.whileActiveContinuous(
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower))
         ).whenInactive(
                 new InstantCommand(() -> robot.intake.stopIntake())
@@ -260,6 +268,10 @@ public class TeleOpFull extends CommandOpMode {
         telemetry.addData("turret deg", Math.toDegrees(robot.turretMotor.getCurrentPosition() / MConstants.TURRET_KP));
 //        telemetry.addData("dt heading", Math.toDegrees(robot.shooter.heading))
         telemetry.addData("Max TPS", robot.shooterMotor.ACHIEVABLE_MAX_TICKS_PER_SECOND);
+        telemetry.addData("Index 1 Power", robot.indexServo1.get());
+        telemetry.addData("Index 2 Power", robot.indexServo2.get());
+        telemetry.addData("Sensor 2 State", robot.sensor2.getColorSensor().getLightDetected() > 0.05f);
+        telemetry.addData("Sensor 3 State", robot.sensor3.getColorSensor().getLightDetected() > 0.05f);
         updateTelemetry(telemetry);
         super.run();
     }

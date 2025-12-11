@@ -19,7 +19,6 @@ public class Shooter extends SubsystemBase {
     private final InterpLUT hoodLut = new InterpLUT();
 
     public Shooter() {
-        Pose goalPose = robot.fromRed(MConstants.GOAL_POS);
 //        velocityLut.add(robot.drive.dunk.distanceFrom(goalPose), MConstants.DUNK_SHOOTER_TPS);
 //        velocityLut.add(robot.drive.corner.distanceFrom(goalPose), MConstants.CORNER_SHOOTER_TPS);
 //        velocityLut.add(robot.drive.freeThrow.distanceFrom(goalPose), MConstants.FREE_THROW_SHOOTER_TPS);

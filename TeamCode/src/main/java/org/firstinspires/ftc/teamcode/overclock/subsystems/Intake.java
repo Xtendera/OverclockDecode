@@ -3,20 +3,34 @@ package org.firstinspires.ftc.teamcode.overclock.subsystems;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 
 public class Intake extends SubsystemBase {
     private final Robot robot = Robot.getInstance();
 
-    private boolean isEnabled = false;
-
     public void setIntakeMotorPower(Double power) {
         robot.intakeMotor.set(power);
     }
 
     public void setIndexPower(Double power) {
-        robot.indexServos.set(power);
+        if (power <= 0.0d) {
+            robot.indexServos.set(power);
+            return;
+        }
+
+        if (robot.sensor3.getColorSensor().getLightDetected() > 0.05f) {
+            robot.indexServo2.set(0.0f);
+            if (robot.sensor2.getColorSensor().getLightDetected() > 0.05f) {
+                robot.indexServo1.set(0.0f);
+            } else {
+                robot.indexServo1.set(power);
+            }
+        } else {
+            robot.indexServo1.set(power);
+            robot.indexServo2.set(power);
+        }
     }
 
     public void setIntakePower(Double power) {
@@ -45,6 +59,4 @@ public class Intake extends SubsystemBase {
 //            isEnabled = false;
 //        }
 //    }
-
-
 }

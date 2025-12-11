@@ -4,6 +4,7 @@ import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.Pose;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.seattlesolvers.solverslib.hardware.SensorRevColorV3;
 import com.seattlesolvers.solverslib.hardware.motors.CRServo;
 import com.seattlesolvers.solverslib.hardware.motors.CRServoGroup;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
@@ -37,10 +38,12 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
     // turret motor
     public DcMotorEx turretMotor;
 
-    private CRServo indexServo1;
-    private CRServo indexServo2;
+    public CRServo indexServo1;
+    public CRServo indexServo2;
     public CRServoGroup indexServos;
     public Intake intake;
+    public SensorRevColorV3 sensor2;
+    public SensorRevColorV3 sensor3;
 
     // Flipper
     public ServoEx flipperServo;
@@ -88,6 +91,9 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         indexServo2 = new CRServo(hwMap, "index2");
         indexServos = new CRServoGroup(indexServo1, indexServo2);
         indexServos.setInverted(true);
+
+        sensor2 = new SensorRevColorV3(hwMap, "sensor2");
+        sensor3 = new SensorRevColorV3(hwMap, "sensor3");
 
         intake = new Intake();
 
