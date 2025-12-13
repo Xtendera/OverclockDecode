@@ -14,6 +14,7 @@ import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
+import org.firstinspires.ftc.teamcode.overclock.commands.IntakeCommand;
 import org.firstinspires.ftc.teamcode.overclock.commands.ShooterVelocityCommand;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
@@ -85,6 +86,15 @@ public class FarFar9 extends CommandOpMode {
                 .build();
     }
 
+    private SequentialCommandGroup intake() {
+        return new SequentialCommandGroup(
+                new InstantCommand(() -> robot.intake.forceIntakePower(MConstants.intakePower)),
+                new IntakeCommand(robot.intake, robot.shooter).withTimeout(1000),
+//                new WaitCommand(1000),
+                new InstantCommand(() -> robot.intake.stopIntake())
+        );
+    }
+
     private SequentialCommandGroup shoot() {
         return new SequentialCommandGroup(
                 new InstantCommand(() ->
@@ -93,27 +103,16 @@ public class FarFar9 extends CommandOpMode {
                 new InstantCommand(() -> robot.shooter.setFlipper(MConstants.FLIPPER_DOWN))
         );
     }
+
     private SequentialCommandGroup shootThree() {
         return new SequentialCommandGroup(
-                new ParallelCommandGroup(
-                        new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
-                        new WaitCommand(800)
-                ),
-                new InstantCommand(() -> robot.intake.stopIntake()),
+                intake(),
                 new ShooterVelocityCommand(robot.shooter),
                 shoot(),
-                new ParallelCommandGroup(
-                        new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
-                        new WaitCommand(800)
-                ),
-                new InstantCommand(() -> robot.intake.stopIntake()),
+                intake(),
                 new ShooterVelocityCommand(robot.shooter),
                 shoot(),
-                new ParallelCommandGroup(
-                        new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
-                        new WaitCommand(1000)
-                ),
-                new InstantCommand(() -> robot.intake.stopIntake()),
+                intake(),
                 new ShooterVelocityCommand(robot.shooter),
                 shoot()
         );

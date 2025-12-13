@@ -7,6 +7,7 @@ import com.pedropathing.paths.PathChain;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
+import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
@@ -14,6 +15,7 @@ import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 import com.seattlesolvers.solverslib.pedroCommand.TurnCommand;
 
+import org.firstinspires.ftc.teamcode.overclock.commands.IntakeCommand;
 import org.firstinspires.ftc.teamcode.overclock.commands.ShooterVelocityCommand;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
@@ -99,27 +101,25 @@ public class FarPushClose9 extends CommandOpMode {
                 new InstantCommand(() -> robot.shooter.setFlipper(MConstants.FLIPPER_DOWN))
         );
     }
+
+    private SequentialCommandGroup intake() {
+        return new SequentialCommandGroup(
+                new InstantCommand(() -> robot.intake.forceIntakePower(MConstants.intakePower)),
+                new IntakeCommand(robot.intake, robot.shooter).withTimeout(1000),
+//                new WaitCommand(1000),
+                new InstantCommand(() -> robot.intake.stopIntake())
+        );
+    }
+
     private SequentialCommandGroup shootThree() {
         return new SequentialCommandGroup(
-                new ParallelCommandGroup(
-                        new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
-                        new WaitCommand(800)
-                ),
-                new InstantCommand(() -> robot.intake.stopIntake()),
+                intake(),
                 new ShooterVelocityCommand(robot.shooter),
                 shoot(),
-                new ParallelCommandGroup(
-                        new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
-                        new WaitCommand(800)
-                ),
-                new InstantCommand(() -> robot.intake.stopIntake()),
+                intake(),
                 new ShooterVelocityCommand(robot.shooter),
                 shoot(),
-                new ParallelCommandGroup(
-                        new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
-                        new WaitCommand(1000)
-                ),
-                new InstantCommand(() -> robot.intake.stopIntake()),
+                intake(),
                 new ShooterVelocityCommand(robot.shooter),
                 shoot()
         );
@@ -144,7 +144,7 @@ public class FarPushClose9 extends CommandOpMode {
                 shootThree(),
                 new TurnCommand(follower, preLoad1Pose.getHeading(), true),
                 new FollowPathCommand(follower, jumperToLoad1),
-                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
+                new InstantCommand(() -> robot.intake.forceIntakePower(MConstants.intakePower)),
                 new InstantCommand(() -> follower.setMaxPower(0.7f)),
                 new FollowPathCommand(follower, load1, true),
                 new InstantCommand(() -> follower.setMaxPower(1.0f)),
@@ -152,7 +152,7 @@ public class FarPushClose9 extends CommandOpMode {
                 new InstantCommand(() -> robot.intake.stopIntake()),
                 shootThree(),
                 new FollowPathCommand(follower, jumperToLoad2),
-                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
+                new InstantCommand(() -> robot.intake.forceIntakePower(MConstants.intakePower)),
                 new InstantCommand(() -> follower.setMaxPower(0.7f)),
                 new FollowPathCommand(follower, load2, true),
                 new InstantCommand(() -> follower.setMaxPower(1.0f)),
@@ -160,7 +160,7 @@ public class FarPushClose9 extends CommandOpMode {
                 new InstantCommand(() -> robot.intake.stopIntake()),
                 shootThree(),
                 new FollowPathCommand(follower, jumperToLoad3),
-                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
+                new InstantCommand(() -> robot.intake.forceIntakePower(MConstants.intakePower)),
                 new InstantCommand(() -> follower.setMaxPower(0.7f)),
                 new FollowPathCommand(follower, load3, true),
                 new InstantCommand(() -> follower.setMaxPower(1.0f)),
@@ -202,6 +202,7 @@ public class FarPushClose9 extends CommandOpMode {
 
     @Override
     public void run() {
+        long currTime = System.currentTimeMillis();
         super.run();
         if (Robot.isDisabled) {
             Robot.enable();
@@ -211,12 +212,15 @@ public class FarPushClose9 extends CommandOpMode {
         // These loop the movements of the robot, these must be called continuously in order to work
         follower.update();
         MConstants.robotPos = follower.getPose();
+        CommandScheduler.getInstance().run();
+
         robot.shooter.update(MConstants.robotPos);
 
         // Feedback to Driver Hub for debugging
         telemetry.addData("x", follower.getPose().getX());
         telemetry.addData("y", follower.getPose().getY());
         telemetry.addData("heading", follower.getPose().getHeading());
+        telemetry.addData("loop time", System.currentTimeMillis() - currTime);
         telemetry.update();
     }
 }

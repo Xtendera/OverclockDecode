@@ -243,9 +243,7 @@ public class AdafruitNeoPixel extends I2cDeviceSynchDevice<I2cDeviceSynch> {
             // 1. Buffer has not changed and tracking a sequence
             boolean endOfSequence = !hasChanged && startIndex > -1;
             // 2. Length of sequence is > max sequence length
-            boolean maxLengthReached =
-                    (length * bytesPerLed + 2) >= MAX_SEQUENCE_LENGTH;
-
+            boolean maxLengthReached = length >= MAX_SEQUENCE_LENGTH / bytesPerLed;
             // 3. End of the buffer and tracking a sequence
             boolean trackingEndOfBuffer = startIndex > -1 && index == lastLedBuffer.length - 1;
 

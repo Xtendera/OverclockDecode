@@ -14,34 +14,87 @@ public class Intake extends SubsystemBase {
         robot.intakeMotor.set(power);
     }
 
-    public void setIndexPower(Double power) {
-        if (power <= 0.0d) {
-            robot.indexServos.set(power);
-            return;
-        }
+    private long nextUpdateTime = 0;
+    private boolean sense1Cache = false;
+    private boolean sense2Cache = false;
+    private boolean sense3Cache = false;
 
-        if (robot.sensor3.getColorSensor().getLightDetected() > 0.05f) {
-            robot.indexServo2.set(0.0f);
-            if (robot.sensor2.getColorSensor().getLightDetected() > 0.05f) {
-                robot.indexServo1.set(0.0f);
-            } else {
-                robot.indexServo1.set(power);
-            }
+    public boolean isSense1() {
+        return sense1Cache;
+    }
+
+    public boolean isSense2() {
+        return sense2Cache;
+    }
+
+    public boolean isSense3() {
+        return sense3Cache;
+    }
+
+    @Override
+    public void periodic() {
+        if (System.currentTimeMillis() >= nextUpdateTime) {
+            nextUpdateTime = System.currentTimeMillis() + 333;
+            sense1Cache = robot.sensor1.green() >= 125 || robot.sensor3.blue() >= 125;
+            int SENSOR_GREEN_THRES = 200;
+            int SENSOR_BLUE_THRES = 200;
+            sense2Cache = robot.sensor2.green() >= SENSOR_GREEN_THRES || robot.sensor3.blue() >= SENSOR_BLUE_THRES;
+            sense3Cache = robot.sensor3.green() >= SENSOR_GREEN_THRES || robot.sensor3.blue() >= SENSOR_BLUE_THRES;
+            robot.pixel.update();
+        }
+    }
+
+    public void forceIntakePower(Double power) {
+        robot.indexServos.set(power);
+        if (power != 0.0f) {
+            robot.intakeMotor.set(power);
         } else {
-            robot.indexServo1.set(power);
-            robot.indexServo2.set(power);
+            robot.intakeMotor.stopMotor();
         }
     }
 
     public void setIntakePower(Double power) {
-        if (power == 0d) {
-            robot.intakeMotor.stopMotor();
+        if (power <= 0.0d) {
+            robot.indexServos.set(power);
+            if (power != 0.0f) {
+                robot.intakeMotor.set(power);
+            } else {
+                robot.intakeMotor.stopMotor();
+            }
             return;
-        } else {
-            setIntakeMotorPower(power);
         }
-        setIndexPower(power);
+
+//        robot.intakeMotor.set(power);
+
+        if (isSense3()) {
+            robot.indexServo2.set(0.0f);
+            if (isSense2()) {
+                robot.indexServo1.set(0.0f);
+                if (isSense1()) {
+                    robot.intakeMotor.stopMotor();
+                } else {
+                    robot.intakeMotor.set(power);
+                }
+            } else {
+                robot.indexServo1.set(power);
+                robot.intakeMotor.set(power);
+            }
+        } else {
+            robot.indexServo1.set(power);
+            robot.indexServo2.set(power);
+            robot.intakeMotor.set(power);
+        }
     }
+
+//    public void setIntakePower(Double power) {
+//        if (power == 0d) {
+//            robot.intakeMotor.stopMotor();
+//            return;
+//        } else {
+//            setIntakeMotorPower(power);
+//        }
+//        setIndexPower(power);
+//    }
 
     public void stopIntake() {
         robot.intakeMotor.stopMotor();

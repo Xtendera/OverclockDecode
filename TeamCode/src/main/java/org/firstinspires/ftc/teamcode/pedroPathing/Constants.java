@@ -28,7 +28,7 @@ public class Constants {
             .secondaryDrivePIDFCoefficients(new FilteredPIDFCoefficients(0.1f, 0.0f, 0.01f, 0.6f, 0.0f))
             ;
 
-    public static PathConstraints pathConstraints = new PathConstraints(0.99, 100, 2.1f, 1.2f);
+    public static PathConstraints pathConstraints = new PathConstraints(0.99, 100, 1.5f, 1.2f);
 
     public static MecanumConstants driveConstants = new MecanumConstants()
             .maxPower(1)

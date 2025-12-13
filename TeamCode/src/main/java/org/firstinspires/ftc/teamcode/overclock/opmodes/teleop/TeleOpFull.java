@@ -12,6 +12,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
+import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.button.Trigger;
@@ -132,10 +133,7 @@ public class TeleOpFull extends CommandOpMode {
         );
 
         driver.getGamepadButton(GamepadKeys.Button.A).whileActiveContinuous(
-//                new FlipperCommand()
                 new InstantCommand(() -> {
-                    // Math.abs(robot.shooterMotor.getVelocity() - robot.shooter.getTargetVel()) > MConstants.SHOOTER_TPS_THRESHOLD
-//                    robot.intake.setIntakePower(MConstants.intakePower);
                     if (robot.sensor3.getColorSensor().getLightDetected() <= 0.05f) {
                         gamepad1.rumble(400);
                     }
@@ -143,12 +141,11 @@ public class TeleOpFull extends CommandOpMode {
                         gamepad1.rumbleBlips(2);
                         return;
                     }
-                    robot.shooter.setFlipper(MConstants.FLIPPER_UP);
+                    robot.shooter.flipperShoot();
                 })
         ).whenInactive(
                 new InstantCommand(() -> {
-                    robot.shooter.setFlipper(MConstants.FLIPPER_DOWN);
-                    robot.intake.setIndexPower(0.0d);
+                    robot.shooter.flipperIdle();
                 })
         );
 
@@ -166,70 +163,24 @@ public class TeleOpFull extends CommandOpMode {
                 new InstantCommand(() -> robot.intake.stopIntake())
         );
 
-        driver.getGamepadButton(GamepadKeys.Button.B).whenPressed(
-                new InstantCommand(() -> {
-                    follower.followPath(jumper.get());
-                    currPath = robot.fromRed(new Pose(72, 83, Math.toRadians(41)));
-                    isAuto = true;
-                })
-        );
-
-        driver.getGamepadButton(GamepadKeys.Button.Y).whenPressed(
-                new InstantCommand(() -> {
-                    follower.followPath(dunk.get());
-                    currPath = robot.fromRed(new Pose(91, 109, Math.toRadians(34)));
-                    isAuto = true;
-                })
-        );
-
-        driver.getGamepadButton(GamepadKeys.Button.X).whenPressed(() -> {
-            follower.followPath(corner.get());
-            currPath = robot.fromRed(new Pose(57, 131, Math.toRadians(5)));
-            isAuto = true;
+        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenActive(() -> {
+            robot.intake.forceIntakePower(MConstants.intakePower);
+        }).whenInactive(() -> {
+            robot.intake.forceIntakePower(0.0);
         });
-
-        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(() -> {
-            follower.followPath(s3.get());
-            currPath = robot.fromRed(new Pose(85, 17, Math.toRadians(69)));
-            isAuto = true;
-        });
-
-        driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(() -> {
-            follower.followPath(park.get());
-            currPath = robot.fromRed(new Pose(39, 33, Math.toRadians(90)));
-            isAuto = true;
-        });
-
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whenPressed(
-                new InstantCommand(() -> {
-                    robot.shooter.setShooterVel(MConstants.JUMPER_SHOOTER_TPS);
-                })
-        );
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
-                new InstantCommand(() -> {
-                    robot.shooter.setShooterVel(MConstants.DUNK_SHOOTER_TPS);
-                })
-        );
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
-                new InstantCommand(() -> {
-                    robot.shooter.setShooterVel(MConstants.CORNER_SHOOTER_TPS);
-                })
-        );
     }
 
     @Override
     public void run() {
-        // Update controller position from panels
-        ga1 = g1.asCombinedFTCGamepad(gamepad1);
-        ga2 = g2.asCombinedFTCGamepad(gamepad2);
 
         follower.update();
         MConstants.robotPos = follower.getPose();
+        CommandScheduler.getInstance().run();
+        // Update the position from the drive periodic
+//        follower.setPose(MConstants.robotPos);
+
         robot.shooter.update(follower.getPose());
 
-        // TURRET TRACKING
-
-        // END OF TURRET TRACKING
 
         if ((isAuto || isHolding) && (gamepad1.left_stick_x > 0.01f || gamepad1.left_stick_y > 0.01f)) {
             follower.breakFollowing();
@@ -268,10 +219,25 @@ public class TeleOpFull extends CommandOpMode {
         telemetry.addData("turret deg", Math.toDegrees(robot.turretMotor.getCurrentPosition() / MConstants.TURRET_KP));
 //        telemetry.addData("dt heading", Math.toDegrees(robot.shooter.heading))
         telemetry.addData("Max TPS", robot.shooterMotor.ACHIEVABLE_MAX_TICKS_PER_SECOND);
-        telemetry.addData("Index 1 Power", robot.indexServo1.get());
-        telemetry.addData("Index 2 Power", robot.indexServo2.get());
-        telemetry.addData("Sensor 2 State", robot.sensor2.getColorSensor().getLightDetected() > 0.05f);
-        telemetry.addData("Sensor 3 State", robot.sensor3.getColorSensor().getLightDetected() > 0.05f);
+//        telemetry.addData("Index 1 Power", robot.indexServo1.get());
+//        telemetry.addData("Index 2 Power", robot.indexServo2.get());
+//        telemetry.addData("Sensor 1 Red", robot.sensor1.red());
+//        telemetry.addData("Sensor 1 Green", robot.sensor1.green());
+//        telemetry.addData("Sensor 1 Blue", robot.sensor1.blue());
+        telemetry.addData("Sensor 1 State", robot.intake.isSense1());
+//        telemetry.addData("Sensor 1 Value", robot.sensor1.getColorSensor().getLightDetected());
+//
+//        telemetry.addData("Sensor 2 Red", robot.sensor2.red());
+//        telemetry.addData("Sensor 2 Green", robot.sensor2.green());
+//        telemetry.addData("Sensor 2 Blue", robot.sensor2.blue());
+        telemetry.addData("Sensor 2 State", robot.intake.isSense2());
+//        telemetry.addData("Sensor 2 Value", robot.sensor2.getColorSensor().getLightDetected());
+//
+//        telemetry.addData("Sensor 3 Red", robot.sensor3.red());
+//        telemetry.addData("Sensor 3 Green", robot.sensor3.green());
+//        telemetry.addData("Sensor 3 Blue", robot.sensor3.blue());
+        telemetry.addData("Sensor 3 State", robot.intake.isSense3());
+//        telemetry.addData("Sensor 3 Value", robot.sensor3.getColorSensor().getLightDetected());
         updateTelemetry(telemetry);
         super.run();
     }

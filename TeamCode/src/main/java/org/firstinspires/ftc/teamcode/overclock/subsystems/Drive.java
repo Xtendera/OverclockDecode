@@ -1,12 +1,19 @@
 package org.firstinspires.ftc.teamcode.overclock.subsystems;
 
+import static com.seattlesolvers.solverslib.purepursuit.PurePursuitUtil.angleWrap;
+
+import com.pedropathing.control.KalmanFilter;
+import com.pedropathing.control.KalmanFilterParameters;
 import com.pedropathing.geometry.Pose;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
+import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 
 public class Drive extends SubsystemBase {
     private final MConstants.AllianceColor poseOrigin = MConstants.AllianceColor.RED; // This defines which side all coordinates are created on.
+
+    private final Robot robot = Robot.getInstance();
 
     // Global Positions: to be used in multiple programs.
     public final Pose start = pos(80, 9, Math.toRadians(90));
@@ -42,5 +49,49 @@ public class Drive extends SubsystemBase {
     private Pose pos() {
         return pos(0, 0, 0);
     }
+
+    KalmanFilter kfX;
+    KalmanFilter kfY;
+    KalmanFilter kfHeading;
+
+    KalmanFilterParameters odoParams =
+            new KalmanFilterParameters(
+                    0.01,   // modelCovariance (odometry noise)
+                    0.1     // dataCovariance (AprilTag noise)
+            );
+
+    double lastOdoX;
+    double lastOdoY;
+    double lastOdoHeading;
+
+    public Drive() {
+//        kfX = new KalmanFilter(odoParams);
+//        kfY = new KalmanFilter(odoParams);
+//        kfHeading = new KalmanFilter(odoParams);
+//
+//        lastOdoX = MConstants.robotPos.getX();
+//        lastOdoY = MConstants.robotPos.getY();
+//        lastOdoHeading = MConstants.robotPos.getHeading();
+    }
+
+//    @Override
+//    public void periodic() {
+        // 7.5 forward, 25 deg from vertical, 0.8 in away from motor
+//        double dx = MConstants.robotPos.getX() - lastOdoX; // odoX - lastOdoX
+//        double dy = MConstants.robotPos.getY() - lastOdoY;
+//        double dHeading = angleWrap(MConstants.robotPos.getHeading() - lastOdoHeading);
+//
+//        kfX.update(dx, kfX.getState());
+//        kfY.update(dy, kfY.getState());
+//        kfHeading.update(dHeading, kfHeading.getState());
+//
+//        lastOdoX = MConstants.robotPos.getX();
+//        lastOdoY = MConstants.robotPos.getY();
+//
+//        double fusedX = kfX.getState();
+//        double fusedY = kfY.getState();
+//        double fusedHeading = kfHeading.getState();
+//        MConstants.robotPos = new Pose(fusedX, fusedY, fusedHeading);
+//    }
 
 }

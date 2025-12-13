@@ -26,7 +26,7 @@ public class MConstants {
 
     // Turret
     public static final double TURRET_KP =  1702.784492f/(2 * Math.PI);
-    public static final Pose GOAL_POS = new Pose(133, 140);
+    public static final Pose GOAL_POS = new Pose(135, 140);
 
     // Shooter
     public static final PIDFCoefficients SHOOTER_COEFF = new PIDFCoefficients(0.01d, 0.00d, 0.0d, 0.00052d);
@@ -43,6 +43,7 @@ public class MConstants {
 
     // Flipper
     public static final double FLIPPER_UP = 0.5f;
+    public static final double FLIPPER_HOLD = 0.7f;
     public static final double FLIPPER_DOWN = 0.8f;
 
     public static final double intakePower = 1d;

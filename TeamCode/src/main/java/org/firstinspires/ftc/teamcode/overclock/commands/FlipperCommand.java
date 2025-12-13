@@ -17,13 +17,11 @@ public class FlipperCommand extends CommandBase {
         this.intake = intake;
         this.shooter = shooter;
         this.position = position;
-        addRequirements(intake);
         addRequirements(shooter);
     }
 
     @Override
     public void initialize() {
-            intake.stopIntake();
-            shooter.setFlipper(position);
+//        shooter.
     }
 }

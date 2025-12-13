@@ -18,6 +18,8 @@ public class Shooter extends SubsystemBase {
     private final InterpLUT velocityLut = new InterpLUT();
     private final InterpLUT hoodLut = new InterpLUT();
 
+    private boolean isHolding = false;
+
     public Shooter() {
 //        velocityLut.add(robot.drive.dunk.distanceFrom(goalPose), MConstants.DUNK_SHOOTER_TPS);
 //        velocityLut.add(robot.drive.corner.distanceFrom(goalPose), MConstants.CORNER_SHOOTER_TPS);
@@ -28,8 +30,8 @@ public class Shooter extends SubsystemBase {
 //        velocityLut.add(robot.drive.downtown.distanceFrom(goalPose), MConstants.DOWNTOWN_SHOOTER_TPS);
         velocityLut.add(40.21187f, 994.93333f);
         velocityLut.add(64.9327f, 1066.9333f);
-        velocityLut.add(90.34973f, 1254.0156f);
-        velocityLut.add(99.0683f, 1271.0156f);
+        velocityLut.add(90.34973f, 1214.0156f);
+        velocityLut.add(99.0683f, 1241.0156f);
         velocityLut.add(124.9044f, 1371.9215f);
         velocityLut.add(139.5629f, 1458.5725f);
         velocityLut.add(159.5383f, 1544.988f);
@@ -88,17 +90,22 @@ public class Shooter extends SubsystemBase {
 
         double distance = rPose.distanceFrom(goalPose);
 
-        double velocityMinDistance = robot.drive.dunk.distanceFrom(goalPose);
-        double velocityMaxDistance = robot.drive.downtown.distanceFrom(goalPose);
-        double clampedVelocityDistance = Math.max(velocityMinDistance + 0.00001d, Math.min(distance, velocityMaxDistance - 0.00001d));
+        double velocityMinDistance = 40.21187f;
+        double velocityMaxDistance = 159.5383f;
+        double clampedVelocityDistance = Math.max(velocityMinDistance + 0.001d, Math.min(distance, velocityMaxDistance - 0.001d));
 
-        double hoodMinDistance = robot.drive.dunk.distanceFrom(goalPose);
-        double hoodMaxDistance = robot.drive.s3.distanceFrom(goalPose);
-        double clampedHoodDistance = Math.max(hoodMinDistance + 0.00001d, Math.min(distance, hoodMaxDistance - 0.00001d));
+        double hoodMinDistance = 40.21187f;
+        double hoodMaxDistance = 159.5383f;
+        double clampedHoodDistance = Math.max(hoodMinDistance + 0.001d, Math.min(distance, hoodMaxDistance - 0.001d));
 
         controller.setSetPoint(velocityLut.get(clampedVelocityDistance));
         robot.shooterMotor.set(controller.calculate(getCurrVel()));
         robot.hoodServo.set(hoodLut.get(clampedHoodDistance));
+
+        // Flipper logic
+        if (robot.flipperServo.get() != MConstants.FLIPPER_UP) {
+            robot.shooter.flipperIdle();
+        }
     }
 
 
@@ -127,8 +134,23 @@ public class Shooter extends SubsystemBase {
     }
 
     public void setFlipper(Double pos) {
+        isHolding = false;
         robot.flipperServo.set(pos);
     }
+    public void flipperShoot() {
+        isHolding = false;
+        robot.flipperServo.set(MConstants.FLIPPER_UP);
+    }
+
+    public void flipperIdle() {
+        if (robot.intake.isSense3()) {
+            isHolding = true;
+            robot.flipperServo.set(MConstants.FLIPPER_HOLD);
+        } else if (!isHolding) {
+            robot.flipperServo.set(MConstants.FLIPPER_DOWN);
+        }
+    }
+
     public Double getFlipper() {
         return robot.flipperServo.get();
     }
