@@ -8,6 +8,7 @@ import com.pedropathing.paths.PathChain;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
+import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
@@ -143,7 +144,7 @@ public class FarFar9 extends CommandOpMode {
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
 //                new InstantCommand(() -> follower.setMaxPower(0.24f)),
                 new FollowPathCommand(follower, load2Mid),
-                new FollowPathCommand(follower, load2),
+                new FollowPathCommand(follower, load2).withTimeout(1200),
 //                new WaitCommand(400),
                 new InstantCommand(() -> robot.intake.stopIntake()),
                 new FollowPathCommand(follower, load2ToShoot2),
@@ -192,6 +193,8 @@ public class FarFar9 extends CommandOpMode {
         // These loop the movements of the robot, these must be called continuously in order to work
         follower.update();
         MConstants.robotPos = follower.getPose();
+        CommandScheduler.getInstance().run();
+
         robot.shooter.update(MConstants.robotPos);
 
         // Feedback to Driver Hub for debugging

@@ -237,6 +237,7 @@ public class TeleOpFull extends CommandOpMode {
 //        telemetry.addData("Sensor 3 Green", robot.sensor3.green());
 //        telemetry.addData("Sensor 3 Blue", robot.sensor3.blue());
         telemetry.addData("Sensor 3 State", robot.intake.isSense3());
+        telemetry.addData("Flipper Holding", robot.shooter.isHolding);
 //        telemetry.addData("Sensor 3 Value", robot.sensor3.getColorSensor().getLightDetected());
         updateTelemetry(telemetry);
         super.run();

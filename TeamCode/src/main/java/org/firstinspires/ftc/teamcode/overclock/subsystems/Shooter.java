@@ -18,7 +18,7 @@ public class Shooter extends SubsystemBase {
     private final InterpLUT velocityLut = new InterpLUT();
     private final InterpLUT hoodLut = new InterpLUT();
 
-    private boolean isHolding = false;
+    public boolean isHolding = false;
 
     public Shooter() {
 //        velocityLut.add(robot.drive.dunk.distanceFrom(goalPose), MConstants.DUNK_SHOOTER_TPS);

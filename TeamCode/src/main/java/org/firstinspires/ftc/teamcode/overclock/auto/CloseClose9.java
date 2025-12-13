@@ -8,6 +8,7 @@ import com.pedropathing.paths.PathChain;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
+import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
@@ -15,6 +16,7 @@ import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 import com.seattlesolvers.solverslib.pedroCommand.TurnCommand;
 
+import org.firstinspires.ftc.teamcode.overclock.commands.IntakeCommand;
 import org.firstinspires.ftc.teamcode.overclock.commands.ShooterVelocityCommand;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
@@ -89,35 +91,33 @@ public class CloseClose9 extends CommandOpMode {
         disable();
     }
 
+    private SequentialCommandGroup intake() {
+        return new SequentialCommandGroup(
+                new InstantCommand(() -> robot.intake.forceIntakePower(MConstants.intakePower)),
+                new IntakeCommand(robot.intake, robot.shooter).withTimeout(1000),
+//                new WaitCommand(1000),
+                new InstantCommand(() -> robot.intake.stopIntake())
+        );
+    }
+
     private SequentialCommandGroup shoot() {
         return new SequentialCommandGroup(
                 new InstantCommand(() ->
-                    robot.shooter.setFlipper(MConstants.FLIPPER_UP)),
+                        robot.shooter.setFlipper(MConstants.FLIPPER_UP)),
                 new WaitCommand(600),
                 new InstantCommand(() -> robot.shooter.setFlipper(MConstants.FLIPPER_DOWN))
         );
     }
+
     private SequentialCommandGroup shootThree() {
         return new SequentialCommandGroup(
-                new ParallelCommandGroup(
-                        new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
-                        new WaitCommand(800)
-                ),
-                new InstantCommand(() -> robot.intake.stopIntake()),
+                intake(),
                 new ShooterVelocityCommand(robot.shooter),
                 shoot(),
-                new ParallelCommandGroup(
-                        new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
-                        new WaitCommand(800)
-                ),
-                new InstantCommand(() -> robot.intake.stopIntake()),
+                intake(),
                 new ShooterVelocityCommand(robot.shooter),
                 shoot(),
-                new ParallelCommandGroup(
-                        new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
-                        new WaitCommand(1000)
-                ),
-                new InstantCommand(() -> robot.intake.stopIntake()),
+                intake(),
                 new ShooterVelocityCommand(robot.shooter),
                 shoot()
         );
@@ -208,6 +208,8 @@ public class CloseClose9 extends CommandOpMode {
         // These loop the movements of the robot, these must be called continuously in order to work
         follower.update();
         MConstants.robotPos = follower.getPose();
+        CommandScheduler.getInstance().run();
+
         robot.shooter.update(MConstants.robotPos);
 
         // Feedback to Driver Hub for debugging
