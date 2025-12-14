@@ -112,6 +112,14 @@ public class TeleOpFull extends CommandOpMode {
                 })
         );
 
+        operator.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(() -> {
+            robot.shooter.disableTracking();
+        });
+
+        operator.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(() -> {
+            robot.shooter.enableTracking();
+        });
+
         // Add command triggers here
 
         driver.getGamepadButton(GamepadKeys.Button.OPTIONS).whenPressed(
@@ -137,10 +145,11 @@ public class TeleOpFull extends CommandOpMode {
                     if (robot.sensor3.getColorSensor().getLightDetected() <= 0.05f) {
                         gamepad1.rumble(400);
                     }
-                    if (!robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
+                    if (follower.getVelocity().getMagnitude() > 6.0f || !robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
                         gamepad1.rumbleBlips(2);
                         return;
                     }
+
                     robot.shooter.flipperShoot();
                 })
         ).whenInactive(

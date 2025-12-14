@@ -13,6 +13,7 @@ import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
+import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.teamcode.overclock.commands.IntakeCommand;
@@ -90,7 +91,7 @@ public class FarFar9 extends CommandOpMode {
     private SequentialCommandGroup intake() {
         return new SequentialCommandGroup(
                 new InstantCommand(() -> robot.intake.forceIntakePower(MConstants.intakePower)),
-                new IntakeCommand(robot.intake, robot.shooter).withTimeout(1000),
+                new IntakeCommand(robot.intake, robot.shooter).withTimeout(2500),
 //                new WaitCommand(1000),
                 new InstantCommand(() -> robot.intake.stopIntake())
         );
@@ -108,6 +109,8 @@ public class FarFar9 extends CommandOpMode {
     private SequentialCommandGroup shootThree() {
         return new SequentialCommandGroup(
                 intake(),
+                new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 6.0f),
+                new WaitUntilCommand(() -> robot.thres(robot.turretMotor.getTargetPosition(), robot.turretMotor.getCurrentPosition(), 20)),
                 new ShooterVelocityCommand(robot.shooter),
                 shoot(),
                 intake(),
@@ -148,6 +151,7 @@ public class FarFar9 extends CommandOpMode {
 //                new WaitCommand(400),
                 new InstantCommand(() -> robot.intake.stopIntake()),
                 new FollowPathCommand(follower, load2ToShoot2),
+                new WaitCommand(200),
                 shootThree(),
                 new FollowPathCommand(follower, shoot2ToEnd)
         );

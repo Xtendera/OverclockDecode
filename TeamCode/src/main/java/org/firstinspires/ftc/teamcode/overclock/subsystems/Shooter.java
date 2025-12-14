@@ -19,7 +19,9 @@ public class Shooter extends SubsystemBase {
     private final InterpLUT hoodLut = new InterpLUT();
 
     public boolean isHolding = false;
+    public boolean tracking = true;
 
+    public int currTurretTarget = 0;
     public Shooter() {
 //        velocityLut.add(robot.drive.dunk.distanceFrom(goalPose), MConstants.DUNK_SHOOTER_TPS);
 //        velocityLut.add(robot.drive.corner.distanceFrom(goalPose), MConstants.CORNER_SHOOTER_TPS);
@@ -48,6 +50,14 @@ public class Shooter extends SubsystemBase {
         hoodLut.add(139.5629f, 0.5f);
         hoodLut.add(159.5383f, 0.5f);
         hoodLut.createLUT();
+    }
+
+    public void disableTracking() {
+        tracking = false;
+    }
+
+    public void enableTracking() {
+        tracking = true;
     }
 
     public void setShooterVel(double shooterTPS) {
@@ -82,7 +92,14 @@ public class Shooter extends SubsystemBase {
 //        turretError = Math.max(Math.min(turretError, Math.PI * 3/4), -Math.PI * 3/4);
 //        turretError = turretError % (2 * Math.PI);
 
-        robot.turretMotor.setTargetPosition((int) (turretError * MConstants.TURRET_KP));
+        if (tracking) {
+            robot.turretMotor.setTargetPosition((int) (turretError * MConstants.TURRET_KP));
+            currTurretTarget = (int) (turretError * MConstants.TURRET_KP);
+        } else {
+            robot.turretMotor.setTargetPosition(0);
+            currTurretTarget = 0;
+        }
+
         robot.turretMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         robot.turretMotor.setPower(1.0f);
 

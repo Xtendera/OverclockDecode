@@ -35,13 +35,17 @@ public class Intake extends SubsystemBase {
     public void periodic() {
         if (System.currentTimeMillis() >= nextUpdateTime) {
             nextUpdateTime = System.currentTimeMillis() + 333;
-            sense1Cache = robot.sensor1.green() >= 125 || robot.sensor3.blue() >= 125;
-            int SENSOR_GREEN_THRES = 200;
-            int SENSOR_BLUE_THRES = 200;
-            sense2Cache = robot.sensor2.green() >= SENSOR_GREEN_THRES || robot.sensor3.blue() >= SENSOR_BLUE_THRES;
+            sense1Cache = robot.sensor1.green() >= 125 || robot.sensor1.blue() >= 125;
+            int SENSOR_GREEN_THRES = 150;
+            int SENSOR_BLUE_THRES = 150;
+            sense2Cache = robot.sensor2.green() >= SENSOR_GREEN_THRES || robot.sensor2.blue() >= SENSOR_BLUE_THRES;
             sense3Cache = robot.sensor3.green() >= SENSOR_GREEN_THRES || robot.sensor3.blue() >= SENSOR_BLUE_THRES;
             robot.pixel.update();
         }
+    }
+
+    public boolean isFull() {
+        return isSense1() && isSense2() && isSense3();
     }
 
     public void forceIntakePower(Double power) {
@@ -66,7 +70,7 @@ public class Intake extends SubsystemBase {
 
 //        robot.intakeMotor.set(power);
 
-        if (isSense3()) {
+        if (isSense3() || robot.shooter.isHolding) {
             robot.indexServo2.set(0.0f);
             if (isSense2()) {
                 robot.indexServo1.set(0.0f);
