@@ -30,7 +30,7 @@ public class LEDTest extends LinearOpMode {
 
         while (opModeIsActive()) {
             pixel.clearLeds();
-
+            //write to only 7 lights at a time to save i2c bus
             Color[] greenColors = new Color[21];
             Arrays.fill(greenColors, Color.GREEN);
             pixel.setLeds(0, greenColors);

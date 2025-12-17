@@ -42,7 +42,7 @@ public class FarFar9 extends CommandOpMode {
     private final Pose postLoad1 = new Pose(131, 34, Math.toRadians(0));
     private final Pose preLoad2ControlPoint = new Pose(109, 50);
     private final Pose preLoad2 = new Pose(134.5f, 31, Math.toRadians(280));
-    private final Pose post1Load2 = new Pose(134.5f, 17, Math.toRadians(280));
+    private final Pose post1Load2 = new Pose(134.5f, 17, Math.toRadians(270));
     private final Pose post2Load2 = new Pose(134.5f, 10.5f, Math.toRadians(270));
     private final Pose shoot2 = new Pose(96, 14, Math.toRadians(270));
     private final Pose end = new Pose(96, 30, Math.toRadians(270));
