@@ -142,7 +142,7 @@ public class TeleOpFull extends CommandOpMode {
 
         driver.getGamepadButton(GamepadKeys.Button.A).whileActiveContinuous(
                 new InstantCommand(() -> {
-                    if (robot.sensor3.getColorSensor().getLightDetected() <= 0.05f) {
+                    if (robot.sensorFlipper.getColorSensor().getLightDetected() <= 0.05f) {
                         gamepad1.rumble(400);
                     }
                     if (/*follower.getVelocity().getMagnitude() > 6.0f || */!robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {

@@ -34,12 +34,27 @@ public class Intake extends SubsystemBase {
     @Override
     public void periodic() {
         if (System.currentTimeMillis() >= nextUpdateTime) {
-            nextUpdateTime = System.currentTimeMillis() + 333;
-            sense1Cache = robot.sensor1.green() >= 125 || robot.sensor1.blue() >= 125;
+            nextUpdateTime = System.currentTimeMillis() + 160;
+
             int SENSOR_GREEN_THRES = 150;
             int SENSOR_BLUE_THRES = 150;
-            sense2Cache = robot.sensor2.green() >= SENSOR_GREEN_THRES || robot.sensor2.blue() >= SENSOR_BLUE_THRES;
-            sense3Cache = robot.sensor3.green() >= SENSOR_GREEN_THRES || robot.sensor3.blue() >= SENSOR_BLUE_THRES;
+
+            // 0 = Alpha, 1 = Red, 2 = Green, 3 = Blue
+            int[] colorsFlipper = robot.sensorFlipper.getARGB();
+
+            sense3Cache = colorsFlipper[2] >= SENSOR_GREEN_THRES || colorsFlipper[3] >= SENSOR_BLUE_THRES;
+
+            if (sense3Cache || robot.shooter.isHolding) {
+                int[] colorsMid = robot.sensorMid.getARGB();
+                sense2Cache = colorsMid[2] >= SENSOR_GREEN_THRES || colorsMid[3] >= SENSOR_BLUE_THRES;
+            }
+
+            if ((sense3Cache || robot.shooter.isHolding) && sense2Cache) {
+                int[] colorsIntake = robot.sensorIntake.getARGB();
+                sense1Cache = colorsIntake[2] >= 125 || colorsIntake[3] >= 125;
+
+            }
+
             robot.pixel.update();
         }
     }

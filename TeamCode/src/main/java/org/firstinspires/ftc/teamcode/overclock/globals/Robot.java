@@ -46,9 +46,9 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
     public CRServo indexServo2;
     public CRServoGroup indexServos;
     public Intake intake;
-    public SensorRevColorV3 sensor1;
-    public SensorRevColorV3 sensor2;
-    public SensorRevColorV3 sensor3;
+    public SensorRevColorV3 sensorIntake;
+    public SensorRevColorV3 sensorMid;
+    public SensorRevColorV3 sensorFlipper;
 
     public AdafruitNeoPixel pixelController;
     public Pixel pixel;
@@ -100,9 +100,9 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         indexServos = new CRServoGroup(indexServo1, indexServo2);
         indexServos.setInverted(true);
 
-        sensor1 = new SensorRevColorV3(hwMap, "sensor1");
-        sensor2 = new SensorRevColorV3(hwMap, "sensor2");
-        sensor3 = new SensorRevColorV3(hwMap, "sensor3");
+        sensorIntake = new SensorRevColorV3(hwMap, "sensor1");
+        sensorMid = new SensorRevColorV3(hwMap, "sensor2");
+        sensorFlipper = new SensorRevColorV3(hwMap, "sensor3");
 
         pixelController = hwMap.get(AdafruitNeoPixel.class, "pixel");
         pixelController.initialize(22, 3);
