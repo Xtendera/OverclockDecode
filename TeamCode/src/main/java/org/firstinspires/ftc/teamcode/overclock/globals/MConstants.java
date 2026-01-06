@@ -20,8 +20,11 @@ public class MConstants {
     public static Pose robotPos;
 
     // In revolutions per minute
-    public static long toTPS(long RPM) {
-        return (28*RPM) / 60;
+    public static double toTPS(long RPM) {
+        return (double) (28 * RPM) / 60;
+    }
+    public static long toRPM(double TPS) {
+        return (long) (60 * TPS) / 28;
     }
 
     // Turret
@@ -30,16 +33,19 @@ public class MConstants {
 
     // Shooter
     public static final PIDFCoefficients SHOOTER_COEFF = new PIDFCoefficients(0.01d, 0.00d, 0.0d, 0.00052d);
-    public static final long MAX_SHOOTER_TPS = toTPS(6000);
-    public static final long IDLE_SHOOTER_TPS = toTPS(1600);
-    public static final long CORNER_SHOOTER_TPS = toTPS(2420);
-    public static final long FREE_THROW_SHOOTER_TPS = toTPS(2415);
-    public static final long JUMPER_SHOOTER_TPS = toTPS(2460);
-    public static final long DUNK_SHOOTER_TPS = toTPS(2100);
-    public static final long S3_SHOOTER_TPS = toTPS(3030); // 98,35
-    public static final long MIDTOWN_SHOOTER_TPS = toTPS(3080);
-    public static final long DOWNTOWN_SHOOTER_TPS = toTPS(3190);
-    public static final long SHOOTER_TPS_THRESHOLD = 30; // 75 if 2 slow
+    public static final double FLYWHEEL_RADIUS = 48.0d / 25.4d; // Inches (48 mm)
+    public static final double FLYWHEEL_FF = 0.85f; // Final friction multiplier
+
+    public static final double MAX_SHOOTER_TPS = toTPS(6000);
+    public static final double IDLE_SHOOTER_TPS = toTPS(1600);
+    public static final double CORNER_SHOOTER_TPS = toTPS(2420);
+    public static final double FREE_THROW_SHOOTER_TPS = toTPS(2415);
+    public static final double JUMPER_SHOOTER_TPS = toTPS(2460);
+    public static final double DUNK_SHOOTER_TPS = toTPS(2100);
+    public static final double S3_SHOOTER_TPS = toTPS(3030); // 98,35
+    public static final double MIDTOWN_SHOOTER_TPS = toTPS(3080);
+    public static final double DOWNTOWN_SHOOTER_TPS = toTPS(3190);
+    public static final double SHOOTER_TPS_THRESHOLD = 30; // 75 if 2 slow
 
     // Flipper
     public static final double FLIPPER_UP = 0.5f;

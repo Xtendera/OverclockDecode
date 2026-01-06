@@ -202,7 +202,7 @@ public class FarFarIron extends CommandOpMode {
         MConstants.robotPos = follower.getPose();
         CommandScheduler.getInstance().run();
 
-        robot.shooter.update(MConstants.robotPos);
+        robot.shooter.update(MConstants.robotPos, 0, 0);
 
         // Feedback to Driver Hub for debugging
         telemetry.addData("x", follower.getPose().getX());

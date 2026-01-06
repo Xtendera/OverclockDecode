@@ -197,7 +197,7 @@ public class FarPushDunk3 extends OpMode {
         // These loop the movements of the robot, these must be called continuously in order to work
         follower.update();
         MConstants.robotPos = follower.getPose();
-        robot.shooter.update(MConstants.robotPos);
+        robot.shooter.update(MConstants.robotPos, 0, 0);
         autonomousPathUpdate();
 
         // Feedback to Driver Hub for debugging

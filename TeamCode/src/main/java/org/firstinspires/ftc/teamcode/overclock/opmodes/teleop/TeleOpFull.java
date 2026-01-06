@@ -145,7 +145,7 @@ public class TeleOpFull extends CommandOpMode {
                     if (robot.sensor3.getColorSensor().getLightDetected() <= 0.05f) {
                         gamepad1.rumble(400);
                     }
-                    if (follower.getVelocity().getMagnitude() > 6.0f || !robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
+                    if (/*follower.getVelocity().getMagnitude() > 6.0f || */!robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
                         gamepad1.rumbleBlips(2);
                         return;
                     }
@@ -185,10 +185,8 @@ public class TeleOpFull extends CommandOpMode {
         follower.update();
         MConstants.robotPos = follower.getPose();
         CommandScheduler.getInstance().run();
-        // Update the position from the drive periodic
-//        follower.setPose(MConstants.robotPos);
 
-        robot.shooter.update(follower.getPose());
+        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
 
 
         if ((isAuto || isHolding) && (gamepad1.left_stick_x > 0.01f || gamepad1.left_stick_y > 0.01f)) {

@@ -9,8 +9,6 @@ import com.seattlesolvers.solverslib.util.InterpLUT;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 
-import java.util.Arrays;
-
 public class Shooter extends SubsystemBase {
     private final Robot robot = Robot.getInstance();
 
@@ -22,6 +20,7 @@ public class Shooter extends SubsystemBase {
     public boolean tracking = true;
 
     public int currTurretTarget = 0;
+
     public Shooter() {
 //        velocityLut.add(robot.drive.dunk.distanceFrom(goalPose), MConstants.DUNK_SHOOTER_TPS);
 //        velocityLut.add(robot.drive.corner.distanceFrom(goalPose), MConstants.CORNER_SHOOTER_TPS);
@@ -75,22 +74,49 @@ public class Shooter extends SubsystemBase {
 
     }
 
-    public void update(Pose rPose) {
-        double robotX = rPose.getX();      // inch
-        double robotY = rPose.getY();      // inch
-        double heading = rPose.getHeading(); // rad
+    private double ballSpeed(double flywheelTPS) {
+        double rpm = MConstants.toRPM(flywheelTPS);
 
+        double circumference = 2.0 * Math.PI * MConstants.FLYWHEEL_RADIUS;
 
-        double xDiff = robot.fromRed(MConstants.GOAL_POS).getX() - robotX;
-        double yDiff = robot.fromRed(MConstants.GOAL_POS).getY() - robotY;
-//        double hypot = Math.hypot(xDiff, yDiff);
-        double angleToTarget = Math.atan2(yDiff,xDiff); // rad
+        double linearSpeed = (rpm * circumference) / 60; // inches/sec
+
+        return linearSpeed * MConstants.FLYWHEEL_FF;
+    }
+
+    public void update(Pose rPose, double velocityX, double velocityY) {
+        double robotX = rPose.getX();
+        double robotY = rPose.getY();
+        double heading = rPose.getHeading();
+
+        Pose goalPose = robot.fromRed(MConstants.GOAL_POS);
+
+        double xDiff = goalPose.getX() - robotX;
+        double yDiff = goalPose.getY() - robotY;
+        double initialDistance = Math.hypot(xDiff, yDiff);
+
+        // Iterative compensation
+        double compDistance = initialDistance;
+        double compGoalX;
+        double compGoalY;
+
+        for (int i = 0; i < 3; i++) {
+            double clampedDist = Math.max(40.21187f + 0.001d, Math.min(compDistance, 159.5383f - 0.001d));
+            double targetTPS = velocityLut.get(clampedDist);
+            double estimatedBallSpeed = ballSpeed(targetTPS);
+            double flightTime = compDistance / estimatedBallSpeed;
+
+            compGoalX = goalPose.getX() - (velocityX * flightTime);
+            compGoalY = goalPose.getY() - (velocityY * flightTime);
+
+            xDiff = compGoalX - robotX;
+            yDiff = compGoalY - robotY;
+            compDistance = Math.hypot(xDiff, yDiff);
+        }
+
+        double angleToTarget = Math.atan2(yDiff, xDiff);
         double turretError = angleToTarget - heading;
-
         turretError = Math.atan2(Math.sin(turretError), Math.cos(turretError));
-
-//        turretError = Math.max(Math.min(turretError, Math.PI * 3/4), -Math.PI * 3/4);
-//        turretError = turretError % (2 * Math.PI);
 
         if (tracking) {
             robot.turretMotor.setTargetPosition((int) (turretError * MConstants.TURRET_KP));
@@ -103,28 +129,16 @@ public class Shooter extends SubsystemBase {
         robot.turretMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         robot.turretMotor.setPower(1.0f);
 
-        Pose goalPose = robot.fromRed(MConstants.GOAL_POS);
+        double clampedDistance = Math.max(40.21187f + 0.001d, Math.min(compDistance, 159.5383f - 0.001d));
 
-        double distance = rPose.distanceFrom(goalPose);
-
-        double velocityMinDistance = 40.21187f;
-        double velocityMaxDistance = 159.5383f;
-        double clampedVelocityDistance = Math.max(velocityMinDistance + 0.001d, Math.min(distance, velocityMaxDistance - 0.001d));
-
-        double hoodMinDistance = 40.21187f;
-        double hoodMaxDistance = 159.5383f;
-        double clampedHoodDistance = Math.max(hoodMinDistance + 0.001d, Math.min(distance, hoodMaxDistance - 0.001d));
-
-        controller.setSetPoint(velocityLut.get(clampedVelocityDistance));
+        controller.setSetPoint(velocityLut.get(clampedDistance));
         robot.shooterMotor.set(controller.calculate(getCurrVel()));
-        robot.hoodServo.set(hoodLut.get(clampedHoodDistance));
+        robot.hoodServo.set(hoodLut.get(clampedDistance));
 
-        // Flipper logic
         if (robot.flipperServo.get() != MConstants.FLIPPER_UP) {
             robot.shooter.flipperIdle();
         }
     }
-
 
     public double getTargetVel() {
         return controller.getSetPoint();

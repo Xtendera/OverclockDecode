@@ -134,7 +134,7 @@ public class VelocityTableTuner extends CommandOpMode {
         );
 
         driver.getGamepadButton(GamepadKeys.Button.B).whenPressed(() -> {
-            robot.shooter.update(follower.getPose());
+            robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getXComponent());
         });
 
         driver.getGamepadButton(GamepadKeys.Button.X).whenPressed(() -> {
