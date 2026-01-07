@@ -110,7 +110,7 @@ public class FarFar9 extends CommandOpMode {
         return new SequentialCommandGroup(
                 intake(),
                 new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 6.0f),
-                new WaitUntilCommand(() -> robot.thres(robot.turretMotor.getTargetPosition(), robot.turretMotor.getCurrentPosition(), 20)),
+                new WaitUntilCommand(() -> robot.thres(robot.shooter.currTurretTarget, robot.turretMotor.getCurrentPosition(), 20)),
                 new ShooterVelocityCommand(robot.shooter),
                 shoot(),
                 intake(),
@@ -125,7 +125,7 @@ public class FarFar9 extends CommandOpMode {
     public void initialize_selected() {
         robot.init(hardwareMap);
 
-        robot.turretMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        robot.turretMotor.motorEx.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
         follower = Constants.createFollower(hardwareMap);
         buildPaths();

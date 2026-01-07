@@ -4,6 +4,7 @@ import com.pedropathing.geometry.Pose;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
+import com.seattlesolvers.solverslib.controller.wpilibcontroller.SimpleMotorFeedforward;
 import com.seattlesolvers.solverslib.util.InterpLUT;
 
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
@@ -12,7 +13,9 @@ import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 public class Shooter extends SubsystemBase {
     private final Robot robot = Robot.getInstance();
 
-    private final PIDFController controller = new PIDFController(MConstants.SHOOTER_COEFF);
+    private final PIDFController shooterController = new PIDFController(MConstants.SHOOTER_COEFF);
+    PIDFController turretController = new PIDFController(MConstants.TURRET_COEFF);
+    private final SimpleMotorFeedforward feedforward = new SimpleMotorFeedforward(MConstants.SHOOTER_KS, MConstants.SHOOTER_KV);
     private final InterpLUT velocityLut = new InterpLUT();
     private final InterpLUT hoodLut = new InterpLUT();
 
@@ -65,13 +68,13 @@ public class Shooter extends SubsystemBase {
 //        robot.shooterMotor.motorEx.setVelocity(Math.min(Math.max(shooterTPS, 0), MConstants.MAX_SHOOTER_TPS));
 //        robot.shooterMotor.setVelocity(Math.min(Math.max(shooterTPS, 0), MConstants.MAX_SHOOTER_TPS));
 //        robot.shooterMotor.set(1.0f);
-        controller.setSetPoint(shooterTPS);
+        shooterController.setSetPoint(shooterTPS);
         if (shooterTPS == 0) {
             robot.shooterMotor.stopMotor();
             return;
         }
         robot.shooterMotor.set(
-                controller.calculate(getCurrVel())
+                shooterController.calculate(getCurrVel())
         );
 
     }
@@ -99,20 +102,19 @@ public class Shooter extends SubsystemBase {
         newGoalX = angleToTarget;
 
         if (tracking) {
-            robot.turretMotor.setTargetPosition((int) (turretError * MConstants.TURRET_KP));
             currTurretTarget = (int) (turretError * MConstants.TURRET_KP);
+            robot.turretMotor.set(turretController.calculate(robot.turretMotor.getCurrentPosition(), (int) (turretError * MConstants.TURRET_KP)));
         } else {
-            robot.turretMotor.setTargetPosition(0);
             currTurretTarget = 0;
+            robot.turretMotor.set(turretController.calculate(robot.turretMotor.getCurrentPosition(), 0));
         }
 
-        robot.turretMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        robot.turretMotor.setPower(1.0f);
+
 
         double clampedDistance = Math.max(40.21187f + 0.001d, Math.min(compDistance, 159.5383f - 0.001d));
 
-        controller.setSetPoint(velocityLut.get(clampedDistance));
-        robot.shooterMotor.set(controller.calculate(getCurrVel()));
+        shooterController.setSetPoint(velocityLut.get(clampedDistance));
+        robot.shooterMotor.set(shooterController.calculate(getCurrVel()));
         robot.hoodServo.set(hoodLut.get(clampedDistance));
 
         if (robot.flipperServo.get() != MConstants.FLIPPER_UP) {
@@ -121,7 +123,7 @@ public class Shooter extends SubsystemBase {
     }
 
     public double getTargetVel() {
-        return controller.getSetPoint();
+        return shooterController.getSetPoint();
     }
 
     public double getCurrVel() {
@@ -133,11 +135,11 @@ public class Shooter extends SubsystemBase {
     }
 
     public void toggleShooter() {
-        toggleShooter(controller.getSetPoint());
+        toggleShooter(shooterController.getSetPoint());
     }
 
     public void toggleShooter(double shooterTPS) {
-        if (controller.getSetPoint() != shooterTPS) {
+        if (shooterController.getSetPoint() != shooterTPS) {
             setShooterVel(shooterTPS);
         } else {
             setShooterVel(MConstants.IDLE_SHOOTER_TPS);

@@ -39,8 +39,11 @@ public class MConstants {
     public static final Pose GOAL_POS = new Pose(134, 138);
 
     // Shooter
-    public static final PIDFCoefficients SHOOTER_COEFF = new PIDFCoefficients(0.01d, 0.00d, 0.0d, 0.00052d);
     public static final double FLYWHEEL_FF = 0.65f; // Flywheel base ball time
+    public static final PIDFCoefficients SHOOTER_COEFF = new PIDFCoefficients(0.008d, 0.00d, 0.0d, 0.0d);
+    public static final PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.007d, 0.00d, 0.0004d, 0.0d);
+    public static final double SHOOTER_KS = 0.01d;
+    public static final double SHOOTER_KV = 0.00048d;
 
     public static final double MAX_SHOOTER_TPS = toTPS(6000);
     public static final double IDLE_SHOOTER_TPS = toTPS(1600);

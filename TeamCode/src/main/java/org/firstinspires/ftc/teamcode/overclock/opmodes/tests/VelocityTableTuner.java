@@ -185,8 +185,8 @@ public class VelocityTableTuner extends CommandOpMode {
 //        turretError = turretError % (2 * Math.PI);
 
         robot.turretMotor.setTargetPosition((int) (turretError * MConstants.TURRET_KP));
-        robot.turretMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        robot.turretMotor.setPower(1.0f);
+        robot.turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        robot.turretMotor.motorEx.setPower(1.0f);
 
         if(driver.getButton(GamepadKeys.Button.RIGHT_BUMPER)) {
             robot.hoodServo.set(robot.hoodServo.get() + 0.001d);

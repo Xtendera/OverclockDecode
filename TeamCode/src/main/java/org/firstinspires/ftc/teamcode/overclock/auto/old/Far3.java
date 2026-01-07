@@ -95,7 +95,7 @@ public class Far3 extends OpMode {
     public void initialize_selected() {
         robot.init(hardwareMap);
 
-        robot.turretMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        robot.turretMotor.motorEx.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
         pathTimer = new Timer();
         opmodeTimer = new Timer();

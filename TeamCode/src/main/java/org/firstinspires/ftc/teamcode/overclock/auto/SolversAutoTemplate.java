@@ -31,7 +31,7 @@ public class SolversAutoTemplate extends CommandOpMode {
     public void initialize_selected() {
         robot.init(hardwareMap);
 
-        robot.turretMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        robot.turretMotor.motorEx.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
         follower = Constants.createFollower(hardwareMap);
         buildPaths();

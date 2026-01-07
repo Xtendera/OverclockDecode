@@ -161,8 +161,8 @@ public class CamLockTest extends LinearOpMode {
 //            double turretErrorDeg = Math.toDegrees(turretError);
 
             robot.turretMotor.setTargetPosition((int) (turretError * MConstants.TURRET_KP));
-            robot.turretMotor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-            robot.turretMotor.setPower(1.0f);
+            robot.turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            robot.turretMotor.motorEx.setPower(1.0f);
 
             telemetry.addData("Pos X", "%.2f", robotX);
             telemetry.addData("Pos Y ", "%.2f", robotY);
