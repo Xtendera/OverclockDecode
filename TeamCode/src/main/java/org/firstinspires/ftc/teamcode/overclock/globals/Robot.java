@@ -13,7 +13,10 @@ import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
+import org.firstinspires.ftc.robotcore.external.hardware.camera.Camera;
+import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.teamcode.overclock.hardware.AdafruitNeoPixel;
+import org.firstinspires.ftc.teamcode.overclock.subsystems.AprilTag;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Drive;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Pixel;
@@ -27,6 +30,9 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
     }
 
     public Drive drive;
+
+    public WebcamName camera;
+    public AprilTag aprilTag;
 
     public MotorEx FRmotor;
     public MotorEx FLmotor;
@@ -79,6 +85,9 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         BRmotor.setRunMode(Motor.RunMode.RawPower);
 
         drive = new Drive();
+
+        camera = hwMap.get(WebcamName.class, "Webcam 1");
+        aprilTag = new AprilTag();
 
         shooterMotor = new MotorEx(hwMap, "shooter"); // .setCachingTolerance(0.01f);
         shooterMotor.setRunMode(Motor.RunMode.RawPower);

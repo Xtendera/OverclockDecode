@@ -207,6 +207,9 @@ public class TeleOpFull extends CommandOpMode {
         }
 
         telemetry.clear();
+        telemetry.addData("April Tag Pos", robot.aprilTag.rawPose);
+        telemetry.addData("New Angle", Math.toDegrees(robot.shooter.newGoalX));
+        telemetry.addData("Old Angle", Math.toDegrees(robot.shooter.newGoalY));
         telemetry.addData("Robot Pos", follower.getPose());
         telemetry.addData("Alliance", MConstants.ALLIANCE_COLOR);
         telemetry.addData("Flipper Position", robot.flipperServo.get());

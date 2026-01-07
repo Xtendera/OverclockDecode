@@ -18,6 +18,8 @@ public class Shooter extends SubsystemBase {
 
     public boolean isHolding = false;
     public boolean tracking = true;
+    public double newGoalX = 0;
+    public double newGoalY = 0;
 
     public int currTurretTarget = 0;
 
@@ -74,16 +76,6 @@ public class Shooter extends SubsystemBase {
 
     }
 
-    private double ballSpeed(double flywheelTPS) {
-        double rpm = MConstants.toRPM(flywheelTPS);
-
-        double circumference = 2.0 * Math.PI * MConstants.FLYWHEEL_RADIUS;
-
-        double linearSpeed = (rpm * circumference) / 60; // inches/sec
-
-        return linearSpeed * MConstants.FLYWHEEL_FF;
-    }
-
     public void update(Pose rPose, double velocityX, double velocityY) {
         double robotX = rPose.getX();
         double robotY = rPose.getY();
@@ -91,32 +83,20 @@ public class Shooter extends SubsystemBase {
 
         Pose goalPose = robot.fromRed(MConstants.GOAL_POS);
 
-        double xDiff = goalPose.getX() - robotX;
-        double yDiff = goalPose.getY() - robotY;
-        double initialDistance = Math.hypot(xDiff, yDiff);
+        double xDiff = (goalPose.getX() - (velocityX * MConstants.FLYWHEEL_FF)) - robotX;
+        double yDiff = (goalPose.getY() - (velocityY * MConstants.FLYWHEEL_FF)) - robotY;
+        double compDistance = Math.hypot(xDiff, yDiff);
+
+        newGoalY = Math.atan2(yDiff, xDiff);;
 
         // Iterative compensation
-        double compDistance = initialDistance;
-        double compGoalX;
-        double compGoalY;
 
-        for (int i = 0; i < 3; i++) {
-            double clampedDist = Math.max(40.21187f + 0.001d, Math.min(compDistance, 159.5383f - 0.001d));
-            double targetTPS = velocityLut.get(clampedDist);
-            double estimatedBallSpeed = ballSpeed(targetTPS);
-            double flightTime = compDistance / estimatedBallSpeed;
-
-            compGoalX = goalPose.getX() - (velocityX * flightTime);
-            compGoalY = goalPose.getY() - (velocityY * flightTime);
-
-            xDiff = compGoalX - robotX;
-            yDiff = compGoalY - robotY;
-            compDistance = Math.hypot(xDiff, yDiff);
-        }
 
         double angleToTarget = Math.atan2(yDiff, xDiff);
         double turretError = angleToTarget - heading;
         turretError = Math.atan2(Math.sin(turretError), Math.cos(turretError));
+
+        newGoalX = angleToTarget;
 
         if (tracking) {
             robot.turretMotor.setTargetPosition((int) (turretError * MConstants.TURRET_KP));

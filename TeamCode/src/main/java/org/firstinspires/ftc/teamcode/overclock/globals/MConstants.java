@@ -14,8 +14,15 @@ public class MConstants {
         BLUE
     }
 
+    public enum MotifPattern {
+        PPG,
+        PGP,
+        GPP
+    }
+
     public static OpModeType OP_MODE_TYPE;
     public static AllianceColor ALLIANCE_COLOR = AllianceColor.BLUE;
+    public static MotifPattern PATTERN = MotifPattern.PPG;
 
     public static Pose robotPos;
 
@@ -33,8 +40,7 @@ public class MConstants {
 
     // Shooter
     public static final PIDFCoefficients SHOOTER_COEFF = new PIDFCoefficients(0.01d, 0.00d, 0.0d, 0.00052d);
-    public static final double FLYWHEEL_RADIUS = 48.0d / 25.4d; // Inches (48 mm)
-    public static final double FLYWHEEL_FF = 0.85f; // Final friction multiplier
+    public static final double FLYWHEEL_FF = 0.65f; // Flywheel base ball time
 
     public static final double MAX_SHOOTER_TPS = toTPS(6000);
     public static final double IDLE_SHOOTER_TPS = toTPS(1600);
