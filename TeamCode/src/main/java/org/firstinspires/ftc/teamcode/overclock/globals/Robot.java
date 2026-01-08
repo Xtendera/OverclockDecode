@@ -72,7 +72,6 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         BRmotor = new MotorEx(hwMap, "backRight").setCachingTolerance(0.01);
 
         turretMotor = new MotorEx(hwMap, "turret");
-        turretMotor.setRunMode(Motor.RunMode.RawPower);
 //        turretMotor.setRunMode(Motor.RunMode.PositionControl);
 //        turretMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
 //        turretMotor.setPositionCoefficient(0.05);

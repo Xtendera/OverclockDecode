@@ -4,7 +4,6 @@ import com.pedropathing.geometry.Pose;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
-import com.seattlesolvers.solverslib.controller.wpilibcontroller.SimpleMotorFeedforward;
 import com.seattlesolvers.solverslib.util.InterpLUT;
 
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
@@ -14,8 +13,7 @@ public class Shooter extends SubsystemBase {
     private final Robot robot = Robot.getInstance();
 
     private final PIDFController shooterController = new PIDFController(MConstants.SHOOTER_COEFF);
-    PIDFController turretController = new PIDFController(MConstants.TURRET_COEFF);
-    private final SimpleMotorFeedforward feedforward = new SimpleMotorFeedforward(MConstants.SHOOTER_KS, MConstants.SHOOTER_KV);
+    private final PIDFController turretController = new PIDFController(MConstants.TURRET_COEFF);
     private final InterpLUT velocityLut = new InterpLUT();
     private final InterpLUT hoodLut = new InterpLUT();
 
@@ -102,14 +100,16 @@ public class Shooter extends SubsystemBase {
         newGoalX = angleToTarget;
 
         if (tracking) {
-            currTurretTarget = (int) (turretError * MConstants.TURRET_KP);
-            robot.turretMotor.set(turretController.calculate(robot.turretMotor.getCurrentPosition(), (int) (turretError * MConstants.TURRET_KP)));
+            turretController.setSetPoint((int) (turretError * MConstants.TURRET_KP));
+
         } else {
-            currTurretTarget = 0;
-            robot.turretMotor.set(turretController.calculate(robot.turretMotor.getCurrentPosition(), 0));
+            robot.turretMotor.setTargetPosition(0);
+            turretController.setSetPoint(0);
         }
 
+        currTurretTarget = (int) turretController.getSetPoint();
 
+        robot.turretMotor.set(turretController.calculate(robot.turretMotor.getCurrentPosition()));
 
         double clampedDistance = Math.max(40.21187f + 0.001d, Math.min(compDistance, 159.5383f - 0.001d));
 
