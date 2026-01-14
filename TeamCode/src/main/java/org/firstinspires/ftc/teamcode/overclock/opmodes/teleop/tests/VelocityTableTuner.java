@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.overclock.opmodes.tests;
+package org.firstinspires.ftc.teamcode.overclock.opmodes.teleop.tests;
 
 import com.bylazar.gamepad.GamepadManager;
 import com.bylazar.gamepad.PanelsGamepad;
@@ -21,8 +21,11 @@ import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
+import java.util.AbstractMap;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
 @TeleOp(name = "VelocityTableTuner")
@@ -49,9 +52,12 @@ public class VelocityTableTuner extends CommandOpMode {
     private Supplier<PathChain> s3;
     private Supplier<PathChain> park;
 
-    private List<Double> distances = new ArrayList<Double>();
-    private List<Double> velocities = new ArrayList<Double>();
-    private List<Double> hoods = new ArrayList<Double>();
+    private final ArrayList<Map.Entry<Double, Double>> velPairs = new ArrayList<>();
+    private final ArrayList<Map.Entry<Double, Double>> hoodPairs = new ArrayList<>();
+
+//    private List<Double> distances = new ArrayList<Double>();
+//    private List<Double> velocities = new ArrayList<Double>();
+//    private List<Double> hoods = new ArrayList<Double>();
 
     private Pose currPath;
 
@@ -138,9 +144,27 @@ public class VelocityTableTuner extends CommandOpMode {
         });
 
         driver.getGamepadButton(GamepadKeys.Button.X).whenPressed(() -> {
-            distances.add(follower.getPose().distanceFrom(robot.fromRed(MConstants.GOAL_POS)));
-            velocities.add(robot.shooter.getTargetVel());
-            hoods.add(robot.hoodServo.get());
+
+            Pose rPose = follower.getPose();
+
+            double robotX = rPose.getX();
+            double robotY = rPose.getY();
+            double heading = rPose.getHeading();
+
+            double shooterX = robotX + (MConstants.SHOOTER_OFFSET.getX() * Math.cos(heading - (Math.PI * 0.5))) + (MConstants.SHOOTER_OFFSET.getY() * Math.sin(heading - (Math.PI * 0.5)));
+            double shooterY = robotY + (MConstants.SHOOTER_OFFSET.getY() * Math.cos(heading - (Math.PI * 0.5))) - (MConstants.SHOOTER_OFFSET.getX() * Math.sin(heading - (Math.PI * 0.5)));
+
+            Pose shooterPose = new Pose(shooterX, shooterY);
+
+            double distance = shooterPose.distanceFrom(robot.fromRed(MConstants.GOAL_POS));
+            double velocity = robot.shooter.getTargetVel();
+            double hood = robot.hoodServo.get();
+
+            velPairs.add(new AbstractMap.SimpleEntry<>(distance, velocity));
+            hoodPairs.add(new AbstractMap.SimpleEntry<>(distance, hood));
+
+            velPairs.sort(Comparator.comparingDouble(Map.Entry::getKey));
+            hoodPairs.sort(Comparator.comparingDouble(Map.Entry::getKey));
         });
 
 //        Trigger leftTrigger = new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.02f);
@@ -167,26 +191,10 @@ public class VelocityTableTuner extends CommandOpMode {
 
         follower.update();
         MConstants.robotPos = follower.getPose();
-//        robot.shooter.update(follower.getPose());
+//        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
+//        robot.shooter.updateTurret(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
 
-        double robotX = MConstants.robotPos.getX();      // inch
-        double robotY = MConstants.robotPos.getY();      // inch
-        double heading = MConstants.robotPos.getHeading(); // rad
-
-
-        double xDiff = robot.fromRed(MConstants.GOAL_POS).getX() - robotX;
-        double yDiff = robot.fromRed(MConstants.GOAL_POS).getY() - robotY;
-//        double hypot = Math.hypot(xDiff, yDiff);
-        double angleToTarget = Math.atan2(yDiff,xDiff); // rad
-        double turretError = angleToTarget - heading;
-
-
-//        turretError = Math.max(Math.min(turretError, Math.PI * 3/4), -Math.PI * 3/4);
-//        turretError = turretError % (2 * Math.PI);
-
-        robot.turretMotor.setTargetPosition((int) (turretError * MConstants.TURRET_KP));
-        robot.turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-        robot.turretMotor.motorEx.setPower(1.0f);
+        robot.shooter.updateShooterPower();
 
         if(driver.getButton(GamepadKeys.Button.RIGHT_BUMPER)) {
             robot.hoodServo.set(robot.hoodServo.get() + 0.001d);
@@ -217,14 +225,15 @@ public class VelocityTableTuner extends CommandOpMode {
         telemetry.addData("Robot Pos", follower.getPose());
         telemetry.addData("Alliance", MConstants.ALLIANCE_COLOR);
         telemetry.addData("Hood Position", robot.hoodServo.get());
+        telemetry.addData("Turret Position", robot.turretMotor.getCurrentPosition());
+
 
         telemetry.addData("Shooter Velocity", robot.shooterMotor.getCorrectedVelocity());
         telemetry.addData("Target Velocity", robot.shooter.getTargetVel());
         telemetry.addData("Max TPS", robot.shooterMotor.ACHIEVABLE_MAX_TICKS_PER_SECOND);
 
-        telemetry.addData("Distances", distances);
-        telemetry.addData("Velocities", velocities);
-        telemetry.addData("Hoods", hoods);
+        telemetry.addData("Velocity Pairs (d, v)", velPairs);
+        telemetry.addData("Hood Pairs (d, h)", hoodPairs);
         updateTelemetry(telemetry);
         super.run();
     }

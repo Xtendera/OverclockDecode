@@ -4,9 +4,12 @@ import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.har
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.Pose;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.seattlesolvers.solverslib.hardware.SensorDistance;
 import com.seattlesolvers.solverslib.hardware.SensorRevColorV3;
+import com.seattlesolvers.solverslib.hardware.SensorRevTOFDistance;
 import com.seattlesolvers.solverslib.hardware.motors.CRServo;
 import com.seattlesolvers.solverslib.hardware.motors.CRServoGroup;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
@@ -52,7 +55,8 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
     public CRServo indexServo2;
     public CRServoGroup indexServos;
     public Intake intake;
-    public SensorRevColorV3 sensorIntake;
+//    public SensorRevColorV3 sensorIntake;
+    public SensorRevTOFDistance sensorIntake;
     public SensorRevColorV3 sensorMid;
     public SensorRevColorV3 sensorFlipper;
 
@@ -72,8 +76,8 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         BRmotor = new MotorEx(hwMap, "backRight").setCachingTolerance(0.01);
 
         turretMotor = new MotorEx(hwMap, "turret");
-        turretMotor.setRunMode(Motor.RunMode.RawPower);
-//        turretMotor.setRunMode(Motor.RunMode.PositionControl);
+        turretMotor.setRunMode(Motor.RunMode.PositionControl);
+//        turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 //        turretMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
 //        turretMotor.setPositionCoefficient(0.05);
 //        double kP = turretMotor.getPositionCoefficient();
@@ -91,7 +95,7 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         aprilTag = new AprilTag();
 
         shooterMotor = new MotorEx(hwMap, "shooter"); // .setCachingTolerance(0.01f);
-        shooterMotor.setRunMode(Motor.RunMode.RawPower);
+//        shooterMotor.setRunMode(Motor.RunMode.RawPower);
 //        shooterMotor.setRunMode(Motor.RunMode.RawPower);
 //        shooterMotor.setVeloCoefficients(0.01f, 0.00f, 0.0f);
 //        shooterMotor.setVeloCoefficients(0.00f, 0.00f, 0.0f);
@@ -110,7 +114,7 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         indexServos = new CRServoGroup(indexServo1, indexServo2);
         indexServos.setInverted(true);
 
-        sensorIntake = new SensorRevColorV3(hwMap, "sensor1");
+        sensorIntake = new SensorRevTOFDistance(hwMap, "sensor1");
         sensorMid = new SensorRevColorV3(hwMap, "sensor2");
         sensorFlipper = new SensorRevColorV3(hwMap, "sensor3");
 

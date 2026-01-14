@@ -2,6 +2,9 @@ package org.firstinspires.ftc.teamcode.overclock.subsystems;
 
 import android.util.Size;
 
+import com.pedropathing.ftc.InvertedFTCCoordinates;
+import com.pedropathing.ftc.PoseConverter;
+import com.pedropathing.geometry.PedroCoordinates;
 import com.pedropathing.geometry.Pose;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
@@ -23,6 +26,9 @@ public class AprilTag extends SubsystemBase {
     private static final boolean USE_WEBCAM = true;
 
     public Pose aprilPose = new Pose();
+
+//    public Pose pedroPose;
+
     public Pose3D rawPose = new Pose3D(new Position(), new YawPitchRollAngles(AngleUnit.DEGREES, 0, 0, 0, 0));
 
     // 444.1/2 - 36.7777
@@ -60,8 +66,11 @@ public class AprilTag extends SubsystemBase {
                 MConstants.PATTERN = MConstants.MotifPattern.PPG;
                 continue;
             }
-            aprilPose = new Pose(detection.robotPose.getPosition().x, detection.robotPose.getPosition().y, detection.robotPose.getOrientation().getYaw());
-            rawPose = detection.robotPose;
+//            aprilPose = new Pose(detection.robotPose.getPosition().x, detection.robotPose.getPosition().y, detection.robotPose.getOrientation().getYaw());
+//            rawPose = detection.robotPose;
+//            pedroPose = new Pose(detection.ftcPose.)
+
+            aprilPose = new Pose(detection.robotPose.getPosition().toUnit(DistanceUnit.INCH).x, detection.robotPose.getPosition().toUnit(DistanceUnit.INCH).y, detection.robotPose.getOrientation().getYaw(AngleUnit.RADIANS), InvertedFTCCoordinates.INSTANCE).getAsCoordinateSystem(PedroCoordinates.INSTANCE);
         }
     }
 
@@ -84,7 +93,7 @@ public class AprilTag extends SubsystemBase {
                 // to load a predefined calibration for your camera.
                 //.setLensIntrinsics(578.272, 578.272, 402.145, 221.506)
                 // ... these parameters are fx, fy, cx, cy.
-
+                .setLensIntrinsics(910.448, 910.448, 631.951, 391.95)
                 .build();
 
         // Adjust Image Decimation to trade-off detection-range for detection-rate.

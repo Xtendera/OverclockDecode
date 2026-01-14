@@ -207,10 +207,10 @@ public class TeleOpFull extends CommandOpMode {
         }
 
         telemetry.clear();
-        telemetry.addData("April Tag Pos", robot.aprilTag.rawPose);
+        telemetry.addData("April Tag Pos", robot.aprilTag.aprilPose);
+        telemetry.addData("Robot Pos", follower.getPose());
         telemetry.addData("New Angle", Math.toDegrees(robot.shooter.newGoalX));
         telemetry.addData("Old Angle", Math.toDegrees(robot.shooter.newGoalY));
-        telemetry.addData("Robot Pos", follower.getPose());
         telemetry.addData("Alliance", MConstants.ALLIANCE_COLOR);
         telemetry.addData("Flipper Position", robot.flipperServo.get());
         telemetry.addData("Hood Position", robot.hoodServo.get());
@@ -224,6 +224,7 @@ public class TeleOpFull extends CommandOpMode {
 //        telemetry.addData("Battery Voltage", volts);
         telemetry.addData("Target Velocity", robot.shooter.getTargetVel());
 //        telemetry.addData("Turret error: ", Math.toDegrees(turretError));
+        telemetry.addData("Target Turret Position", robot.shooter.turretController.getSetPoint());
         telemetry.addData("Turret Position", robot.turretMotor.getCurrentPosition());
         telemetry.addData("Turret Radians", robot.turretMotor.getCurrentPosition() / MConstants.TURRET_KP);
         telemetry.addData("turret deg", Math.toDegrees(robot.turretMotor.getCurrentPosition() / MConstants.TURRET_KP));

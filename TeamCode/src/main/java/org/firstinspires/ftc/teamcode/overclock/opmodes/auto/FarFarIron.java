@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.overclock.auto;
+package org.firstinspires.ftc.teamcode.overclock.opmodes.auto;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.BezierCurve;
@@ -111,7 +111,7 @@ public class FarFarIron extends CommandOpMode {
         return new SequentialCommandGroup(
                 intake(),
                 new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 6.0f),
-                new WaitUntilCommand(() -> robot.thres(robot.shooter.currTurretTarget, robot.turretMotor.getCurrentPosition(), 20)),
+                new WaitUntilCommand(() -> robot.thres(robot.turretMotor.getCurrentPosition(), robot.turretMotor.getCurrentPosition(), 20)),
                 new ShooterVelocityCommand(robot.shooter),
                 shoot(),
                 intake(),
