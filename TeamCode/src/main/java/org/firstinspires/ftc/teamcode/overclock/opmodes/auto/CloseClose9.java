@@ -1,6 +1,7 @@
-package org.firstinspires.ftc.teamcode.overclock.auto;
+package org.firstinspires.ftc.teamcode.overclock.opmodes.auto;
 
 import com.pedropathing.follower.Follower;
+import com.pedropathing.geometry.BezierCurve;
 import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.paths.PathChain;
@@ -23,34 +24,31 @@ import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @Autonomous()
-public class FarPushClose9 extends CommandOpMode {
+public class CloseClose9 extends CommandOpMode {
     public boolean isInit = false;
     private final Robot robot = Robot.getInstance();
     private Follower follower;
 
-    private final Pose startPose = new Pose(80, 9, Math.toRadians(90));
-    private final Pose strafePose = new Pose(95, 9, Math.toRadians(90));
+    private final Pose startPose = new Pose(126, 120, Math.toRadians(37));
     private final Pose preLoad1Pose = new Pose(99, 83, Math.toRadians(0));
     private final Pose postLoad1Pose = new Pose(122, 83, Math.toRadians(0));
 
     private final Pose preLoad2Pose = new Pose(99, 61.5, Math.toRadians(0));
     private final Pose postLoad2Pose = new Pose(127, 61.5, Math.toRadians(0));
 
+    private final Pose postLoad2ToFreeThrow = new Pose(90, 60);
+
     private final Pose preLoad3Pose = new Pose(99, 37.5, Math.toRadians(0));
     private final Pose postLoad3Pose = new Pose(127, 37.5, Math.toRadians(0));
 
-    private final Pose freeThrowPose = new Pose(88, 75, Math.toRadians(0));
+    private final Pose freeThrowPose = new Pose(88, 86, Math.toRadians(0));
 
-    private PathChain strafe, jumper, jumperToLoad1, load1, load1ToJumper, jumperToLoad2, load2, load2ToJumper, jumperToLoad3, load3;
+    private PathChain jumper, jumperToLoad1, load1, load1ToJumper, jumperToLoad2, load2, load2ToJumper, jumperToLoad3, load3;
 
     public void buildPaths() {
-        strafe = follower.pathBuilder()
-                .addPath(new BezierLine(robot.fromRed(startPose), robot.fromRed(strafePose)))
-                .setConstantHeadingInterpolation(robot.fromRed(strafePose).getHeading())
-                .build();
         jumper = follower.pathBuilder()
-                .addPath(new BezierLine(robot.fromRed(strafePose), robot.fromRed(freeThrowPose)))
-                .setLinearHeadingInterpolation(robot.fromRed(strafePose).getHeading(), robot.fromRed(freeThrowPose).getHeading())
+                .addPath(new BezierLine(robot.fromRed(startPose), robot.fromRed(freeThrowPose)))
+                .setLinearHeadingInterpolation(robot.fromRed(startPose).getHeading(), robot.fromRed(freeThrowPose).getHeading())
                 .build();
         jumperToLoad1 = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(freeThrowPose), robot.fromRed(preLoad1Pose)))
@@ -74,7 +72,7 @@ public class FarPushClose9 extends CommandOpMode {
                 .setConstantHeadingInterpolation(robot.fromRed(postLoad2Pose).getHeading())
                 .build();
         load2ToJumper = follower.pathBuilder()
-                .addPath(new BezierLine(robot.fromRed(postLoad2Pose), robot.fromRed(freeThrowPose)))
+                .addPath(new BezierCurve(robot.fromRed(postLoad2Pose), robot.fromRed(postLoad2ToFreeThrow), robot.fromRed(freeThrowPose)))
                 .setConstantHeadingInterpolation(robot.fromRed(freeThrowPose).getHeading())
                 .build();
 
@@ -94,21 +92,21 @@ public class FarPushClose9 extends CommandOpMode {
         disable();
     }
 
-    private SequentialCommandGroup shoot() {
-        return new SequentialCommandGroup(
-                new InstantCommand(() ->
-                    robot.shooter.setFlipper(MConstants.FLIPPER_UP)),
-                new WaitCommand(600),
-                new InstantCommand(() -> robot.shooter.setFlipper(MConstants.FLIPPER_DOWN))
-        );
-    }
-
     private SequentialCommandGroup intake() {
         return new SequentialCommandGroup(
                 new InstantCommand(() -> robot.intake.forceIntakePower(MConstants.intakePower)),
                 new IntakeCommand(robot.intake, robot.shooter).withTimeout(2500),
 //                new WaitCommand(1000),
                 new InstantCommand(() -> robot.intake.stopIntake())
+        );
+    }
+
+    private SequentialCommandGroup shoot() {
+        return new SequentialCommandGroup(
+                new InstantCommand(() ->
+                        robot.shooter.setFlipper(MConstants.FLIPPER_UP)),
+                new WaitCommand(600),
+                new InstantCommand(() -> robot.shooter.setFlipper(MConstants.FLIPPER_DOWN))
         );
     }
 
@@ -127,12 +125,13 @@ public class FarPushClose9 extends CommandOpMode {
                 shoot()
         );
     }
+
     SequentialCommandGroup autoSequence;
 
     public void initialize_selected() {
         robot.init(hardwareMap);
 
-        robot.turretMotor.motorEx.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        robot.turretMotor.resetEncoder();
 
         follower = Constants.createFollower(hardwareMap);
         buildPaths();
@@ -141,12 +140,11 @@ public class FarPushClose9 extends CommandOpMode {
 
         // MAIN AUTO SEQUENCE!!!!!!!
         autoSequence = new SequentialCommandGroup(
-                new FollowPathCommand(follower, strafe),
                 new FollowPathCommand(follower, jumper),
                 shootThree(),
                 new TurnCommand(follower, preLoad1Pose.getHeading(), true),
                 new FollowPathCommand(follower, jumperToLoad1),
-                new InstantCommand(() -> robot.intake.forceIntakePower(MConstants.intakePower)),
+                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
                 new InstantCommand(() -> follower.setMaxPower(0.7f)),
                 new FollowPathCommand(follower, load1, true),
                 new InstantCommand(() -> follower.setMaxPower(1.0f)),
@@ -154,7 +152,7 @@ public class FarPushClose9 extends CommandOpMode {
                 new InstantCommand(() -> robot.intake.stopIntake()),
                 shootThree(),
                 new FollowPathCommand(follower, jumperToLoad2),
-                new InstantCommand(() -> robot.intake.forceIntakePower(MConstants.intakePower)),
+                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
                 new InstantCommand(() -> follower.setMaxPower(0.7f)),
                 new FollowPathCommand(follower, load2, true),
                 new InstantCommand(() -> follower.setMaxPower(1.0f)),
@@ -162,7 +160,7 @@ public class FarPushClose9 extends CommandOpMode {
                 new InstantCommand(() -> robot.intake.stopIntake()),
                 shootThree(),
                 new FollowPathCommand(follower, jumperToLoad3),
-                new InstantCommand(() -> robot.intake.forceIntakePower(MConstants.intakePower)),
+                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
                 new InstantCommand(() -> follower.setMaxPower(0.7f)),
                 new FollowPathCommand(follower, load3, true),
                 new InstantCommand(() -> follower.setMaxPower(1.0f)),
@@ -204,7 +202,6 @@ public class FarPushClose9 extends CommandOpMode {
 
     @Override
     public void run() {
-        long currTime = System.currentTimeMillis();
         super.run();
         if (Robot.isDisabled) {
             Robot.enable();
@@ -216,13 +213,12 @@ public class FarPushClose9 extends CommandOpMode {
         MConstants.robotPos = follower.getPose();
         CommandScheduler.getInstance().run();
 
-        robot.shooter.update(MConstants.robotPos, follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
+        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
 
         // Feedback to Driver Hub for debugging
         telemetry.addData("x", follower.getPose().getX());
         telemetry.addData("y", follower.getPose().getY());
         telemetry.addData("heading", follower.getPose().getHeading());
-        telemetry.addData("loop time", System.currentTimeMillis() - currTime);
         telemetry.update();
     }
 }

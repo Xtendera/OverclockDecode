@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.overclock.opmodes.tests;
+package org.firstinspires.ftc.teamcode.overclock.opmodes.teleop.tests;
 
 import android.util.Size;
 
@@ -13,8 +13,9 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
 import java.util.List;
 
-//@TeleOp(name = "Trig Test")
-public class Trig extends LinearOpMode {
+//@TeleOp(name = "Not CRTurret")
+public class CRTurret extends LinearOpMode {
+    private long lastCycle = System.currentTimeMillis();
     private Servo turretServo;
     private AprilTagProcessor aprilTag;
     private VisionPortal visionPortal;
@@ -24,73 +25,109 @@ public class Trig extends LinearOpMode {
     private static final int CAMERA_HEIGHT = 800;
 
 
+
     private static final boolean USE_WEBCAM = true;  // true for webcam, false for phone camera
 
     /**
      * The variable to store our instance of the AprilTag processor.
      */
 
-    private double lastServoPos = 0.6;
-    //    private static final double SMOOTHING = 0.3; // Adjust 0.1-0.5
     @Override
-    public void runOpMode() throws InterruptedException {
-        boolean isPressed = false;
+    public void runOpMode() {
+
         initAprilTag();
-
         turretServo = hardwareMap.servo.get("turret_servo");
+        turretServo.setPosition(0);
 
+
+
+        // Wait for the DS start button to be touched.
+        telemetry.addData("DS preview on/off", "3 dots, Camera Stream");
+        telemetry.addData(">", "Touch START to start OpMode");
+        telemetry.update();
         waitForStart();
-        turretServo.setPosition(0.6);
-//        turretServo.setPosition(0.71);
 
-        while (opModeIsActive()) {
-            telemetryAprilTag();
-            List<AprilTagDetection> currentDetections = aprilTag.getDetections();
-            if (!currentDetections.isEmpty()) {
-                for (AprilTagDetection detection:
-                        currentDetections) {
-                    if (detection.id != 20) { // Red is 24
-                        continue;
+        if (opModeIsActive()) {
+            while (opModeIsActive()) {
+                List<AprilTagDetection> currentDetections = aprilTag.getDetections();
+
+                telemetryAprilTag();
+                turretServo.setPosition(0);
+                if (!currentDetections.isEmpty()) {
+                    long varvar = System.currentTimeMillis();
+                    telemetry.addData("Cycle Time: ", varvar - lastCycle);
+                    lastCycle = varvar;
+                    for (AprilTagDetection detection:
+                         currentDetections) {
+                        if (detection.id != 20) { // Red is 24
+//                            break;
+                            continue;
+                        }
+                        // Calculate how far the detection is from center (normalized)
+                        double TurretPower = Math.abs(detection.center.x - ((double) CAMERA_WIDTH / 2)) / 600;
+
+                        // Get current servo position
+                        double currentPosition = turretServo.getPosition();
+
+                        // Calculate movement amount (scaled for 0-0.71 range)
+                        double movement = (Math.pow(TurretPower, 2.0)) * 0.8 * 0.71; // Scale by max rotation
+
+                        // Apply deadzone of 60 pixels from center
+                        if (detection.center.x > (double) CAMERA_WIDTH / 2 && Math.abs(detection.center.x - ((double) CAMERA_WIDTH / 2)) > 60) {
+                            // Target is to the right, move servo positively
+                            double newPosition = Math.min(currentPosition + movement, 0.71);
+                            turretServo.setPosition(newPosition);
+                        } else if (Math.abs(detection.center.x - ((double) CAMERA_WIDTH / 2)) > 60) {
+                            // Target is to the left, move servo negatively
+                            double newPosition = Math.max(currentPosition - movement, 0.0);
+                            turretServo.setPosition(newPosition);
+                        }
+
+
+
+//                        double currentPos = turretServo.getPosition();
+//                        double centerX = (double) CAMERA_WIDTH / 2;
+//                        double error = ion.center.x - centerX;
+
+                        // Only move if outside deadzone
+//                        if (Math.abs(error) >= 55f) {
+//                            double adjustment = error * 0.0001; // Much smaller gain
+//                            double newPos = currentPos - adjustment; // Negative because servo direction
+//
+//                            newPos = Math.max(-1.0, Math.min(1.0, newPos));
+//                            turretServo.setPosition(newPos);
+//                        }
+//                        telemetry.addData("Error", error);
+//                        telemetry.addData("Servo Pos", turretServo.getPosition());
+                        telemetry.update();
                     }
-                    double targetPos = 0.6 + (detection.ftcPose.yaw/ 180.0) * 0.355; // 0.71/2 = 0.355
 
-                    // Clamp to valid servo range
-                    targetPos = Math.max(0.0, Math.min(1.0, targetPos));
-
-                    // Smooth the movement (exponential moving average)
-//                    double servoPos = lastServoPos + SMOOTHING * (targetPos - lastServoPos);
-//                    lastServoPos = servoPos;
-
-                    turretServo.setPosition(targetPos);
-//
-                    telemetry.addData("Yaw", detection.ftcPose.yaw);
-                    telemetry.addData("Target Pos", targetPos);
-//                    telemetry.addData("Actual Pos", servoPos);
-
-//                    if (gamepad1.a && !isPressed) {
-//                        isPressed = true;
-//
-//                        // Change servo
-//                    } else if (!gamepad1.a && isPressed) {
-//                        isPressed = false;
-//                    }
-
-                    telemetry.addData("Rot", Math.toDegrees(Math.atan2(detection.ftcPose.x, detection.ftcPose.y)));
-
-                    telemetry.update();
                 }
 
-            }
-            if (gamepad1.left_bumper) {
-                turretServo.setPosition(0);
-            } else if (gamepad1.left_trigger > 0.5) {
-                turretServo.setPosition(0.71);
-            }
-//            Thread.sleep(1000);
-            telemetry.update();
-        }
-    }
+                // Push telemetry to the Driver Station.
 
+
+
+                // Save CPU resources; can resume streaming when needed.
+                if (gamepad1.dpad_down) {
+                    visionPortal.stopStreaming();
+                } else if (gamepad1.dpad_up) {
+                    visionPortal.resumeStreaming();
+                }
+
+                // Share the CPU.
+                sleep(20);
+            }
+        }
+
+        // Save more CPU resources when camera is no longer needed.
+        visionPortal.close();
+
+    }   // end method runOpMode()
+
+    /**
+     * Initialize the AprilTag processor.
+     */
     private void initAprilTag() {
 
         // Create the AprilTag processor.
@@ -107,7 +144,7 @@ public class Trig extends LinearOpMode {
                 // == CAMERA CALIBRATION ==
                 // If you do not manually specify calibration parameters, the SDK will attempt
                 // to load a predefined calibration for your camera.
-                .setLensIntrinsics(918.258, 918.258, 628.026, 393.736)
+                //.setLensIntrinsics(578.272, 578.272, 402.145, 221.506)
                 // ... these parameters are fx, fy, cx, cy.
 
                 .build();

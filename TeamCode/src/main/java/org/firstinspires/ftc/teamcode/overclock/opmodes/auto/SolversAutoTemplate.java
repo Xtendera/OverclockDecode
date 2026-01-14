@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.overclock.auto;
+package org.firstinspires.ftc.teamcode.overclock.opmodes.auto;
 
 import com.pedropathing.follower.Follower;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;

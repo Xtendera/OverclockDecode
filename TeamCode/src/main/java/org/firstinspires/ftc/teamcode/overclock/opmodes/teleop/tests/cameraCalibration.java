@@ -31,7 +31,7 @@
  * THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-package org.firstinspires.ftc.teamcode.overclock.opmodes.tests;
+package org.firstinspires.ftc.teamcode.overclock.opmodes.teleop.tests;
 
 import android.util.Size;
 

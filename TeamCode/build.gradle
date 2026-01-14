@@ -51,4 +51,5 @@ dependencies {
     implementation("org.solverslib:core:0.3.3")
     implementation("org.solverslib:pedroPathing:0.3.3")
     implementation("org.apache.commons:commons-math3:3.6.1")
+    implementation("com.bylazar.sloth:fullpanels:0.2.4+1.0.12")
 }

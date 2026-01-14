@@ -50,9 +50,10 @@ public class Intake extends SubsystemBase {
             }
 
             if ((sense3Cache || robot.shooter.isHolding) && sense2Cache) {
-                int[] colorsIntake = robot.sensorIntake.getARGB();
-                sense1Cache = colorsIntake[2] >= 125 || colorsIntake[3] >= 125;
-
+//                int[] colorsIntake = robot.sensorIntake.getARGB();
+//                sense1Cache = colorsIntake[2] >= 125 || colorsIntake[3] >= 125;
+                double distance = robot.sensorIntake.getDistance(DistanceUnit.INCH);
+                sense1Cache = distance < 4.2d;
             }
 
             robot.pixel.update();
