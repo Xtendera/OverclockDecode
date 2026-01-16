@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.overclock.opmodes.auto;
+package org.firstinspires.ftc.teamcode.overclock.opmodes.auto.other;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.BezierCurve;
@@ -17,7 +17,7 @@ import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
-import org.firstinspires.ftc.teamcode.overclock.commands.IntakeCommand;
+import org.firstinspires.ftc.teamcode.overclock.commands.RunIntakeCommand;
 import org.firstinspires.ftc.teamcode.overclock.commands.ShooterVelocityCommand;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
@@ -92,7 +92,7 @@ public class FarFarIron extends CommandOpMode {
     private SequentialCommandGroup intake() {
         return new SequentialCommandGroup(
                 new InstantCommand(() -> robot.intake.forceIntakePower(MConstants.intakePower)),
-                new IntakeCommand(robot.intake, robot.shooter).withTimeout(800),
+                new RunIntakeCommand(robot.intake, robot.shooter).withTimeout(800),
 //                new WaitCommand(1000),
                 new InstantCommand(() -> robot.intake.stopIntake())
         );

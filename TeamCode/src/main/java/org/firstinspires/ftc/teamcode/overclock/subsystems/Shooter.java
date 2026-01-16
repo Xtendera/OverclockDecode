@@ -10,7 +10,8 @@ import com.seattlesolvers.solverslib.util.InterpLUT;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 
-public class Shooter extends SubsystemBase {
+public class
+Shooter extends SubsystemBase {
     private final Robot robot = Robot.getInstance();
 
     private final PIDFController shooterController = new PIDFController(MConstants.SHOOTER_COEFF);
@@ -27,25 +28,32 @@ public class Shooter extends SubsystemBase {
     public int currTurretTarget = 0;
 
     public Shooter() {
-//        velocityLut.add(robot.drive.dunk.distanceFrom(goalPose), MConstants.DUNK_SHOOTER_TPS);
-//        velocityLut.add(robot.drive.corner.distanceFrom(goalPose), MConstants.CORNER_SHOOTER_TPS);
-//        velocityLut.add(robot.drive.freeThrow.distanceFrom(goalPose), MConstants.FREE_THROW_SHOOTER_TPS);
-//        velocityLut.add(robot.drive.jumper.distanceFrom(goalPose), MConstants.JUMPER_SHOOTER_TPS);
-//        velocityLut.add(robot.drive.s3.distanceFrom(goalPose), MConstants.S3_SHOOTER_TPS);
-//        velocityLut.add(robot.drive.midtown.distanceFrom(goalPose), MConstants.MIDTOWN_SHOOTER_TPS);
-//        velocityLut.add(robot.drive.downtown.distanceFrom(goalPose), MConstants.DOWNTOWN_SHOOTER_TPS);
-        velocityLut.add(40.21187f, 994.93333f * 1.35);
-        velocityLut.add(64.9327f, 1380.9333f);
-        velocityLut.add(90.34973f, 1700);
-        velocityLut.add(99.0683f, 1750);
-        velocityLut.add(124.9044f, 1880);
-        velocityLut.add(139.5629f, 1916);
-        velocityLut.add(159.5383f, 2000);
+//        velocityLut.add(40.21187f, 994.93333f * 1.35);
+//        velocityLut.add(64.9327f, 1380.9333f);
+//        velocityLut.add(90.34973f, 1700);
+//        velocityLut.add(99.0683f, 1750);
+//        velocityLut.add(124.9044f, 1880);
+//        velocityLut.add(139.5629f, 1916);
+//        velocityLut.add(159.5383f, 2000);
+//        velocityLut.createLUT();
+
+        velocityLut.add(40.21187f, 994.93333f);
+        velocityLut.add(64.9327f, 1066.9333f);
+        velocityLut.add(90.34973f, 1214.0156f);
+        velocityLut.add(99.0683f, 1241.0156f);
+        velocityLut.add(124.9044f, 1371.9215f);
+        velocityLut.add(139.5629f, 1458.5725f);
+        velocityLut.add(159.5383f, 1544.988f);
         velocityLut.createLUT();
 
-//        hoodLut.add(robot.drive.dunk.distanceFrom(goalPose), MConstants.DUNK_HOOD);
-//        hoodLut.add(robot.drive.jumper.distanceFrom(goalPose), MConstants.JUMPER_HOOD);
-//        hoodLut.add(robot.drive.s3.distanceFrom(goalPose), MConstants.S3_HOOD);
+//        hoodLut.add(40.21187f, 0.3f);
+//        hoodLut.add(64.9327f, 0.34f);
+//        hoodLut.add(90.34973f, 0.37f);
+//        hoodLut.add(99.0683f, 0.38f);
+//        hoodLut.add(124.9044f, 0.385f);
+//        hoodLut.add(139.5629f, 0.406f);
+//        hoodLut.add(159.5383f, 0.406f);
+//        hoodLut.createLUT();
         hoodLut.add(40.21187f, 0.3f);
         hoodLut.add(64.9327f, 0.34f);
         hoodLut.add(90.34973f, 0.37f);
@@ -54,6 +62,14 @@ public class Shooter extends SubsystemBase {
         hoodLut.add(139.5629f, 0.406f);
         hoodLut.add(159.5383f, 0.406f);
         hoodLut.createLUT();
+    }
+
+    public long getTurretPos() {
+        return robot.turretMotor.getCurrentPosition();
+    }
+
+    public long getTurretTargetPos() {
+        return robot.turretMotor.motorEx.getTargetPosition();
     }
 
     public void disableTracking() {
@@ -90,11 +106,25 @@ public class Shooter extends SubsystemBase {
 //        double shooterX = robotX;
 //        double shooterY = robotY;
 
+        updateTurret(rPose, velocityX, velocityY, shooterX, shooterY);
+    }
+
+    private void updateTurret(Pose rPose, double velocityX, double velocityY, double shooterX, double shooterY) {
+//        double robotX = rPose.getX();
+//        double robotY = rPose.getY();
+        double heading = rPose.getHeading();
+
+//        double shooterX = robotX + (MConstants.SHOOTER_OFFSET.getX() * Math.cos(heading - (Math.PI * 0.5))) + (MConstants.SHOOTER_OFFSET.getY() * Math.sin(heading - (Math.PI * 0.5)));
+//        double shooterY = robotY - (MConstants.SHOOTER_OFFSET.getY() * Math.cos(heading - (Math.PI * 0.5))) - (MConstants.SHOOTER_OFFSET.getX() * Math.sin(heading - (Math.PI * 0.5)));
+
+//        double shooterX = robotX;
+//        double shooterY = robotY;
+
         Pose goalPose = robot.fromRed(MConstants.GOAL_POS);
 
         double xDiff = (goalPose.getX() - (velocityX * MConstants.FLYWHEEL_FF)) - shooterX;
         double yDiff = (goalPose.getY() - (velocityY * MConstants.FLYWHEEL_FF)) - shooterY;
-        double compDistance = Math.hypot(xDiff, yDiff);
+//        double compDistance = Math.hypot(xDiff, yDiff);
 
         newGoalY = Math.atan2(yDiff, xDiff);;
 
@@ -149,7 +179,7 @@ public class Shooter extends SubsystemBase {
         double heading = rPose.getHeading();
 
         double shooterX = robotX + (MConstants.SHOOTER_OFFSET.getX() * Math.cos(heading - (Math.PI * 0.5))) + (MConstants.SHOOTER_OFFSET.getY() * Math.sin(heading - (Math.PI * 0.5)));
-        double shooterY = robotY + (MConstants.SHOOTER_OFFSET.getY() * Math.cos(heading - (Math.PI * 0.5))) - (MConstants.SHOOTER_OFFSET.getX() * Math.sin(heading - (Math.PI * 0.5)));
+        double shooterY = robotY - (MConstants.SHOOTER_OFFSET.getY() * Math.cos(heading - (Math.PI * 0.5))) - (MConstants.SHOOTER_OFFSET.getX() * Math.sin(heading - (Math.PI * 0.5)));
 
 //        double shooterX = robotX;
 //        double shooterY = robotY;
@@ -160,7 +190,7 @@ public class Shooter extends SubsystemBase {
         double yDiff = (goalPose.getY() - (velocityY * MConstants.FLYWHEEL_FF)) - shooterY;
         double compDistance = Math.hypot(xDiff, yDiff);
 
-        updateTurret(rPose, velocityX, velocityY);
+        updateTurret(rPose, velocityX, velocityY, shooterX, shooterY);
 
         double clampedDistance = Math.max(40.21187f + 0.001d, Math.min(compDistance, 159.5383f - 0.001d));
 
