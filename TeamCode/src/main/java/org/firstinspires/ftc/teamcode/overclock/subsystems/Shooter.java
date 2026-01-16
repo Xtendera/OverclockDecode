@@ -35,24 +35,24 @@ public class Shooter extends SubsystemBase {
 //        velocityLut.add(robot.drive.midtown.distanceFrom(goalPose), MConstants.MIDTOWN_SHOOTER_TPS);
 //        velocityLut.add(robot.drive.downtown.distanceFrom(goalPose), MConstants.DOWNTOWN_SHOOTER_TPS);
         velocityLut.add(40.21187f, 994.93333f * 1.35);
-        velocityLut.add(64.9327f, 1066.9333f * 1.35);
-        velocityLut.add(90.34973f, 1214.0156f * 1.35);
-        velocityLut.add(99.0683f, 1241.0156f * 1.35);
-        velocityLut.add(124.9044f, 1371.9215f * 1.35);
-        velocityLut.add(139.5629f, 1458.5725f * 1.35);
-        velocityLut.add(159.5383f, 1980.0f);
+        velocityLut.add(64.9327f, 1380.9333f);
+        velocityLut.add(90.34973f, 1700);
+        velocityLut.add(99.0683f, 1750);
+        velocityLut.add(124.9044f, 1880);
+        velocityLut.add(139.5629f, 1916);
+        velocityLut.add(159.5383f, 2000);
         velocityLut.createLUT();
 
 //        hoodLut.add(robot.drive.dunk.distanceFrom(goalPose), MConstants.DUNK_HOOD);
 //        hoodLut.add(robot.drive.jumper.distanceFrom(goalPose), MConstants.JUMPER_HOOD);
 //        hoodLut.add(robot.drive.s3.distanceFrom(goalPose), MConstants.S3_HOOD);
         hoodLut.add(40.21187f, 0.3f);
-        hoodLut.add(64.9327f, 0.32f);
-        hoodLut.add(90.34973f, 0.34f);
-        hoodLut.add(99.0683f, 0.35f);
-        hoodLut.add(124.9044f, 0.38f);
-        hoodLut.add(139.5629f, 0.38f);
-        hoodLut.add(159.5383f, 0.38f);
+        hoodLut.add(64.9327f, 0.34f);
+        hoodLut.add(90.34973f, 0.37f);
+        hoodLut.add(99.0683f, 0.38f);
+        hoodLut.add(124.9044f, 0.385f);
+        hoodLut.add(139.5629f, 0.406f);
+        hoodLut.add(159.5383f, 0.406f);
         hoodLut.createLUT();
     }
 
@@ -85,7 +85,7 @@ public class Shooter extends SubsystemBase {
         double heading = rPose.getHeading();
 
         double shooterX = robotX + (MConstants.SHOOTER_OFFSET.getX() * Math.cos(heading - (Math.PI * 0.5))) + (MConstants.SHOOTER_OFFSET.getY() * Math.sin(heading - (Math.PI * 0.5)));
-        double shooterY = robotY + (MConstants.SHOOTER_OFFSET.getY() * Math.cos(heading - (Math.PI * 0.5))) - (MConstants.SHOOTER_OFFSET.getX() * Math.sin(heading - (Math.PI * 0.5)));
+        double shooterY = robotY - (MConstants.SHOOTER_OFFSET.getY() * Math.cos(heading - (Math.PI * 0.5))) - (MConstants.SHOOTER_OFFSET.getX() * Math.sin(heading - (Math.PI * 0.5)));
 
 //        double shooterX = robotX;
 //        double shooterY = robotY;

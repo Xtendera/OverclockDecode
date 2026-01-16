@@ -192,7 +192,7 @@ public class VelocityTableTuner extends CommandOpMode {
         follower.update();
         MConstants.robotPos = follower.getPose();
 //        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
-//        robot.shooter.updateTurret(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
+        robot.shooter.updateTurret(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
 
         robot.shooter.updateShooterPower();
 

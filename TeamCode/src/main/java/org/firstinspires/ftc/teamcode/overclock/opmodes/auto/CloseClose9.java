@@ -130,8 +130,9 @@ public class CloseClose9 extends CommandOpMode {
 
     public void initialize_selected() {
         robot.init(hardwareMap);
+        robot.turretMotor.motorEx.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
-        robot.turretMotor.resetEncoder();
+//        robot.turretMotor.resetEncoder();
 
         follower = Constants.createFollower(hardwareMap);
         buildPaths();

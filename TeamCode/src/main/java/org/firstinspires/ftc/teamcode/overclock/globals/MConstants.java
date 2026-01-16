@@ -44,7 +44,7 @@ public class MConstants {
     // Shooter
 
     public static final PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.0067d, 0.00d, 0.0005d, 0.00052d);
-    public static PIDFCoefficients SHOOTER_COEFF = new PIDFCoefficients(0.01d, 0.00d, 0.0d, 0.00052d);
+    public static PIDFCoefficients SHOOTER_COEFF = new PIDFCoefficients(0.002d, 0.00d, 0.0d, 0.00052d);
 
     // kS: 0.044, kV: 0.000345, p: 0.01
     public static double SHOOTER_KS = 0.044d;
