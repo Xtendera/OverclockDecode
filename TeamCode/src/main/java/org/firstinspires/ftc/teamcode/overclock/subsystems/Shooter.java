@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.overclock.subsystems;
 
 import com.pedropathing.geometry.Pose;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.controller.wpilibcontroller.SimpleMotorFeedforward;
@@ -9,12 +10,17 @@ import com.seattlesolvers.solverslib.util.InterpLUT;
 
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
+import org.firstinspires.ftc.teamcode.overclock.globals.Util;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 public class
 Shooter extends SubsystemBase {
     private final Robot robot = Robot.getInstance();
 
-    private final PIDFController shooterController = new PIDFController(MConstants.SHOOTER_COEFF);
+    private final PIDFController shooterController = new PIDFController(new PIDFCoefficients());
     public final PIDFController turretController = new PIDFController(MConstants.TURRET_COEFF);
 
     private final InterpLUT velocityLut = new InterpLUT();
@@ -27,6 +33,37 @@ Shooter extends SubsystemBase {
 
     public int currTurretTarget = 0;
 
+    public double turretSet = 0.0f;
+
+    ArrayList<Map.Entry<Double, Double>> velPairs = new ArrayList<>(
+            List.of(
+                    Map.entry(74.4845d, 1088d),
+                    Map.entry(92.5601d, 1177d),
+                    Map.entry(94.1017d, 1167d),
+                    Map.entry(105.4048d, 1364d),
+                    Map.entry(107.6876d, 1375d),
+                    Map.entry(138.3408d, 1466d),
+                    Map.entry(151.3263d, 1512d),
+                    Map.entry(175.7764d, 1660d)
+//                    Map.entry(141.1215d, 1459d),
+//                    Map.entry(160.2730d, 1571d),
+//                    Map.entry(182.7195d, 1639d)
+            )
+    );
+
+    ArrayList<Map.Entry<Double, Double>> hoodPairs = new ArrayList<>(
+            List.of(
+                    Map.entry(74.4845d, 0.3644d),
+                    Map.entry(92.5601d, 0.3811d),
+                    Map.entry(94.1017d, 0.3700d),
+                    Map.entry(105.4048d, 0.4694d),
+                    Map.entry(107.6876d, 0.4694d),
+                    Map.entry(138.3408d, 0.4833d),
+                    Map.entry(151.3263d, 0.4927d),
+                    Map.entry(175.7764d, 0.4694d)
+            )
+    );
+
     public Shooter() {
 //        velocityLut.add(40.21187f, 994.93333f * 1.35);
 //        velocityLut.add(64.9327f, 1380.9333f);
@@ -37,14 +74,24 @@ Shooter extends SubsystemBase {
 //        velocityLut.add(159.5383f, 2000);
 //        velocityLut.createLUT();
 
-        velocityLut.add(40.21187f, 994.93333f);
-        velocityLut.add(64.9327f, 1066.9333f);
-        velocityLut.add(90.34973f, 1214.0156f);
-        velocityLut.add(99.0683f, 1241.0156f);
-        velocityLut.add(124.9044f, 1371.9215f);
-        velocityLut.add(139.5629f, 1458.5725f);
-        velocityLut.add(159.5383f, 1544.988f);
+//        velocityLut.add(40.21187f, 994.93333f);
+//        velocityLut.add(64.9327f, 1066.9333f);
+//        velocityLut.add(90.34973f, 1214.0156f);
+//        velocityLut.add(99.0683f, 1241.0156f);
+//        velocityLut.add(124.9044f, 1371.9215f);
+//        velocityLut.add(139.5629f, 1478.5725f);
+//        velocityLut.add(159.5383f, 1559.988f);
+//        velocityLut.createLUT();
+
+        for (Map.Entry<Double, Double> entry : velPairs) {
+            velocityLut.add(entry.getKey(), entry.getValue());
+        }
         velocityLut.createLUT();
+
+        for (Map.Entry<Double, Double> entry : hoodPairs) {
+            hoodLut.add(entry.getKey(), entry.getValue());
+        }
+        hoodLut.createLUT();
 
 //        hoodLut.add(40.21187f, 0.3f);
 //        hoodLut.add(64.9327f, 0.34f);
@@ -54,14 +101,15 @@ Shooter extends SubsystemBase {
 //        hoodLut.add(139.5629f, 0.406f);
 //        hoodLut.add(159.5383f, 0.406f);
 //        hoodLut.createLUT();
-        hoodLut.add(40.21187f, 0.3f);
-        hoodLut.add(64.9327f, 0.34f);
-        hoodLut.add(90.34973f, 0.37f);
-        hoodLut.add(99.0683f, 0.38f);
-        hoodLut.add(124.9044f, 0.385f);
-        hoodLut.add(139.5629f, 0.406f);
-        hoodLut.add(159.5383f, 0.406f);
-        hoodLut.createLUT();
+
+//        hoodLut.add(40.21187f, 0.3f);
+//        hoodLut.add(64.9327f, 0.34f);
+//        hoodLut.add(90.34973f, 0.37f);
+//        hoodLut.add(99.0683f, 0.38f);
+//        hoodLut.add(124.9044f, 0.385f);
+//        hoodLut.add(139.5629f, 0.406f);
+//        hoodLut.add(159.5383f, 0.426f);
+//        hoodLut.createLUT();
     }
 
     public long getTurretPos() {
@@ -89,9 +137,7 @@ Shooter extends SubsystemBase {
             robot.shooterMotor.stopMotor();
             return;
         }
-        robot.shooterMotor.set(
-                shooterController.calculate(getCurrVel())
-        );
+        updateShooterPower();
 
     }
 
@@ -140,29 +186,30 @@ Shooter extends SubsystemBase {
         turretController.setCoefficients(MConstants.TURRET_COEFF);
 
         if (tracking) {
-//            turretController.setSetPoint((int) (turretError * MConstants.TURRET_KP));
-            robot.turretMotor.motorEx.setTargetPosition((int) (turretError * MConstants.TURRET_KP));
+            turretController.setSetPoint((int) (turretError * MConstants.TURRET_KP));
+//            if (!Util.thres((int) (turretError * MConstants.TURRET_KP), robot.turretMotor.motorEx.getTargetPosition(), 5.0f)){
+//                robot.turretMotor.motorEx.setTargetPosition((int) (turretError * MConstants.TURRET_KP));
+//            }
         } else {
-            robot.turretMotor.motorEx.setTargetPosition(0);
-//            turretController.setSetPoint(0);
+//            robot.turretMotor.motorEx.setTargetPosition(0);
+            turretController.setSetPoint(0);
         }
 
-        robot.turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+//        robot.turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 
-        robot.turretMotor.motorEx.setPower(1.0f);
+//        robot.turretMotor.motorEx.setPower(1.0f);
 
         currTurretTarget = (int) turretController.getSetPoint();
 
-        robot.turretMotor.set(turretController.calculate(robot.turretMotor.getCurrentPosition()));
+        turretSet = turretController.calculate(robot.turretMotor.getCurrentPosition());
+        robot.turretMotor.set(turretSet);
     }
 
     private double getShooterPower() {
-        return (MConstants.SHOOTER_KV * getTargetVel()) + (MConstants.SHOOTER_COEFF.p * (getTargetVel() - getCurrVel())) + MConstants.SHOOTER_KS;
+        return (MConstants.SHOOTER_KV * getTargetVel()) + (MConstants.SHOOTER_P * (getTargetVel() - getCurrVel())) + MConstants.SHOOTER_KS;
     }
 
     public void updateShooterPower() {
-        shooterController.setCoefficients(MConstants.SHOOTER_COEFF);
-//        robot.shooterMotor.set(shooterController.calculate(getCurrVel()));
         robot.shooterMotor.set(getShooterPower());
     }
 
@@ -192,9 +239,9 @@ Shooter extends SubsystemBase {
 
         updateTurret(rPose, velocityX, velocityY, shooterX, shooterY);
 
-        double clampedDistance = Math.max(40.21187f + 0.001d, Math.min(compDistance, 159.5383f - 0.001d));
+        double clampedDistance = Math.max(velPairs.get(0).getKey() + 0.001d, Math.min(compDistance, velPairs.get(velPairs.size() - 1).getKey() - 0.001d));
 
-        shooterController.setSetPoint(velocityLut.get(clampedDistance));
+        shooterController.setSetPoint(Math.round(velocityLut.get(clampedDistance) / 20) * 20);
 //        robot.shooterMotor.set(shooterController.calculate(getCurrVel()));
         updateShooterPower();
         robot.hoodServo.set(hoodLut.get(clampedDistance));

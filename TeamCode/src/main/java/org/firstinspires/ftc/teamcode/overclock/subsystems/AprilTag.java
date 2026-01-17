@@ -51,6 +51,9 @@ public class AprilTag extends SubsystemBase {
 
     @Override
     public void periodic() {
+        if (alwaysTrue) {
+            return;
+        }
         List<AprilTagDetection> currentDetections = aprilTag.getDetections();
 
         for (AprilTagDetection detection : currentDetections) {
@@ -74,8 +77,11 @@ public class AprilTag extends SubsystemBase {
         }
     }
 
+    boolean alwaysTrue = true;
     private void initAprilTag() {
-
+        if (alwaysTrue) {
+            return;
+        }
         // Create the AprilTag processor.
         aprilTag = new AprilTagProcessor.Builder()
 

@@ -194,7 +194,7 @@ public class VelocityTableTuner extends CommandOpMode {
 //        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
         robot.shooter.updateTurret(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
 
-        robot.shooter.updateShooterPower();
+//        robot.shooter.updateShooterPower();
 
         if(driver.getButton(GamepadKeys.Button.RIGHT_BUMPER)) {
             robot.hoodServo.set(robot.hoodServo.get() + 0.001d);

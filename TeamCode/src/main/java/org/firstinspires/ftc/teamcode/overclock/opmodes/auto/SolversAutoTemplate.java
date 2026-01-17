@@ -1,13 +1,14 @@
 package org.firstinspires.ftc.teamcode.overclock.opmodes.auto;
 
 import com.pedropathing.follower.Follower;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
+import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.TeamSelection;
+import org.firstinspires.ftc.teamcode.overclock.subsystems.Drive;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 //@Autonomous()
@@ -41,31 +42,11 @@ public class SolversAutoTemplate extends CommandOpMode {
 
     @Override
     public void initialize_loop() {
-        if (isInit) return;
-        telemetry.addLine("Select Your Alliance! (Press A to Confirm)");
-        telemetry.addLine("==============");
-        if (gamepad1.dpad_up) {
-            MConstants.ALLIANCE_COLOR = MConstants.AllianceColor.RED;
-            MConstants.robotPos = robot.drive.start;
-        } else if (gamepad1.dpad_down) {
-            MConstants.ALLIANCE_COLOR = MConstants.AllianceColor.BLUE;
-            MConstants.robotPos = robot.drive.start;
-        } else if (gamepad1.a) {
-            telemetry.addData("Alliance", MConstants.ALLIANCE_COLOR);
-            telemetry.update();
+        if (TeamSelection.showTeamSelection(gamepad1, telemetry, isInit)) {
             isInit = true;
             initialize_selected();
-            return;
+            MConstants.robotPos = robot.drive.start;
         }
-
-        if (MConstants.ALLIANCE_COLOR == MConstants.AllianceColor.RED) {
-            telemetry.addLine("> Red");
-            telemetry.addLine("Blue");
-        } else if (MConstants.ALLIANCE_COLOR == MConstants.AllianceColor.BLUE) {
-            telemetry.addLine("Red");
-            telemetry.addLine("> Blue");
-        }
-        telemetry.update();
     }
 
     @Override

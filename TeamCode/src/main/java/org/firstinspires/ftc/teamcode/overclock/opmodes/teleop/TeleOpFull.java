@@ -19,6 +19,7 @@ import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
@@ -142,9 +143,9 @@ public class TeleOpFull extends CommandOpMode {
 
         driver.getGamepadButton(GamepadKeys.Button.A).whileActiveContinuous(
                 new InstantCommand(() -> {
-                    if (robot.sensorFlipper.getColorSensor().getLightDetected() <= 0.05f) {
-                        gamepad1.rumble(400);
-                    }
+//                    if (robot.sensorFlipper.getColorSensor().getLightDetected() <= 0.05f) {
+//                        gamepad1.rumble(400);
+//                    }
                     if (/*follower.getVelocity().getMagnitude() > 6.0f || */!robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
                         gamepad1.rumbleBlips(2);
                         return;
@@ -207,49 +208,42 @@ public class TeleOpFull extends CommandOpMode {
         }
 
         telemetry.clear();
+        telemetry.addData("Alliance", MConstants.ALLIANCE_COLOR);
+        telemetry.addLine();
         telemetry.addData("April Tag Pos", robot.aprilTag.aprilPose);
         telemetry.addData("Robot Pos", follower.getPose());
+        telemetry.addLine();
         telemetry.addData("New Angle", Math.toDegrees(robot.shooter.newGoalX));
         telemetry.addData("Old Angle", Math.toDegrees(robot.shooter.newGoalY));
-        telemetry.addData("Alliance", MConstants.ALLIANCE_COLOR);
+        telemetry.addLine();
         telemetry.addData("Flipper Position", robot.flipperServo.get());
         telemetry.addData("Hood Position", robot.hoodServo.get());
-
+        telemetry.addLine();
         telemetry.addData("Shooter Velocity", robot.shooterMotor.getCorrectedVelocity());
+        telemetry.addData("Target Shooter Velocity", robot.shooter.getTargetVel());
+        telemetry.addLine();
+        telemetry.addData("FrontLeft Power Draw", robot.FLmotor.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("FrontRight Power Draw", robot.FRmotor.motorEx.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("BackLeft Power Draw", robot.BLmotor.motorEx.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("BackRight Power Draw", robot.BRmotor.motorEx.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("Intake Power Draw", robot.intakeMotor.motorEx.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("Turret Power Draw", robot.turretMotor.motorEx.getCurrent(CurrentUnit.AMPS));
+        telemetry.addData("Shooter Power Draw", robot.shooterMotor.motorEx.getCurrent(CurrentUnit.AMPS));
+
+        telemetry.addLine();
         telemetry.addData("Is Auto?", isAuto);
         telemetry.addData("Is Holding?", isHolding);
-//        telemetry.addData("Shooter Power", power);
-//        telemetry.addData("kS", (volts - 0.0079) / robot.shooterMotor.getCorrectedVelocity());
-//        telemetry.addData("Shooter Voltage", power / volts);
-//        telemetry.addData("Battery Voltage", volts);
-        telemetry.addData("Target Velocity", robot.shooter.getTargetVel());
-//        telemetry.addData("Turret error: ", Math.toDegrees(turretError));
+        telemetry.addLine();
+        telemetry.addData("Turret Calculated Set", robot.shooter.turretSet);
         telemetry.addData("Target Turret Position", robot.shooter.turretController.getSetPoint());
         telemetry.addData("Turret Position", robot.turretMotor.getCurrentPosition());
-        telemetry.addData("Turret Radians", robot.turretMotor.getCurrentPosition() / MConstants.TURRET_KP);
         telemetry.addData("turret deg", Math.toDegrees(robot.turretMotor.getCurrentPosition() / MConstants.TURRET_KP));
-//        telemetry.addData("dt heading", Math.toDegrees(robot.shooter.heading))
         telemetry.addData("Max TPS", robot.shooterMotor.ACHIEVABLE_MAX_TICKS_PER_SECOND);
-//        telemetry.addData("Index 1 Power", robot.indexServo1.get());
-//        telemetry.addData("Index 2 Power", robot.indexServo2.get());
-//        telemetry.addData("Sensor 1 Red", robot.sensor1.red());
-//        telemetry.addData("Sensor 1 Green", robot.sensor1.green());
-//        telemetry.addData("Sensor 1 Blue", robot.sensor1.blue());
         telemetry.addData("Sensor 1 State", robot.intake.isSense1());
-//        telemetry.addData("Sensor 1 Value", robot.sensor1.getColorSensor().getLightDetected());
-//
-//        telemetry.addData("Sensor 2 Red", robot.sensor2.red());
-//        telemetry.addData("Sensor 2 Green", robot.sensor2.green());
-//        telemetry.addData("Sensor 2 Blue", robot.sensor2.blue());
+
         telemetry.addData("Sensor 2 State", robot.intake.isSense2());
-//        telemetry.addData("Sensor 2 Value", robot.sensor2.getColorSensor().getLightDetected());
-//
-//        telemetry.addData("Sensor 3 Red", robot.sensor3.red());
-//        telemetry.addData("Sensor 3 Green", robot.sensor3.green());
-//        telemetry.addData("Sensor 3 Blue", robot.sensor3.blue());
         telemetry.addData("Sensor 3 State", robot.intake.isSense3());
         telemetry.addData("Flipper Holding", robot.shooter.isHolding);
-//        telemetry.addData("Sensor 3 Value", robot.sensor3.getColorSensor().getLightDetected());
         updateTelemetry(telemetry);
         super.run();
     }
