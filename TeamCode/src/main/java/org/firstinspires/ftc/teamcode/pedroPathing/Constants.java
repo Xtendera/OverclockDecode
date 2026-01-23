@@ -19,10 +19,11 @@ public class Constants {
             .mass(12.247d)
             .forwardZeroPowerAcceleration(-25.9916662631d) // -26.062202620740116 -25.74176048236893 -26.171035686288253
             .lateralZeroPowerAcceleration(-63.422250029d)
-            .translationalPIDFCoefficients(new PIDFCoefficients(0.1f, 0f, 0.01f, 0.0f))
+            .translationalPIDFCoefficients(new PIDFCoefficients(0.1f, 0.0f, 0.01f, 0.0f))
             .headingPIDFCoefficients(new PIDFCoefficients(1.0f, 0.0f, 0.03f, 0.0f))
+            // new FilteredPIDFCoefficients(0.15f, 0.0f, 0.04f, 0.6f, 0.0f)
+//            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.25f, 0.025f, 0.04f, 0.6f, 0.0f))
             .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.25f, 0.025f, 0.04f, 0.6f, 0.0f))
-//            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.5f, 0.3f, 0.00f, 0.3f, 0.05f))
             .centripetalScaling(0.0006f)
             .useSecondaryDrivePIDF(false)
             .secondaryDrivePIDFCoefficients(new FilteredPIDFCoefficients(0.1f, 0.0f, 0.01f, 0.6f, 0.0f))
