@@ -241,9 +241,17 @@ Shooter extends SubsystemBase {
 
         double clampedDistance = Math.max(velPairs.get(0).getKey() + 0.001d, Math.min(compDistance, velPairs.get(velPairs.size() - 1).getKey() - 0.001d));
 
-        shooterController.setSetPoint(Math.round(velocityLut.get(clampedDistance) / 20) * 20);
+        //the pid controller for shooter
+        // shooterController.setSetPoint(Math.round(velocityLut.get(clampedDistance) / 20) * 20);
+
+        //bang bang controller
+        if (robot.shooterMotor.getCorrectedVelocity() < ((Math.round(velocityLut.get(clampedDistance) / 20) * 20) - MConstants.SHOOTER_TPS_THRESHOLD)) {
+            robot.shooterMotor.set(1.0f);
+        } else if (robot.shooterMotor.getCorrectedVelocity() > ((Math.round(velocityLut.get(clampedDistance) / 20) * 20) + MConstants.SHOOTER_TPS_THRESHOLD)) {
+            robot.shooterMotor.set(0.0f);
+        }
 //        robot.shooterMotor.set(shooterController.calculate(getCurrVel()));
-        updateShooterPower();
+//        updateShooterPower();
         robot.hoodServo.set(hoodLut.get(clampedDistance));
 
         if (robot.flipperServo.get() != MConstants.FLIPPER_UP) {

@@ -146,10 +146,10 @@ public class TeleOpFull extends CommandOpMode {
 //                    if (robot.sensorFlipper.getColorSensor().getLightDetected() <= 0.05f) {
 //                        gamepad1.rumble(400);
 //                    }
-                    if (/*follower.getVelocity().getMagnitude() > 6.0f || */!robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
-                        gamepad1.rumbleBlips(2);
-                        return;
-                    }
+//                    if (/*follower.getVelocity().getMagnitude() > 6.0f || */!robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
+//                        gamepad1.rumbleBlips(2);
+//                        return;
+//                    }
 
                     robot.shooter.flipperShoot();
                 })

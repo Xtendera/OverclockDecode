@@ -61,7 +61,7 @@ public class MConstants {
     public static final double S3_SHOOTER_TPS = toTPS(3030); // 98,35
     public static final double MIDTOWN_SHOOTER_TPS = toTPS(3080);
     public static final double DOWNTOWN_SHOOTER_TPS = toTPS(3190);
-    public static final double SHOOTER_TPS_THRESHOLD = 30; // 75 if 2 slow
+    public static final double SHOOTER_TPS_THRESHOLD = 10; // 30
 
     // Flipper
     public static final double FLIPPER_UP = 0.5f;
