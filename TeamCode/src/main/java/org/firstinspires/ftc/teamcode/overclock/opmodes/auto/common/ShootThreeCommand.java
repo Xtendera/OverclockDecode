@@ -14,7 +14,7 @@ public class ShootThreeCommand extends SequentialCommandGroup {
     public ShootThreeCommand(Follower follower, Shooter shooter, Intake intake) {
         addCommands(
                 new IntakeCommand(intake, shooter),
-                new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 6.0f),
+                new WaitUntilCommand(() -> Math.abs(follower.getVelocity().getMagnitude()) <= 4.0f),
                 new WaitUntilCommand(() -> Util.thres(shooter.getTurretPos(), shooter.getTurretTargetPos(), 20)),
                 new ShooterVelocityCommand(shooter),
                 new ShootCommand(shooter),

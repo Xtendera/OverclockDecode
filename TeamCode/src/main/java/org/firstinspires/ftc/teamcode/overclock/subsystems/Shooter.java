@@ -8,6 +8,7 @@ import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.controller.wpilibcontroller.SimpleMotorFeedforward;
 import com.seattlesolvers.solverslib.util.InterpLUT;
 
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.overclock.globals.Util;
@@ -35,6 +36,8 @@ Shooter extends SubsystemBase {
 
     public double turretSet = 0.0f;
 
+    public double initialCurrent = 0.0d;
+
     ArrayList<Map.Entry<Double, Double>> velPairs = new ArrayList<>(
             List.of(
                     Map.entry(74.4845d, 1088d),
@@ -56,10 +59,10 @@ Shooter extends SubsystemBase {
                     Map.entry(74.4845d, 0.3644d),
                     Map.entry(92.5601d, 0.3811d),
                     Map.entry(94.1017d, 0.3700d),
-                    Map.entry(105.4048d, 0.4694d),
+                    Map.entry(105.4048d, 0.4494d),
                     Map.entry(107.6876d, 0.4694d),
                     Map.entry(138.3408d, 0.4833d),
-                    Map.entry(151.3263d, 0.4927d),
+                    Map.entry(151.3263d, 0.4827d),
                     Map.entry(175.7764d, 0.4694d)
             )
     );
@@ -110,6 +113,18 @@ Shooter extends SubsystemBase {
 //        hoodLut.add(139.5629f, 0.406f);
 //        hoodLut.add(159.5383f, 0.426f);
 //        hoodLut.createLUT();
+    }
+
+    public void setInitialCurrent() {
+        initialCurrent = robot.shooterMotor.getCurrent(CurrentUnit.MILLIAMPS);
+    }
+
+    public double getInitialCurrent() {
+        return initialCurrent;
+    }
+
+    public double getCurrent() {
+        return robot.shooterMotor.getCurrent(CurrentUnit.MILLIAMPS);
     }
 
     public long getTurretPos() {
@@ -183,26 +198,26 @@ Shooter extends SubsystemBase {
 
         newGoalX = angleToTarget;
 
-        turretController.setCoefficients(MConstants.TURRET_COEFF);
+//        turretController.setCoefficients(MConstants.TURRET_COEFF);
 
         if (tracking) {
-            turretController.setSetPoint((int) (turretError * MConstants.TURRET_KP));
-//            if (!Util.thres((int) (turretError * MConstants.TURRET_KP), robot.turretMotor.motorEx.getTargetPosition(), 5.0f)){
-//                robot.turretMotor.motorEx.setTargetPosition((int) (turretError * MConstants.TURRET_KP));
-//            }
+//            turretController.setSetPoint((int) (turretError * MConstants.TURRET_KP));
+            if (!Util.thres((int) (turretError * MConstants.TURRET_KP), robot.turretMotor.motorEx.getTargetPosition(), 5.0f)){
+                robot.turretMotor.motorEx.setTargetPosition((int) (turretError * MConstants.TURRET_KP));
+            }
         } else {
-//            robot.turretMotor.motorEx.setTargetPosition(0);
-            turretController.setSetPoint(0);
+            robot.turretMotor.motorEx.setTargetPosition(0);
+//            turretController.setSetPoint(0);
         }
 
-//        robot.turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        robot.turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 
-//        robot.turretMotor.motorEx.setPower(1.0f);
+        robot.turretMotor.motorEx.setPower(1.0f);
 
-        currTurretTarget = (int) turretController.getSetPoint();
+//        currTurretTarget = (int) turretController.getSetPoint();
 
-        turretSet = turretController.calculate(robot.turretMotor.getCurrentPosition());
-        robot.turretMotor.set(turretSet);
+//        turretSet = turretController.calculate(robot.turretMotor.getCurrentPosition());
+//        robot.turretMotor.set(turretSet);
     }
 
     private double getShooterPower() {

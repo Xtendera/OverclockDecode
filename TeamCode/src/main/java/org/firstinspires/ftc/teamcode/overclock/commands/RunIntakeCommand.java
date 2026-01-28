@@ -17,6 +17,6 @@ public class RunIntakeCommand extends CommandBase {
 
     @Override
     public boolean isFinished() {
-        return shooter.getFlipper() == MConstants.FLIPPER_HOLD;
+        return shooter.isHolding;
     }
 }

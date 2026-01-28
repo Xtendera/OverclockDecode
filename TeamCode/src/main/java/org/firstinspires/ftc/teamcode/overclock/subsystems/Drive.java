@@ -31,7 +31,7 @@ public class Drive extends SubsystemBase {
         public final Pose start = pos(126, 120, Math.toRadians(37));
         public final Pose shootPreload = pos(100, 93, Math.toRadians(20));
 
-        public final Pose loadMidControl1 = pos(88, 54);
+        public final Pose loadMidControl1 = pos(80, 54);
         public final Pose loadMid = pos(125, 60, Math.toRadians(0));
         public final Pose shootMidControl1 = pos(92, 60);
 

@@ -13,6 +13,7 @@ import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
+import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 import com.seattlesolvers.solverslib.pedroCommand.TurnCommand;
 
@@ -129,7 +130,12 @@ public class CloseClose9 extends CommandOpMode {
 
     public void initialize_selected() {
         robot.init(hardwareMap);
+
         robot.turretMotor.motorEx.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+
+        robot.turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        robot.turretMotor.setRunMode(Motor.RunMode.RawPower);
+        robot.turretMotor.resetEncoder();
 
 //        robot.turretMotor.resetEncoder();
 
