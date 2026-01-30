@@ -27,6 +27,7 @@ public class AprilTag extends SubsystemBase {
 
     public Pose aprilPose = new Pose();
 
+
 //    public Pose pedroPose;
 
     public Pose3D rawPose = new Pose3D(new Position(), new YawPitchRollAngles(AngleUnit.DEGREES, 0, 0, 0, 0));
@@ -73,7 +74,17 @@ public class AprilTag extends SubsystemBase {
 //            rawPose = detection.robotPose;
 //            pedroPose = new Pose(detection.ftcPose.)
 
-            aprilPose = new Pose(detection.robotPose.getPosition().toUnit(DistanceUnit.INCH).x, detection.robotPose.getPosition().toUnit(DistanceUnit.INCH).y, detection.robotPose.getOrientation().getYaw(AngleUnit.RADIANS), InvertedFTCCoordinates.INSTANCE).getAsCoordinateSystem(PedroCoordinates.INSTANCE);
+            
+
+
+
+
+            aprilPose = new Pose(detection.robotPose.getPosition().toUnit(DistanceUnit.INCH).y + 72,
+                    -(detection.robotPose.getPosition().toUnit(DistanceUnit.INCH).x) + 72,
+                    detection.robotPose.getOrientation().getYaw(AngleUnit.RADIANS));
+
+
+
         }
     }
 

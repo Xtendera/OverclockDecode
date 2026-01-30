@@ -234,6 +234,9 @@ Shooter extends SubsystemBase {
 
     boolean runUpdate = true;
 
+
+    //tracking + prediction
+
     public void update(Pose rPose, double velocityX, double velocityY) {
 
         if (!runUpdate) {
