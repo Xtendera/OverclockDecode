@@ -133,11 +133,12 @@ public class VelocityTableTuner extends CommandOpMode {
                         gamepad1.rumbleBlips(2);
                         return;
                     }
-                    robot.shooter.setFlipper(MConstants.FLIPPER_UP);
+//                    robot.shooter.setFlipper(MConstants.FLIPPER_UP);
                 })
-        ).whenInactive(
-                new InstantCommand(() -> robot.shooter.setFlipper(MConstants.FLIPPER_DOWN))
         );
+//                .whenInactive(
+////                new InstantCommand(() -> robot.shooter.setFlipper(MConstants.FLIPPER_DOWN))
+//        );
 
         driver.getGamepadButton(GamepadKeys.Button.B).whenPressed(() -> {
             robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getXComponent());

@@ -135,29 +135,26 @@ public class TeleOpFull extends CommandOpMode {
                 })
         );
 
-        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(
-                new InstantCommand(() -> {
-                    robot.shooter.toggleShooter();
-                })
-        );
-
         driver.getGamepadButton(GamepadKeys.Button.A).whileActiveContinuous(
                 new InstantCommand(() -> {
 //                    if (robot.sensorFlipper.getColorSensor().getLightDetected() <= 0.05f) {
 //                        gamepad1.rumble(400);
 //                    }
-//                    if (/*follower.getVelocity().getMagnitude() > 6.0f || */!robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
-//                        gamepad1.rumbleBlips(2);
-//                        return;
-//                    }
-
-                    robot.shooter.flipperShoot();
+                    if (!robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD) && MConstants.GOAL_POS.distanceFrom(follower.getPose()) > MConstants.RAPID_SHOOT_MAX) {
+                        gamepad1.rumbleBlips(2);
+                        robot.shooter.setGate(MConstants.GATE_CLOSE);
+                        robot.shooter.setKicker(0.0d);
+                        return;
+                    }
+                    robot.shooter.setGate(MConstants.GATE_OPEN);
+                    robot.shooter.setKicker(MConstants.KICKER_POWER);
+                    robot.intake.forceIntakePower(MConstants.intakePower);
                 })
-        ).whenInactive(
-                new InstantCommand(() -> {
-                    robot.shooter.flipperIdle();
-                })
-        );
+        ).whenInactive(() -> {
+            robot.shooter.setGate(MConstants.GATE_CLOSE);
+            robot.shooter.setKicker(0.0d);
+            robot.intake.forceIntakePower(0.0d);
+        });
 
         Trigger leftTrigger = new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.02f);
         leftTrigger.whileActiveContinuous(
@@ -216,7 +213,7 @@ public class TeleOpFull extends CommandOpMode {
         telemetry.addData("New Angle", Math.toDegrees(robot.shooter.newGoalX));
         telemetry.addData("Old Angle", Math.toDegrees(robot.shooter.newGoalY));
         telemetry.addLine();
-        telemetry.addData("Flipper Position", robot.flipperServo.get());
+        telemetry.addData("Gate Position", robot.gateServo.get());
         telemetry.addData("Hood Position", robot.hoodServo.get());
         telemetry.addLine();
         telemetry.addData("Shooter Velocity", robot.shooterMotor.getCorrectedVelocity());
@@ -234,8 +231,7 @@ public class TeleOpFull extends CommandOpMode {
         telemetry.addData("Is Auto?", isAuto);
         telemetry.addData("Is Holding?", isHolding);
         telemetry.addLine();
-        telemetry.addData("Turret Calculated Set", robot.shooter.turretSet);
-        telemetry.addData("Target Turret Position", robot.shooter.turretController.getSetPoint());
+        telemetry.addData("Turret Calculated Set", robot.shooter.turretController.getSetpoint());
         telemetry.addData("Turret Position", robot.turretMotor.getCurrentPosition());
         telemetry.addData("turret deg", Math.toDegrees(robot.turretMotor.getCurrentPosition() / MConstants.TURRET_KP));
         telemetry.addData("Max TPS", robot.shooterMotor.ACHIEVABLE_MAX_TICKS_PER_SECOND);

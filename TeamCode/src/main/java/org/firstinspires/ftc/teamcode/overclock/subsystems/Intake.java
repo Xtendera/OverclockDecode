@@ -65,17 +65,18 @@ public class Intake extends SubsystemBase {
     }
 
     public void forceIntakePower(Double power) {
-        robot.indexServos.set(power);
         if (power != 0.0f) {
             robot.intakeMotor.set(power);
+            robot.indexMotor.set(power);
         } else {
             robot.intakeMotor.stopMotor();
+            robot.indexMotor.stopMotor();
         }
     }
 
     public void setIntakePower(Double power) {
         if (power <= 0.0d) {
-            robot.indexServos.set(power);
+            robot.indexMotor.set(power);
             if (power != 0.0f) {
                 robot.intakeMotor.set(power);
             } else {
@@ -86,23 +87,36 @@ public class Intake extends SubsystemBase {
 
 //        robot.intakeMotor.set(power);
 
-        if (isSense3() || robot.shooter.isHolding) {
-            robot.indexServo2.set(0.0f);
-            if (isSense2()) {
-                robot.indexServo1.set(0.0f);
-                if (isSense1()) {
-                    robot.intakeMotor.stopMotor();
-                } else {
-                    robot.intakeMotor.set(power);
-                }
+//        if (isSense3() || robot.shooter.isHolding) {
+//            robot.indexServo2.set(0.0f);
+//            if (isSense2()) {
+//                robot.indexServo1.set(0.0f);
+//                if (isSense1()) {
+//                    robot.intakeMotor.stopMotor();
+//                } else {
+//                    robot.intakeMotor.set(power);
+//                }
+//            } else {
+//                robot.indexServo1.set(power);
+//                robot.intakeMotor.set(power);
+//            }
+//        } else {
+//            robot.indexServo1.set(power);
+//            robot.indexServo2.set(power);
+//            robot.intakeMotor.set(power);
+//        }
+
+        if (isSense3() && isSense2()) {
+            robot.indexMotor.stopMotor();
+            if (isSense1()) {
+//                robot.indexMotor.set(power)
+                robot.intakeMotor.stopMotor();
             } else {
-                robot.indexServo1.set(power);
                 robot.intakeMotor.set(power);
             }
         } else {
-            robot.indexServo1.set(power);
-            robot.indexServo2.set(power);
             robot.intakeMotor.set(power);
+            robot.indexMotor.set(power);
         }
     }
 
@@ -118,7 +132,7 @@ public class Intake extends SubsystemBase {
 
     public void stopIntake() {
         robot.intakeMotor.stopMotor();
-        robot.indexServos.stopMotor();
+        robot.indexMotor.stopMotor();
     }
 
 //    public void toggleIntake() {

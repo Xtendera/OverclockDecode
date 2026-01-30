@@ -19,18 +19,28 @@ public class Constants {
             .mass(12.247d)
             .forwardZeroPowerAcceleration(-25.9916662631d) // -26.062202620740116 -25.74176048236893 -26.171035686288253
             .lateralZeroPowerAcceleration(-63.422250029d)
-            .translationalPIDFCoefficients(new PIDFCoefficients(0.1f, 0.0f, 0.01f, 0.0f))
-            .headingPIDFCoefficients(new PIDFCoefficients(1.0f, 0.0f, 0.03f, 0.0f))
-            // new FilteredPIDFCoefficients(0.15f, 0.0f, 0.04f, 0.6f, 0.0f)
-//            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.25f, 0.025f, 0.04f, 0.6f, 0.0f))
-            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.25f, 0.025f, 0.04f, 0.6f, 0.0f))
+            .translationalPIDFCoefficients(new PIDFCoefficients(0.13f, 0.0f, 0.015f, 0.02f))
+            .headingPIDFCoefficients(new PIDFCoefficients(0.9f, 0.0f, 0.03f, 0.015f))
+            .useSecondaryHeadingPIDF(true)
+            .secondaryHeadingPIDFCoefficients(new PIDFCoefficients(0.4f, 0.0f, 0.01f, 0.0005f))
+            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.015f, 0.0f, 0.001f, 0.6f, 0.009f))
             .centripetalScaling(0.0006f)
             .useSecondaryDrivePIDF(false)
-            .secondaryDrivePIDFCoefficients(new FilteredPIDFCoefficients(0.1f, 0.0f, 0.01f, 0.6f, 0.0f))
+//            .secondaryDrivePIDFCoefficients(new FilteredPIDFCoefficients(0.1f, 0.0f, 0.01f, 0.6f, 0.0f))
             ;
 
-    public static PathConstraints pathConstraints = new PathConstraints(0.99, 100, 1.5f, 1.2f);
+//    public static PathConstraints pathConstraints = new PathConstraints(0.99, 100, 1.5f, 1.2f);
 
+    public static PathConstraints pathConstraints = new PathConstraints(
+            0.995,
+            0.1,
+            0.1,
+            0.009,
+            50,
+            1.25,
+            10,
+            1
+    );
     public static MecanumConstants driveConstants = new MecanumConstants()
             .maxPower(1)
             .rightFrontMotorName("frontRight")

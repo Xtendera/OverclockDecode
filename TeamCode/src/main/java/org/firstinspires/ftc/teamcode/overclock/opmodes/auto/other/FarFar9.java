@@ -98,10 +98,10 @@ public class FarFar9 extends CommandOpMode {
 
     private SequentialCommandGroup shoot() {
         return new SequentialCommandGroup(
-                new InstantCommand(() ->
-                        robot.shooter.setFlipper(MConstants.FLIPPER_UP)),
-                new WaitCommand(600),
-                new InstantCommand(() -> robot.shooter.setFlipper(MConstants.FLIPPER_DOWN))
+//                new InstantCommand(() ->
+//                        robot.shooter.setFlipper(MConstants.FLIPPER_UP)),
+//                new WaitCommand(600),
+//                new InstantCommand(() -> robot.shooter.setFlipper(MConstants.FLIPPER_DOWN))
         );
     }
 

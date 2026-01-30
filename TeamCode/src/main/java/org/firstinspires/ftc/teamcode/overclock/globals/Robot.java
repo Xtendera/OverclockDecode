@@ -11,6 +11,7 @@ import com.seattlesolvers.solverslib.hardware.SensorDistance;
 import com.seattlesolvers.solverslib.hardware.SensorRevColorV3;
 import com.seattlesolvers.solverslib.hardware.SensorRevTOFDistance;
 import com.seattlesolvers.solverslib.hardware.motors.CRServo;
+import com.seattlesolvers.solverslib.hardware.motors.CRServoEx;
 import com.seattlesolvers.solverslib.hardware.motors.CRServoGroup;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
@@ -51,11 +52,9 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
     // turret motor
     public MotorEx turretMotor;
 
-    public CRServo indexServo1;
-    public CRServo indexServo2;
-    public CRServoGroup indexServos;
+    public MotorEx indexMotor;
+//    public CRServo indexServo2;
     public Intake intake;
-//    public SensorRevColorV3 sensorIntake;
     public SensorRevTOFDistance sensorIntake;
     public SensorRevColorV3 sensorMid;
     public SensorRevColorV3 sensorFlipper;
@@ -64,7 +63,8 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
     public Pixel pixel;
 
     // Flipper
-    public ServoEx flipperServo;
+    public CRServoEx kickerServo;
+    public ServoEx gateServo;
 
     // The hood
     public ServoEx hoodServo;
@@ -110,10 +110,8 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         intakeMotor.setRunMode(Motor.RunMode.RawPower);
         intakeMotor.setInverted(true);
 
-        indexServo1 = new CRServo(hwMap, "index1");
-        indexServo2 = new CRServo(hwMap, "index2");
-        indexServos = new CRServoGroup(indexServo1, indexServo2);
-        indexServos.setInverted(true);
+        indexMotor = new MotorEx(hwMap, "indexMotor");
+        indexMotor.setInverted(true);
 
         sensorIntake = new SensorRevTOFDistance(hwMap, "sensor1");
         sensorMid = new SensorRevColorV3(hwMap, "sensor2");
@@ -127,10 +125,12 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
 
         intake = new Intake();
 
-        flipperServo = new ServoEx(hwMap, "flipper");
+        kickerServo = new CRServoEx(hwMap, "kicker");
+        kickerServo.setInverted(true);
+
+        gateServo = new ServoEx(hwMap, "gate");
 
         hoodServo = new ServoEx(hwMap, "hood");
-        hoodServo.set(0.5f);
     }
 
     public Pose fromRed(Pose pose) {

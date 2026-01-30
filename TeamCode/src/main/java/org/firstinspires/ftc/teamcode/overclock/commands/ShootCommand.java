@@ -10,14 +10,14 @@ public class ShootCommand extends CommandBase {
 
     @Override
     public void execute() {
-        if (shooter.getFlipper() != MConstants.FLIPPER_UP) {
-            shooter.setFlipper(MConstants.FLIPPER_UP);
-        }
+//        if (shooter.getFlipper() != MConstants.FLIPPER_UP) {
+//            shooter.setFlipper(MConstants.FLIPPER_UP);
+//        }
     }
 
     @Override
     public void end(boolean interrupted) {
-        shooter.setFlipper(MConstants.FLIPPER_DOWN);
+//        shooter.setFlipper(MConstants.FLIPPER_DOWN);
     }
 
 

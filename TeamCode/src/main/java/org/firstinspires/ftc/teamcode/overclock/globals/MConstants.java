@@ -47,8 +47,8 @@ public class MConstants {
     public static double SHOOTER_P = 0.005d;
 
     // kS: 0.044, kV: 0.000345, p: 0.01
-    public static double SHOOTER_KS = 0.089d;
-    public static double SHOOTER_KV = 0.000416d;
+    public static double SHOOTER_KS = 0.12d;
+    public static double SHOOTER_KV = 0.00041d;
 
     public static double FLYWHEEL_FF = 0.72f; // Flywheel base ball time
 
@@ -61,14 +61,16 @@ public class MConstants {
     public static final double S3_SHOOTER_TPS = toTPS(3030); // 98,35
     public static final double MIDTOWN_SHOOTER_TPS = toTPS(3080);
     public static final double DOWNTOWN_SHOOTER_TPS = toTPS(3190);
-    public static final double SHOOTER_TPS_THRESHOLD = 10; // 30
+    public static final double SHOOTER_TPS_THRESHOLD = 30; // 30
 
-    // Flipper
-    public static final double FLIPPER_UP = 0.5f;
-    public static final double FLIPPER_HOLD = 0.75f;
-    public static final double FLIPPER_DOWN = 0.8f;
+    public static final double RAPID_SHOOT_MAX = 97.0f;
+
+    // Gate
+    public static final double GATE_OPEN = 0.72f;
+    public static final double GATE_CLOSE = 1.0f;
 
     public static final double intakePower = 1d;
+    public static final double KICKER_POWER = 1d;
 
     // Hood
     public static final double JUMPER_HOOD = 0.43f;

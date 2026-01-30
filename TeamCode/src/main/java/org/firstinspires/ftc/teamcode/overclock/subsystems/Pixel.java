@@ -12,20 +12,19 @@ public class Pixel extends SubsystemBase {
     private final Robot robot = Robot.getInstance();
     public void update() {
         robot.pixelController.clearLeds();
-        boolean ballInShooter = robot.intake.isSense3() || robot.shooter.isHolding;
-        if (ballInShooter && robot.intake.isSense2() && robot.intake.isSense1()) {
+        if (robot.intake.isSense3() && robot.intake.isSense2() && robot.intake.isSense1()) {
             Color[] greenColors = new Color[7];
             Arrays.fill(greenColors, Color.WHITE);
             robot.pixelController.setLeds(0, greenColors);
         }
 
-        if (ballInShooter && robot.intake.isSense2()) {
+        if (robot.intake.isSense3() && robot.intake.isSense2()) {
             Color[] greenColors = new Color[7];
             Arrays.fill(greenColors, Color.WHITE);
             robot.pixelController.setLeds(7, greenColors);
         }
 
-        if (ballInShooter) {
+        if (robot.intake.isSense3()) {
             Color[] greenColors = new Color[7];
             Arrays.fill(greenColors, Color.WHITE);
             robot.pixelController.setLeds(14, greenColors);
