@@ -11,7 +11,7 @@ import org.firstinspires.ftc.teamcode.overclock.subsystems.Shooter;
 public class IntakeCommand extends SequentialCommandGroup {
     public IntakeCommand(Intake intake, Shooter shooter) {
         addCommands(
-                new InstantCommand(() -> intake.forceIntakePower(MConstants.intakePower)),
+                new InstantCommand(() -> intake.forceIntakePower(MConstants.INTAKE_POWER)),
                 new RunIntakeCommand(intake, shooter).withTimeout(2500),
 //                new WaitCommand(1000),
                 new InstantCommand(intake::stopIntake)

@@ -80,6 +80,11 @@ public class TeleOpFull extends CommandOpMode {
         }
         follower.setStartingPose(MConstants.robotPos);
         follower.update();
+
+        robot.shooter.setGate(MConstants.GATE_CLOSE);
+        robot.shooter.setKicker(0.0d);
+        robot.intake.forceIntakePower(0.0d);
+
         jumper = () -> follower.pathBuilder()
                 .addPath(new Path(new BezierLine(follower::getPose, robot.fromRed(new Pose(72, 83)))))
                 .setHeadingInterpolation(HeadingInterpolator.linear(follower.getHeading(), Math.toRadians(robot.degreesFromRed(43.5d)), 0.85f))
@@ -147,8 +152,13 @@ public class TeleOpFull extends CommandOpMode {
                         return;
                     }
                     robot.shooter.setGate(MConstants.GATE_OPEN);
-                    robot.shooter.setKicker(MConstants.KICKER_POWER);
-                    robot.intake.forceIntakePower(MConstants.intakePower);
+                    if (robot.detector.isInFarZone(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading())) {
+                        robot.shooter.setKicker(MConstants.FAR_KICKER_POWER);
+                        robot.intake.forceIntakePower(MConstants.FAR_INTAKE_POWER);
+                    } else {
+                        robot.shooter.setKicker(MConstants.KICKER_POWER);
+                        robot.intake.forceIntakePower(MConstants.INTAKE_POWER);
+                    }
                 })
         ).whenInactive(() -> {
             robot.shooter.setGate(MConstants.GATE_CLOSE);
@@ -158,20 +168,20 @@ public class TeleOpFull extends CommandOpMode {
 
         Trigger leftTrigger = new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.02f);
         leftTrigger.whileActiveContinuous(
-                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower))
+                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER))
         ).whenInactive(
                 new InstantCommand(() -> robot.intake.stopIntake())
         );
 
         Trigger rightTrigger = new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.02f);
         rightTrigger.whenActive(
-                new InstantCommand(() -> robot.intake.setIntakePower(-MConstants.intakePower))
+                new InstantCommand(() -> robot.intake.setIntakePower(-MConstants.INTAKE_POWER))
         ).whenInactive(
                 new InstantCommand(() -> robot.intake.stopIntake())
         );
 
         driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenActive(() -> {
-            robot.intake.forceIntakePower(MConstants.intakePower);
+            robot.intake.forceIntakePower(MConstants.INTAKE_POWER);
         }).whenInactive(() -> {
             robot.intake.forceIntakePower(0.0);
         });
@@ -181,11 +191,15 @@ public class TeleOpFull extends CommandOpMode {
     public void run() {
 
         follower.update();
+        robot.detector.update(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading());
         MConstants.robotPos = follower.getPose();
         CommandScheduler.getInstance().run();
 
-        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
+        if (robot.aprilTag.isTracking) {
+            follower.setPose(robot.aprilTag.aprilPose);
+        }
 
+        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
 
         if ((isAuto || isHolding) && (gamepad1.left_stick_x > 0.01f || gamepad1.left_stick_y > 0.01f)) {
             follower.breakFollowing();
@@ -209,6 +223,7 @@ public class TeleOpFull extends CommandOpMode {
         telemetry.addLine();
         telemetry.addData("April Tag Pos", robot.aprilTag.aprilPose);
         telemetry.addData("Robot Pos", follower.getPose());
+        telemetry.addData("Is In Launch Zone?", robot.detector.isInLaunchZone(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading()));
         telemetry.addLine();
         telemetry.addData("New Angle", Math.toDegrees(robot.shooter.newGoalX));
         telemetry.addData("Old Angle", Math.toDegrees(robot.shooter.newGoalY));
@@ -240,6 +255,8 @@ public class TeleOpFull extends CommandOpMode {
         telemetry.addData("Sensor 2 State", robot.intake.isSense2());
         telemetry.addData("Sensor 3 State", robot.intake.isSense3());
         telemetry.addData("Flipper Holding", robot.shooter.isHolding);
+        telemetry.addLine();
+        telemetry.addData("Is Rapid-Firing?", MConstants.GOAL_POS.distanceFrom(follower.getPose()) > MConstants.RAPID_SHOOT_MAX);
         updateTelemetry(telemetry);
         super.run();
     }

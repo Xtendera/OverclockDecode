@@ -22,11 +22,11 @@ public class Constants {
             .translationalPIDFCoefficients(new PIDFCoefficients(0.13f, 0.0f, 0.015f, 0.02f))
             .headingPIDFCoefficients(new PIDFCoefficients(0.9f, 0.0f, 0.03f, 0.015f))
             .useSecondaryHeadingPIDF(true)
-            .secondaryHeadingPIDFCoefficients(new PIDFCoefficients(0.4f, 0.0f, 0.01f, 0.0005f))
+            .secondaryHeadingPIDFCoefficients(new PIDFCoefficients(0.65f, 0.0f, 0.01f, 0.0005f))
             .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.015f, 0.0f, 0.001f, 0.6f, 0.009f))
-            .centripetalScaling(0.0006f)
             .useSecondaryDrivePIDF(false)
-//            .secondaryDrivePIDFCoefficients(new FilteredPIDFCoefficients(0.1f, 0.0f, 0.01f, 0.6f, 0.0f))
+//            .secondaryDrivePIDFCoefficients(new FilteredPIDFCoefficients(0.024f, 0.0f, 0.0005f, 0.6f, 0.0f))
+            .centripetalScaling(0.0006f)
             ;
 
 //    public static PathConstraints pathConstraints = new PathConstraints(0.99, 100, 1.5f, 1.2f);
@@ -37,9 +37,9 @@ public class Constants {
             0.1,
             0.009,
             50,
-            1.25,
+            1.1,
             10,
-            1
+            1.15
     );
     public static MecanumConstants driveConstants = new MecanumConstants()
             .maxPower(1)

@@ -126,19 +126,25 @@ public class VelocityTableTuner extends CommandOpMode {
 
 
         driver.getGamepadButton(GamepadKeys.Button.A).whileActiveContinuous(
-//                new FlipperCommand()
                 new InstantCommand(() -> {
-                    // Math.abs(robot.shooterMotor.getVelocity() - robot.shooter.getTargetVel()) > MConstants.SHOOTER_TPS_THRESHOLD
-                    if (!robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
+//                    if (robot.sensorFlipper.getColorSensor().getLightDetected() <= 0.05f) {
+//                        gamepad1.rumble(400);
+//                    }
+                    if (!robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD) && MConstants.GOAL_POS.distanceFrom(follower.getPose()) > MConstants.RAPID_SHOOT_MAX) {
                         gamepad1.rumbleBlips(2);
+                        robot.shooter.setGate(MConstants.GATE_CLOSE);
+                        robot.shooter.setKicker(0.0d);
                         return;
                     }
-//                    robot.shooter.setFlipper(MConstants.FLIPPER_UP);
+                    robot.shooter.setGate(MConstants.GATE_OPEN);
+                    robot.shooter.setKicker(MConstants.KICKER_POWER);
+                    robot.intake.forceIntakePower(MConstants.INTAKE_POWER);
                 })
-        );
-//                .whenInactive(
-////                new InstantCommand(() -> robot.shooter.setFlipper(MConstants.FLIPPER_DOWN))
-//        );
+        ).whenInactive(() -> {
+            robot.shooter.setGate(MConstants.GATE_CLOSE);
+            robot.shooter.setKicker(0.0d);
+            robot.intake.forceIntakePower(0.0d);
+        });
 
         driver.getGamepadButton(GamepadKeys.Button.B).whenPressed(() -> {
             robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getXComponent());
@@ -170,18 +176,18 @@ public class VelocityTableTuner extends CommandOpMode {
 
 //        Trigger leftTrigger = new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.02f);
 //        leftTrigger.whenActive(
-//                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower))
+//                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER))
 //        ).whenInactive(
 //                new InstantCommand(() -> robot.intake.stopIntake())
 //        );
 //
 //        Trigger rightTrigger = new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.02f);
 //        rightTrigger.whenActive(
-//                new InstantCommand(() -> robot.intake.setIntakePower(-MConstants.intakePower))
+//                new InstantCommand(() -> robot.intake.setIntakePower(-MConstants.INTAKE_POWER))
 //        ).whenInactive(
 //                new InstantCommand(() -> robot.intake.stopIntake())
 //        );
-        driver.getGamepadButton(GamepadKeys.Button.OPTIONS).whileHeld(() -> robot.intake.setIntakePower(MConstants.intakePower)).whenInactive(() -> robot.intake.setIntakePower(0.0));
+        driver.getGamepadButton(GamepadKeys.Button.OPTIONS).whileHeld(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)).whenInactive(() -> robot.intake.setIntakePower(0.0));
     }
 
     @Override

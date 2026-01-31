@@ -23,6 +23,7 @@ Shooter extends SubsystemBase {
     private final Robot robot = Robot.getInstance();
     private final InterpLUT velocityLut = new InterpLUT();
     private final InterpLUT hoodLut = new InterpLUT();
+    private final InterpLUT timeLut = new InterpLUT();
 
     public final PDController turretController = new PDController(MConstants.TURRET_COEFF.p, MConstants.TURRET_COEFF.d);
 
@@ -40,30 +41,40 @@ Shooter extends SubsystemBase {
 
     ArrayList<Map.Entry<Double, Double>> velPairs = new ArrayList<>(
             List.of(
-                    Map.entry(74.4845d, 1050d),
-                    Map.entry(92.5601d, 1190d),
-                    Map.entry(94.1017d, 1230d),
-                    Map.entry(105.4048d, 1280d),
-                    Map.entry(107.6876d, 1330d),
-                    Map.entry(138.3408d, 1410d),
-                    Map.entry(151.3263d, 1450d),
-                    Map.entry(175.7764d, 1500d)
-//                    Map.entry(141.1215d, 1459d),
-//                    Map.entry(160.2730d, 1571d),
-//                    Map.entry(182.7195d, 1639d)
+                    Map.entry(47.39d, 958.0d),
+                    Map.entry(60.23d, 1018.0d), //1048
+                    Map.entry(73.09d, 1094.0d), //1104
+                    Map.entry(79.0d, 1134.0d),
+                    Map.entry(98.63d, 1200.0d), //1219
+                    Map.entry(106.0d, 1220.0d),
+                    Map.entry(126.7d, 1328.0d),
+                    Map.entry(140.15d, 1396.0d)
             )
     );
 
     ArrayList<Map.Entry<Double, Double>> hoodPairs = new ArrayList<>(
             List.of(
-                    Map.entry(74.4845d, 0.3644d),
-                    Map.entry(92.5601d, 0.3811d),
-                    Map.entry(94.1017d, 0.3700d),
-                    Map.entry(105.4048d, 0.4494d),
-                    Map.entry(107.6876d, 0.4694d),
-                    Map.entry(138.3408d, 0.4833d),
-                    Map.entry(151.3263d, 0.4827d),
-                    Map.entry(175.7764d, 0.4694d)
+                    Map.entry(47.39d, 0.30278d),
+                    Map.entry(60.23d, 0.3461),
+                    Map.entry(73.09d, 0.355d),
+                    Map.entry(79.0d, 0.3611d),
+                    Map.entry(98.63d, 0.4072d),
+                    Map.entry(106.0d, 0.3833d),
+                    Map.entry(126.7d, 0.40667d),
+                    Map.entry(140.15d, 0.40667d)
+            )
+    );
+
+    ArrayList<Map.Entry<Double, Double>> timePairs = new ArrayList<>(
+            List.of(
+                    Map.entry(47.39d, 0.6d),
+                    Map.entry(60.23d, 0.56d),
+                    Map.entry(73.09d, 0.67d),
+                    Map.entry(79.0d, 0.76d),
+                    Map.entry(98.63d, 0.75d), //
+                    Map.entry(106.0d, 0.82d),
+                    Map.entry(126.7d, 0.92d),
+                    Map.entry(140.15d, 0.92d)
             )
     );
 
@@ -95,6 +106,12 @@ Shooter extends SubsystemBase {
             hoodLut.add(entry.getKey(), entry.getValue());
         }
         hoodLut.createLUT();
+
+        for (Map.Entry<Double, Double> entry : timePairs) {
+            timeLut.add(entry.getKey(), entry.getValue());
+        }
+        timeLut.createLUT();
+
 
 //        hoodLut.add(40.21187f, 0.3f);
 //        hoodLut.add(64.9327f, 0.34f);
@@ -161,11 +178,11 @@ Shooter extends SubsystemBase {
         double robotY = rPose.getY();
         double heading = rPose.getHeading();
 
-//        double shooterX = robotX + (MConstants.SHOOTER_OFFSET.getX() * Math.cos(heading - (Math.PI * 0.5))) + (MConstants.SHOOTER_OFFSET.getY() * Math.sin(heading - (Math.PI * 0.5)));
-//        double shooterY = robotY - (MConstants.SHOOTER_OFFSET.getY() * Math.cos(heading - (Math.PI * 0.5))) - (MConstants.SHOOTER_OFFSET.getX() * Math.sin(heading - (Math.PI * 0.5)));
-//
-        double shooterX = robotX;
-        double shooterY = robotY;
+        double shooterX = robotX + 1.7135 * Math.cos(heading) - (-2.252) * Math.sin(heading);
+        double shooterY = robotY + 1.7135 * Math.sin(heading) + (-2.252) * Math.cos(heading);
+
+//        double shooterX = robotX;
+//        double shooterY = robotY;
 
         updateTurret(rPose, velocityX, velocityY, shooterX, shooterY);
     }
@@ -184,14 +201,15 @@ Shooter extends SubsystemBase {
 
         Pose goalPose = robot.fromRed(MConstants.GOAL_POS);
 
-        double xDiff = (goalPose.getX() - (velocityX * MConstants.FLYWHEEL_FF)) - shooterX;
-        double yDiff = (goalPose.getY() - (velocityY * MConstants.FLYWHEEL_FF)) - shooterY;
+        double compDistance = Math.hypot(shooterX, shooterY);
+
+        double clampedTime = timeLut.get(Math.max(timePairs.get(0).getKey() + 0.001d, Math.min(timePairs.get(timePairs.size() - 1).getKey() - 0.001d, compDistance)));
+
+        double xDiff = (goalPose.getX() - (velocityX * clampedTime)) - shooterX;
+        double yDiff = (goalPose.getY() - (velocityY * clampedTime)) - shooterY;
 //        double compDistance = Math.hypot(xDiff, yDiff);
 
         newGoalY = Math.atan2(yDiff, xDiff);;
-
-        // Iterative compensation
-
 
         double angleToTarget = Math.atan2(yDiff, xDiff);
         double turretError = angleToTarget - heading;
@@ -201,22 +219,24 @@ Shooter extends SubsystemBase {
 
 //        turretController.setCoefficients(MConstants.TURRET_COEFF);
 
+        turretController.setGains(MConstants.TURRET_COEFF.p, MConstants.TURRET_COEFF.d);
+
         if (tracking) {
 //            turretController.setSetPoint((int) (turretError * MConstants.TURRET_KP));
             if (!Util.thres((int) (turretError * MConstants.TURRET_KP), robot.turretMotor.motorEx.getTargetPosition(), 5.0f)){
-                robot.turretMotor.motorEx.setTargetPosition((int) (turretError * MConstants.TURRET_KP));
-//                robot.turretMotor.set(turretController.calculateWithSetpoint(robot.turretMotor.getCurrentPosition(), (int) (turretError * MConstants.TURRET_KP)));
+//                robot.turretMotor.motorEx.setTargetPosition((int) (turretError * MConstants.TURRET_KP));
+                robot.turretMotor.motorEx.setPower(turretController.calculateWithSetpoint(robot.turretMotor.getCurrentPosition(), (int) (turretError * MConstants.TURRET_KP)));
             }
         } else {
-//            robot.turretMotor.set(turretController.calculateWithSetpoint(robot.turretMotor.getCurrentPosition(), 0.0d));
+            robot.turretMotor.motorEx.setPower(turretController.calculateWithSetpoint(robot.turretMotor.getCurrentPosition(), 0.0d));
 //            turretController.setSetPoint(0);
-            robot.turretMotor.motorEx.setTargetPosition(0);
+//            robot.turretMotor.motorEx.setTargetPosition(0);
 
         }
 
-        robot.turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+//        robot.turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 
-        robot.turretMotor.motorEx.setPower(1.0f);
+//        robot.turretMotor.motorEx.setPower(1.0f);
 
 //        currTurretTarget = (int) turretController.getSetPoint();
 
@@ -247,16 +267,19 @@ Shooter extends SubsystemBase {
         double robotY = rPose.getY();
         double heading = rPose.getHeading();
 
-//        double shooterX = robotX + (MConstants.SHOOTER_OFFSET.getX() * Math.cos(heading - (Math.PI * 0.5))) + (MConstants.SHOOTER_OFFSET.getY() * Math.sin(heading - (Math.PI * 0.5)));
-//        double shooterY = robotY - (MConstants.SHOOTER_OFFSET.getY() * Math.cos(heading - (Math.PI * 0.5))) - (MConstants.SHOOTER_OFFSET.getX() * Math.sin(heading - (Math.PI * 0.5)));
+        double shooterX = robotX + 1.7135 * Math.cos(heading) - (-2.252) * Math.sin(heading);
+        double shooterY = robotY + 1.7135 * Math.sin(heading) + (-2.252) * Math.cos(heading);
 
-        double shooterX = robotX;
-        double shooterY = robotY;
+//        double shooterX = robotX;
+//        double shooterY = robotY;
 
         Pose goalPose = robot.fromRed(MConstants.GOAL_POS);
 
-        double xDiff = (goalPose.getX() - (velocityX * MConstants.FLYWHEEL_FF)) - shooterX;
-        double yDiff = (goalPose.getY() - (velocityY * MConstants.FLYWHEEL_FF)) - shooterY;
+        double compDistance2 = Math.hypot(shooterX, shooterY);
+        double clampedTime = timeLut.get(Math.max(timePairs.get(0).getKey() + 0.001d, Math.min(timePairs.get(timePairs.size() - 1).getKey() - 0.001d, compDistance2)));
+
+        double xDiff = (goalPose.getX() - (velocityX * clampedTime)) - shooterX;
+        double yDiff = (goalPose.getY() - (velocityY * clampedTime)) - shooterY;
         double compDistance = Math.hypot(xDiff, yDiff);
 
         updateTurret(rPose, velocityX, velocityY, shooterX, shooterY);

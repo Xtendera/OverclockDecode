@@ -23,12 +23,21 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import java.util.List;
 
 public class AprilTag extends SubsystemBase {
+    private static AprilTag instance;
+    public static AprilTag getInstance() {
+        if (instance == null) {
+            instance = new AprilTag();
+        }
+        return instance;
+    }
     private static final boolean USE_WEBCAM = true;
 
     public Pose aprilPose = new Pose();
 
 
 //    public Pose pedroPose;
+
+    public boolean isTracking = false;
 
     public Pose3D rawPose = new Pose3D(new Position(), new YawPitchRollAngles(AngleUnit.DEGREES, 0, 0, 0, 0));
 
@@ -46,7 +55,7 @@ public class AprilTag extends SubsystemBase {
     private final Robot robot = Robot.getInstance();
 
 
-    public AprilTag() {
+    private AprilTag() {
         initAprilTag();
     }
 
@@ -57,6 +66,7 @@ public class AprilTag extends SubsystemBase {
         }
         List<AprilTagDetection> currentDetections = aprilTag.getDetections();
 
+        isTracking = false;
         for (AprilTagDetection detection : currentDetections) {
             if (detection.metadata == null) continue;
             int tagID = detection.id;
@@ -74,13 +84,9 @@ public class AprilTag extends SubsystemBase {
 //            rawPose = detection.robotPose;
 //            pedroPose = new Pose(detection.ftcPose.)
 
-            
-
-
-
-
-            aprilPose = new Pose(detection.robotPose.getPosition().toUnit(DistanceUnit.INCH).y + 72,
-                    -(detection.robotPose.getPosition().toUnit(DistanceUnit.INCH).x) + 72,
+            isTracking = true;
+            aprilPose = new Pose(detection.robotPose.getPosition().toUnit(DistanceUnit.INCH).y + 70.75,
+                    -(detection.robotPose.getPosition().toUnit(DistanceUnit.INCH).x) + 70.75,
                     detection.robotPose.getOrientation().getYaw(AngleUnit.RADIANS));
 
 

@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.overclock.opmodes.auto.other;
+package org.firstinspires.ftc.teamcode.overclock.opmodes.auto.old;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.BezierCurve;
@@ -91,7 +91,7 @@ public class FarFarIron extends CommandOpMode {
 
     private SequentialCommandGroup intake() {
         return new SequentialCommandGroup(
-                new InstantCommand(() -> robot.intake.forceIntakePower(MConstants.intakePower)),
+                new InstantCommand(() -> robot.intake.forceIntakePower(MConstants.INTAKE_POWER)),
                 new RunIntakeCommand(robot.intake, robot.shooter).withTimeout(800),
 //                new WaitCommand(1000),
                 new InstantCommand(() -> robot.intake.stopIntake())
@@ -133,10 +133,14 @@ public class FarFarIron extends CommandOpMode {
         follower.setStartingPose(robot.fromRed(start));
         MConstants.robotPos = robot.fromRed(start);
 
+        robot.shooter.setGate(MConstants.GATE_CLOSE);
+        robot.shooter.setKicker(0.0d);
+        robot.intake.forceIntakePower(0.0d);
+
         autoSequence = new SequentialCommandGroup(
                 shootThree(),
                 new FollowPathCommand(follower, startToLoad1),
-                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
+                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                 new InstantCommand(() -> follower.setMaxPower(0.65f)),
                 new FollowPathCommand(follower, load1),
                 new InstantCommand(() -> follower.setMaxPower(1.0f)),
@@ -146,7 +150,7 @@ public class FarFarIron extends CommandOpMode {
                 shootThree(),
                 new RepeatCommand(
                         new SequentialCommandGroup(
-                                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
+                                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                                 new ParallelRaceGroup(
                                         new FollowPathCommand(follower, startToLoad2).withTimeout(1200),
                                         new WaitUntilCommand(() -> robot.intake.isFull())

@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.overclock.opmodes.auto.other;
+package org.firstinspires.ftc.teamcode.overclock.opmodes.auto.old;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.BezierLine;
@@ -9,6 +9,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
@@ -20,10 +21,12 @@ import org.firstinspires.ftc.teamcode.overclock.commands.RunIntakeCommand;
 import org.firstinspires.ftc.teamcode.overclock.commands.ShooterVelocityCommand;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
+import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.FuncCommands;
+import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.IntakeThreeCommand;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @Autonomous()
-public class FarPushClose9 extends CommandOpMode {
+public class FarPushClose12 extends CommandOpMode {
     public boolean isInit = false;
     private final Robot robot = Robot.getInstance();
     private Follower follower;
@@ -31,7 +34,7 @@ public class FarPushClose9 extends CommandOpMode {
     private final Pose startPose = new Pose(80, 9, Math.toRadians(90));
     private final Pose strafePose = new Pose(95, 9, Math.toRadians(90));
     private final Pose preLoad1Pose = new Pose(99, 83, Math.toRadians(0));
-    private final Pose postLoad1Pose = new Pose(122, 83, Math.toRadians(0));
+    private final Pose postLoad1Pose = new Pose(122, 85, Math.toRadians(0));
 
     private final Pose preLoad2Pose = new Pose(99, 61.5, Math.toRadians(0));
     private final Pose postLoad2Pose = new Pose(127, 61.5, Math.toRadians(0));
@@ -39,9 +42,9 @@ public class FarPushClose9 extends CommandOpMode {
     private final Pose preLoad3Pose = new Pose(99, 37.5, Math.toRadians(0));
     private final Pose postLoad3Pose = new Pose(127, 37.5, Math.toRadians(0));
 
-    private final Pose freeThrowPose = new Pose(88, 75, Math.toRadians(0));
+    private final Pose freeThrowPose = new Pose(88, 80, Math.toRadians(0));
 
-    private PathChain strafe, jumper, jumperToLoad1, load1, load1ToJumper, jumperToLoad2, load2, load2ToJumper, jumperToLoad3, load3;
+    private PathChain strafe, jumper, jumperToLoad1, load1, load1ToJumper, jumperToLoad2, load2, load2ToJumper, jumperToLoad3, load3, load3ToJumper;
 
     public void buildPaths() {
         strafe = follower.pathBuilder()
@@ -86,6 +89,11 @@ public class FarPushClose9 extends CommandOpMode {
                 .addPath(new BezierLine(robot.fromRed(preLoad3Pose), robot.fromRed(postLoad3Pose)))
                 .setConstantHeadingInterpolation(robot.fromRed(postLoad3Pose).getHeading())
                 .build();
+
+        load3ToJumper = follower.pathBuilder()
+                .addPath(new BezierLine(robot.fromRed(postLoad3Pose), robot.fromRed(freeThrowPose)))
+                .setConstantHeadingInterpolation(robot.fromRed(freeThrowPose).getHeading())
+                .build();
     }
 
     // VERY IMPORTANT: If this is not set, bad things will happen
@@ -98,15 +106,15 @@ public class FarPushClose9 extends CommandOpMode {
         return new SequentialCommandGroup(
 //                new InstantCommand(() ->
 //                    robot.shooter.setFlipper(MConstants.FLIPPER_UP)),
-//                new WaitCommand(600),
+//                new WaitCommand(500),
 //                new InstantCommand(() -> robot.shooter.setFlipper(MConstants.FLIPPER_DOWN))
         );
     }
 
     private SequentialCommandGroup intake() {
         return new SequentialCommandGroup(
-                new InstantCommand(() -> robot.intake.forceIntakePower(MConstants.intakePower)),
-                new RunIntakeCommand(robot.intake, robot.shooter).withTimeout(2500),
+                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
+                new RunIntakeCommand(robot.intake, robot.shooter).withTimeout(500),
 //                new WaitCommand(1000),
                 new InstantCommand(() -> robot.intake.stopIntake())
         );
@@ -143,35 +151,59 @@ public class FarPushClose9 extends CommandOpMode {
         follower.setStartingPose(robot.fromRed(startPose));
         MConstants.robotPos = robot.fromRed(startPose);
 
+        robot.shooter.setGate(MConstants.GATE_CLOSE);
+        robot.shooter.setKicker(0.0d);
+        robot.intake.forceIntakePower(0.0d);
+
         // MAIN AUTO SEQUENCE!!!!!!!
         autoSequence = new SequentialCommandGroup(
                 new FollowPathCommand(follower, strafe),
                 new FollowPathCommand(follower, jumper),
-                shootThree(),
+                FuncCommands.shootThreeRapid(follower, robot),
                 new TurnCommand(follower, preLoad1Pose.getHeading(), true),
                 new FollowPathCommand(follower, jumperToLoad1),
-                new InstantCommand(() -> robot.intake.forceIntakePower(MConstants.intakePower)),
-                new InstantCommand(() -> follower.setMaxPower(0.7f)),
-                new FollowPathCommand(follower, load1, true),
+                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
+                new InstantCommand(() -> follower.setMaxPower(0.75f)),
+                new ParallelRaceGroup(
+                        new SequentialCommandGroup(
+                                new FollowPathCommand(follower, load1),
+                                new WaitCommand(400)
+                        ),
+                        new IntakeThreeCommand(robot.intake, robot.shooter)
+                ),
                 new InstantCommand(() -> follower.setMaxPower(1.0f)),
+                new InstantCommand(() -> robot.intake.stopIntake()),
                 new FollowPathCommand(follower, load1ToJumper),
-                new InstantCommand(() -> robot.intake.stopIntake()),
-                shootThree(),
+                FuncCommands.shootThreeRapid(follower, robot),
                 new FollowPathCommand(follower, jumperToLoad2),
-                new InstantCommand(() -> robot.intake.forceIntakePower(MConstants.intakePower)),
-                new InstantCommand(() -> follower.setMaxPower(0.7f)),
-                new FollowPathCommand(follower, load2, true),
+                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
+                new InstantCommand(() -> follower.setMaxPower(0.75f)),
+                new ParallelRaceGroup(
+                        new SequentialCommandGroup(
+                                new FollowPathCommand(follower, load2),
+                                new WaitCommand(400)
+                        ),
+                        new IntakeThreeCommand(robot.intake, robot.shooter)
+                ),
                 new InstantCommand(() -> follower.setMaxPower(1.0f)),
-                new FollowPathCommand(follower, load2ToJumper),
                 new InstantCommand(() -> robot.intake.stopIntake()),
-                shootThree(),
+                new FollowPathCommand(follower, load2ToJumper),
+                FuncCommands.shootThreeRapid(follower, robot),
                 new FollowPathCommand(follower, jumperToLoad3),
-                new InstantCommand(() -> robot.intake.forceIntakePower(MConstants.intakePower)),
-                new InstantCommand(() -> follower.setMaxPower(0.7f)),
-                new FollowPathCommand(follower, load3, true),
+                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
+                new InstantCommand(() -> follower.setMaxPower(0.75f)),
+                new ParallelRaceGroup(
+                        new SequentialCommandGroup(
+                                new FollowPathCommand(follower, load3),
+                                new WaitCommand(400)
+                        ),
+                        new IntakeThreeCommand(robot.intake, robot.shooter)
+                ),
                 new InstantCommand(() -> follower.setMaxPower(1.0f)),
-                new WaitCommand(400),
-                new InstantCommand(() -> robot.intake.stopIntake())
+                new InstantCommand(() -> robot.intake.stopIntake()),
+                new FollowPathCommand(follower, load3ToJumper),
+                FuncCommands.shootThreeRapid(follower, robot),
+                new FollowPathCommand(follower, jumperToLoad2)
         );
 
 

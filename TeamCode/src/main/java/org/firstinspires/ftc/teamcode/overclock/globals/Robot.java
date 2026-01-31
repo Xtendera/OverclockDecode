@@ -33,6 +33,8 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         return instance;
     }
 
+    public LaunchZoneDetector detector = new LaunchZoneDetector(18.0d,16.0d);
+
     public Drive drive;
 
     public WebcamName camera;
@@ -76,8 +78,9 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         BRmotor = new MotorEx(hwMap, "backRight").setCachingTolerance(0.01);
 
         turretMotor = new MotorEx(hwMap, "turret");
-//        turretMotor.setRunMode(Motor.RunMode.RawPower);
-        turretMotor.setRunMode(Motor.RunMode.PositionControl);
+        turretMotor.setRunMode(Motor.RunMode.RawPower);
+        turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+//        turretMotor.setRunMode(Motor.RunMode.PositionControl);
 //        turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 //        turretMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
 //        turretMotor.setPositionCoefficient(0.05);
@@ -93,7 +96,7 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         drive = new Drive();
 
         camera = hwMap.get(WebcamName.class, "Webcam 1");
-        aprilTag = new AprilTag();
+        aprilTag = AprilTag.getInstance();
 
         shooterMotor = new MotorEx(hwMap, "shooter"); // .setCachingTolerance(0.01f);
 //        shooterMotor.setRunMode(Motor.RunMode.RawPower);

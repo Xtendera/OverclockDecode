@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.overclock.opmodes.auto.other;
+package org.firstinspires.ftc.teamcode.overclock.opmodes.auto.old;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.BezierCurve;
@@ -89,7 +89,7 @@ public class FarFar9 extends CommandOpMode {
 
     private SequentialCommandGroup intake() {
         return new SequentialCommandGroup(
-                new InstantCommand(() -> robot.intake.forceIntakePower(MConstants.intakePower)),
+                new InstantCommand(() -> robot.intake.forceIntakePower(MConstants.INTAKE_POWER)),
                 new RunIntakeCommand(robot.intake, robot.shooter).withTimeout(2500),
 //                new WaitCommand(1000),
                 new InstantCommand(() -> robot.intake.stopIntake())
@@ -131,10 +131,14 @@ public class FarFar9 extends CommandOpMode {
         follower.setStartingPose(robot.fromRed(start));
         MConstants.robotPos = robot.fromRed(start);
 
+        robot.shooter.setGate(MConstants.GATE_CLOSE);
+        robot.shooter.setKicker(0.0d);
+        robot.intake.forceIntakePower(0.0d);
+
         autoSequence = new SequentialCommandGroup(
                 shootThree(),
                 new FollowPathCommand(follower, startToLoad1),
-                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
+                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                 new InstantCommand(() -> follower.setMaxPower(0.65f)),
                 new FollowPathCommand(follower, load1),
                 new InstantCommand(() -> follower.setMaxPower(1.0f)),
@@ -143,7 +147,7 @@ public class FarFar9 extends CommandOpMode {
                 new FollowPathCommand(follower, load1ToStart),
                 shootThree(),
                 new FollowPathCommand(follower, startToLoad2),
-                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.intakePower)),
+                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
 //                new InstantCommand(() -> follower.setMaxPower(0.24f)),
                 new FollowPathCommand(follower, load2Mid),
                 new FollowPathCommand(follower, load2).withTimeout(1200),
