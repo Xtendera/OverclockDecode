@@ -126,14 +126,25 @@ public class TeleOpFull extends CommandOpMode {
             robot.shooter.enableTracking();
         });
 
-        // Add command triggers here
-
-        driver.getGamepadButton(GamepadKeys.Button.OPTIONS).whenPressed(
+        operator.getGamepadButton(GamepadKeys.Button.OPTIONS).whenPressed(
                 new InstantCommand(() -> {
                     Pose currPose = follower.getPose();
                     follower.setPose(new Pose(currPose.getX(), currPose.getY(), Math.toRadians(90)));
                 })
         );
+
+        // Add command triggers here
+
+        driver.getGamepadButton(GamepadKeys.Button.OPTIONS).whenPressed(
+                new InstantCommand(() -> {
+                    if (!robot.aprilTag.isTracking) {
+                        gamepad1.rumble(400);
+                        return;
+                    }
+                    follower.setPose(robot.aprilTag.aprilPose);
+                })
+        );
+
         driver.getGamepadButton(GamepadKeys.Button.SHARE).whileActiveContinuous(
                 new InstantCommand(() -> {
                     follower.setPose(robot.fromRed(new Pose(9, 8, Math.toRadians(0))));
@@ -195,9 +206,9 @@ public class TeleOpFull extends CommandOpMode {
         MConstants.robotPos = follower.getPose();
         CommandScheduler.getInstance().run();
 
-        if (robot.aprilTag.isTracking) {
-            follower.setPose(robot.aprilTag.aprilPose);
-        }
+//        if (robot.aprilTag.isTracking) {
+//            follower.setPose(robot.aprilTag.aprilPose);
+//        }
 
         robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
 

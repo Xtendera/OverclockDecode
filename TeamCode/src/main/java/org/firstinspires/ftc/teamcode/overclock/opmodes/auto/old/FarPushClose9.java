@@ -22,7 +22,7 @@ import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-@Autonomous()
+//@Autonomous()
 public class FarPushClose9 extends CommandOpMode {
     public boolean isInit = false;
     private final Robot robot = Robot.getInstance();
