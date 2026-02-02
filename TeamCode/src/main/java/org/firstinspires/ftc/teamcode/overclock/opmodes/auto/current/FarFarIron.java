@@ -6,6 +6,7 @@ import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.paths.PathChain;
 import com.pedropathing.util.Timer;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
@@ -23,7 +24,7 @@ import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.FuncCommands;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-//@Autonomous()
+@Autonomous()
 public class FarFarIron extends CommandOpMode {
     public boolean isInit = false;
     private final Robot robot = Robot.getInstance();
@@ -44,8 +45,8 @@ public class FarFarIron extends CommandOpMode {
     private final Pose preLoad1 = new Pose(99, 36, Math.toRadians(0));
     private final Pose postLoad1 = new Pose(127, 34, Math.toRadians(0));
     private final Pose allTheWay = new Pose(133.0f, 8.0f, Math.toRadians(0));
-    private final Pose backOut = new Pose();
-    private final Pose rake = new Pose();
+    private final Pose backOut = new Pose(114.7, 10.7, Math.toRadians(0));
+    private final Pose rake = new Pose(132, 15, Math.toRadians(13));
 
     private final Pose shoot3 = new Pose(96, 14, Math.toRadians(0));
     private final Pose end = new Pose(96, 30, Math.toRadians(270));
@@ -83,12 +84,12 @@ public class FarFarIron extends CommandOpMode {
 
         rakeToShoot2 = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(allTheWay), robot.fromRed(shoot3)))
-                .setConstantHeadingInterpolation(robot.fromRed(shoot3).getHeading())
+                .setLinearHeadingInterpolation(robot.fromRed(allTheWay).getHeading(), robot.fromRed(shoot3).getHeading())
                 .build();
 
         shoot2ToEnd = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(shoot3), robot.fromRed(end)))
-                .setConstantHeadingInterpolation(robot.fromRed(end).getHeading())
+                .setLinearHeadingInterpolation(robot.fromRed(shoot3).getHeading(), robot.fromRed(end).getHeading())
                 .build();
     }
 
@@ -113,6 +114,11 @@ public class FarFarIron extends CommandOpMode {
         opmodeTimer = new Timer();
 
         autoSequence = new SequentialCommandGroup(
+                new InstantCommand(() -> {
+                    robot.shooter.setGate(MConstants.GATE_CLOSE);
+                    robot.shooter.setKicker(0.0d);
+                    robot.intake.stopIntake();
+                }),
                 FuncCommands.shootThreeFar(follower, robot),
                 new FollowPathCommand(follower, startToLoad1),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),

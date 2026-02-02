@@ -54,7 +54,7 @@ public class FarPushGate15 extends CommandOpMode {
     private final Pose parkLoadControl1Pose = new Pose(78, 31.8);
     private final Pose parkLoadPose = new Pose(133, 37.5, Math.toRadians(0));
 
-    private final Pose leavePose = new Pose(104, 64, Math.toRadians(0));
+    private final Pose leavePose = new Pose(104, 64, Math.toRadians(90));
 
     private PathChain strafe, shootPreload, loadMid, shootMid, openGate, loadGate, strafeGate, shootGate, loadGoal, shootGoal, loadPark, shootPark, leave;
 
@@ -177,7 +177,7 @@ public class FarPushGate15 extends CommandOpMode {
                                 new FollowPathCommand(follower, openGate),
                                 new WaitCommand(300),
                                 new FollowPathCommand(follower, loadGate),
-                                new WaitCommand(800),
+                                new WaitCommand(700),
                                 new FollowPathCommand(follower, strafeGate),
                                 new FollowPathCommand(follower, shootGate)
                         ),

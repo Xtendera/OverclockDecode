@@ -2,6 +2,9 @@ package org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common;
 
 import com.pedropathing.follower.Follower;
 import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
+import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
+import com.seattlesolvers.solverslib.command.RepeatCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
@@ -9,6 +12,7 @@ import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import org.firstinspires.ftc.teamcode.overclock.commands.ShooterVelocityCommand;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
+import org.firstinspires.ftc.teamcode.overclock.globals.Util;
 
 public class FuncCommands {
 
@@ -22,6 +26,15 @@ public class FuncCommands {
             robot.intake.forceIntakePower(MConstants.INTAKE_POWER);
         });
     }
+
+    public static InstantCommand setKicker(Robot robot, double speed) {
+        return new InstantCommand(() -> robot.shooter.setKicker(speed));
+    }
+
+    public static InstantCommand setIntake(Robot robot, double speed) {
+        return new InstantCommand(() -> robot.intake.forceIntakePower(speed));
+    }
+
 
     public static InstantCommand openGate(Robot robot) {
         return new InstantCommand(() -> {
@@ -47,9 +60,11 @@ public class FuncCommands {
         return new SequentialCommandGroup(
                 startShooter(robot),
                 new ShooterVelocityCommand(robot.shooter),
-                new WaitCommand(350),
+                new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 4.5f),
+                new WaitUntilCommand(() -> Util.thres(robot.turretMotor.getCurrentPosition(), robot.turretMotor.motorEx.getTargetPosition(), 6)),
+                new WaitCommand(300),
                 openGate(robot),
-                new WaitCommand(1000),
+                new WaitCommand(850),
                 stopShooter(robot),
                 closeGate(robot)
                 );
@@ -58,8 +73,10 @@ public class FuncCommands {
     public static SequentialCommandGroup shootThreeRapidStart(Follower follower, Robot robot) {
         return new SequentialCommandGroup(
                 new ShooterVelocityCommand(robot.shooter),
+                new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 4.5f),
+                new WaitUntilCommand(() -> Util.thres(robot.turretMotor.getCurrentPosition(), robot.turretMotor.motorEx.getTargetPosition(), 6)),
                 startShooter(robot),
-                new WaitCommand(350),
+                new WaitCommand(300),
                 openGate(robot),
                 new WaitCommand(850),
                 stopShooter(robot),
@@ -67,24 +84,131 @@ public class FuncCommands {
         );
     }
 
+//    public static SequentialCommandGroup shootThreeFar(Follower follower, Robot robot) {
+//        return new SequentialCommandGroup(
+//                new ShooterVelocityCommand(robot.shooter),
+//                new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 4.5f),
+//                new WaitUntilCommand(() -> Util.thres(robot.turretMotor.getCurrentPosition(), robot.turretMotor.motorEx.getTargetPosition(), 6)),
+//                startShooter(robot, MConstants.FAR_KICKER_POWER),
+//                new WaitCommand(500),
+//                // Shoot 1
+//                openGate(robot),
+//                new WaitUntilCommand(() -> robot.shooter.getCurrVel() < robot.shooter.targetShooterVelocity - 30).withTimeout(300),
+//                closeGate(robot),
+//                new ParallelCommandGroup(
+//                        new ShooterVelocityCommand(robot.shooter),
+//                        new WaitCommand(500)
+//                ),
+//                // Shoot 2
+//                openGate(robot),
+//                new WaitUntilCommand(() -> robot.shooter.getCurrVel() < robot.shooter.targetShooterVelocity - 30).withTimeout(300),
+//                closeGate(robot),
+//                new ParallelCommandGroup(
+//                        new ShooterVelocityCommand(robot.shooter),
+//                        new WaitCommand(500)
+//                ),
+//                // Shoot 3
+//                openGate(robot),
+//                new WaitUntilCommand(() -> robot.shooter.getCurrVel() < robot.shooter.targetShooterVelocity - 30).withTimeout(300),
+//                closeGate(robot),
+//                stopShooter(robot)
+//        );
+//    }
+
     public static SequentialCommandGroup shootThreeFar(Follower follower, Robot robot) {
         return new SequentialCommandGroup(
-                startShooter(robot, MConstants.FAR_KICKER_POWER),
                 new ShooterVelocityCommand(robot.shooter),
-                new WaitCommand(350),
+                new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 4.5f),
+                new WaitUntilCommand(() -> Util.thres(robot.turretMotor.getCurrentPosition(), robot.turretMotor.motorEx.getTargetPosition(), 6)),
+                startShooter(robot, MConstants.FAR_KICKER_POWER),
+                new WaitCommand(400),
                 // Shoot 1
                 openGate(robot),
-                new WaitUntilCommand(() -> robot.shooter.getCurrVel() < robot.shooter.targetShooterVelocity - 60).withTimeout(200),
+                new WaitCommand(200),
                 closeGate(robot),
+                stopShooter(robot),
+                new WaitCommand(300),
                 // Shoot 2
+                new ShooterVelocityCommand(robot.shooter),
                 openGate(robot),
-                new WaitUntilCommand(() -> robot.shooter.getCurrVel() < robot.shooter.targetShooterVelocity - 60).withTimeout(200),
+                startShooter(robot, MConstants.FAR_KICKER_POWER),
+                new WaitCommand(200),
                 closeGate(robot),
+                new WaitCommand(300),
                 // Shoot 3
+                new ShooterVelocityCommand(robot.shooter),
                 openGate(robot),
-                new WaitUntilCommand(() -> robot.shooter.getCurrVel() < robot.shooter.targetShooterVelocity - 60).withTimeout(200),
+                startShooter(robot, MConstants.FAR_KICKER_POWER),
+                new WaitCommand(200),
                 closeGate(robot),
-                stopShooter(robot)
-            );
+                new WaitCommand(300),
+                // Shoot 4
+                new ShooterVelocityCommand(robot.shooter),
+                openGate(robot),
+                startShooter(robot, MConstants.FAR_KICKER_POWER),
+                new WaitCommand(400),
+                closeGate(robot),
+                new WaitCommand(300)
+                );
+    }
+
+    public static SequentialCommandGroup shootThreeFarDual(Follower follower, Robot robot) {
+        return new SequentialCommandGroup(
+                new ShooterVelocityCommand(robot.shooter),
+                new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 4.5f),
+                new WaitUntilCommand(() -> Util.thres(robot.turretMotor.getCurrentPosition(), robot.turretMotor.motorEx.getTargetPosition(), 6)),
+                setIntake(robot, MConstants.FAR_INTAKE_POWER),
+                new WaitCommand(400),
+                setIntake(robot, 0.0f),
+                // Shoot 1
+                openGate(robot),
+                setKicker(robot, MConstants.FAR_KICKER_POWER),
+                new WaitCommand(200),
+                closeGate(robot),
+                setKicker(robot, 0.0f),
+
+                // Shoot 2
+                new ShooterVelocityCommand(robot.shooter),
+                setIntake(robot, MConstants.FAR_INTAKE_POWER),
+                new WaitCommand(400),
+                setIntake(robot, 0.0f),
+                openGate(robot),
+                setKicker(robot, MConstants.FAR_KICKER_POWER),
+                new WaitCommand(200),
+                closeGate(robot),
+                setKicker(robot, 0.0f),
+
+                // Shoot 3
+                new ShooterVelocityCommand(robot.shooter),
+                setIntake(robot, MConstants.FAR_INTAKE_POWER),
+                new WaitCommand(400),
+                setIntake(robot, 0.0f),
+                openGate(robot),
+                setKicker(robot, MConstants.FAR_KICKER_POWER),
+                new WaitCommand(200),
+                closeGate(robot),
+                setKicker(robot, 0.0f)
+        );
+    }
+
+    public static SequentialCommandGroup shootSomeFar(Follower follower, Robot robot) {
+        return new SequentialCommandGroup(
+                new ShooterVelocityCommand(robot.shooter),
+                new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 4.5f),
+                new WaitUntilCommand(() -> Util.thres(robot.turretMotor.getCurrentPosition(), robot.turretMotor.motorEx.getTargetPosition(), 6)),
+//                startShooter(robot, MConstants.FAR_KICKER_POWER),
+//                new WaitCommand(400),
+                new RepeatCommand(new InstantCommand(() -> {
+                    if (Util.thres(robot.shooter.getCurrVel(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD)) {
+                        robot.shooter.setGate(MConstants.GATE_OPEN);
+                        robot.shooter.setKicker(MConstants.FAR_KICKER_POWER);
+                        robot.intake.forceIntakePower(MConstants.FAR_INTAKE_POWER);
+                    } else {
+                        robot.shooter.setGate(MConstants.GATE_CLOSE);
+                        robot.shooter.setKicker(0.0d);
+                        robot.intake.forceIntakePower(MConstants.FAR_INTAKE_POWER);
+                    }
+                })).withTimeout(5000)
+        );
     }
 }

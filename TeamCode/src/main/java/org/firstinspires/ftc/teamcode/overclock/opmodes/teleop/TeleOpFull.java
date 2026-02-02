@@ -15,6 +15,8 @@ import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
@@ -22,6 +24,7 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
+import org.firstinspires.ftc.teamcode.overclock.globals.Util;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 import java.util.function.Supplier;
@@ -156,7 +159,8 @@ public class TeleOpFull extends CommandOpMode {
 //                    if (robot.sensorFlipper.getColorSensor().getLightDetected() <= 0.05f) {
 //                        gamepad1.rumble(400);
 //                    }
-                    if (!robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD) && MConstants.GOAL_POS.distanceFrom(follower.getPose()) > MConstants.RAPID_SHOOT_MAX) {
+                    if ((!robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD) && MConstants.GOAL_POS.distanceFrom(follower.getPose()) > MConstants.RAPID_SHOOT_MAX)
+                        || !Util.thres(robot.turretMotor.getCurrentPosition(), robot.turretMotor.motorEx.getTargetPosition(), MConstants.TURRET_POS_THRESHOLD)) {
                         gamepad1.rumbleBlips(2);
                         robot.shooter.setGate(MConstants.GATE_CLOSE);
                         robot.shooter.setKicker(0.0d);
@@ -181,12 +185,20 @@ public class TeleOpFull extends CommandOpMode {
         leftTrigger.whileActiveContinuous(
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER))
         ).whenInactive(
-                new InstantCommand(() -> robot.intake.stopIntake())
+                new ConditionalCommand(
+                        new SequentialCommandGroup(
+                                new InstantCommand(() -> robot.intake.forceIntakePower(-0.6)),
+                                new WaitCommand(25),
+                                new InstantCommand(() -> robot.intake.stopIntake())
+                        ),
+                        new InstantCommand(() -> robot.intake.stopIntake()),
+                        () -> robot.intake.isFull()
+                )
         );
 
         Trigger rightTrigger = new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.02f);
         rightTrigger.whenActive(
-                new InstantCommand(() -> robot.intake.setIntakePower(-MConstants.INTAKE_POWER))
+                new InstantCommand(() -> robot.intake.forceIntakePower(-MConstants.INTAKE_POWER))
         ).whenInactive(
                 new InstantCommand(() -> robot.intake.stopIntake())
         );
@@ -257,7 +269,7 @@ public class TeleOpFull extends CommandOpMode {
         telemetry.addData("Is Auto?", isAuto);
         telemetry.addData("Is Holding?", isHolding);
         telemetry.addLine();
-        telemetry.addData("Turret Calculated Set", robot.shooter.turretController.getSetpoint());
+        telemetry.addData("Turret Calculated Set", robot.turretMotor.motorEx.getTargetPosition());
         telemetry.addData("Turret Position", robot.turretMotor.getCurrentPosition());
         telemetry.addData("turret deg", Math.toDegrees(robot.turretMotor.getCurrentPosition() / MConstants.TURRET_KP));
         telemetry.addData("Max TPS", robot.shooterMotor.ACHIEVABLE_MAX_TICKS_PER_SECOND);

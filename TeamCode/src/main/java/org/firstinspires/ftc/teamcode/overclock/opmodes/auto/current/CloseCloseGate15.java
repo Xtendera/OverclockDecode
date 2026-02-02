@@ -5,6 +5,7 @@ import com.pedropathing.geometry.BezierCurve;
 import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.paths.PathChain;
+import com.pedropathing.util.Timer;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
@@ -30,6 +31,8 @@ public class CloseCloseGate15 extends CommandOpMode {
     private final Robot robot = Robot.getInstance();
     private Follower follower;
 
+    private Timer opmodeTimer;
+
     private final Pose startPose = new Pose(126, 120, Math.toRadians(37));
     private final Pose shootPreloadPose = new Pose(89, 80, Math.toRadians(0));
 
@@ -39,6 +42,7 @@ public class CloseCloseGate15 extends CommandOpMode {
     private final Pose shootMidControl1Pose = new Pose(92, 60);
 
     private final Pose shootPose = new Pose(92, 83, Math.toRadians(0));
+    private final Pose shootNoLinePose = new Pose(87, 122, Math.toRadians(0));
 
     private final Pose gatePose = new Pose(130, 58, Math.toRadians(37));
     private final Pose gateControl1Pose = new Pose(108, 56);
@@ -53,7 +57,7 @@ public class CloseCloseGate15 extends CommandOpMode {
 
     private final Pose leavePose = new Pose(104, 64, Math.toRadians(0));
 
-    private PathChain shootPreload, loadMid, shootMid, openGate, loadGate, strafeGate, shootGate, loadGoal, shootGoal, loadPark, shootPark, leave;
+    private PathChain shootPreload, loadMid, shootMid, openGate, loadGate, strafeGate, shootGate, loadGoal, shootGoal, loadPark, shootPark;
 
     public void buildPaths() {
 
@@ -105,13 +109,8 @@ public class CloseCloseGate15 extends CommandOpMode {
                 .setLinearHeadingInterpolation(robot.fromRed(shootPose).getHeading(), robot.fromRed(parkLoadPose).getHeading())
                 .build();
         shootPark = follower.pathBuilder()
-                .addPath(new BezierCurve(robot.fromRed(parkLoadPose), robot.fromRed(parkLoadControl1Pose), robot.fromRed(shootPose)))
-                .setLinearHeadingInterpolation(robot.fromRed(parkLoadPose).getHeading(), robot.fromRed(shootPose).getHeading())
-                .build();
-
-        leave = follower.pathBuilder()
-                .addPath(new BezierLine(robot.fromRed(shootPose), robot.fromRed(leavePose)))
-                .setLinearHeadingInterpolation(robot.fromRed(shootPose).getHeading(), robot.fromRed(leavePose).getHeading())
+                .addPath(new BezierCurve(robot.fromRed(parkLoadPose), robot.fromRed(parkLoadControl1Pose), robot.fromRed(shootNoLinePose)))
+                .setLinearHeadingInterpolation(robot.fromRed(parkLoadPose).getHeading(), robot.fromRed(shootNoLinePose).getHeading())
                 .build();
     }
 
@@ -129,7 +128,6 @@ public class CloseCloseGate15 extends CommandOpMode {
         robot.turretMotor.motorEx.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
 
         robot.turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        robot.turretMotor.setRunMode(Motor.RunMode.RawPower);
         robot.turretMotor.resetEncoder();
 
         follower = Constants.createFollower(hardwareMap);
@@ -139,7 +137,9 @@ public class CloseCloseGate15 extends CommandOpMode {
 
         robot.shooter.setGate(MConstants.GATE_CLOSE);
         robot.shooter.setKicker(0.0d);
-        robot.intake.stopIntake();
+        robot.intake.forceIntakePower(0.0d);
+
+        opmodeTimer = new Timer();
 
         // MAIN AUTO SEQUENCE!!!!!!!
         autoSequence = new SequentialCommandGroup(
@@ -167,9 +167,9 @@ public class CloseCloseGate15 extends CommandOpMode {
                 new ParallelRaceGroup(
                         new SequentialCommandGroup(
                                 new FollowPathCommand(follower, openGate),
-                                new WaitCommand(300),
+                                new WaitCommand(500),
                                 new FollowPathCommand(follower, loadGate),
-                                new WaitCommand(800),
+                                new WaitCommand(700),
                                 new FollowPathCommand(follower, strafeGate),
                                 new FollowPathCommand(follower, shootGate)
                         ),
@@ -182,7 +182,9 @@ public class CloseCloseGate15 extends CommandOpMode {
                         )
                 ),
                 new InstantCommand(() -> robot.intake.stopIntake()),
+                new WaitCommand(200),
                 FuncCommands.shootThreeRapid(follower, robot),
+
                 // -------- LOAD AND SHOOT GOAL --------
                 new InstantCommand(() -> follower.setMaxPower(0.75f)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
@@ -205,9 +207,8 @@ public class CloseCloseGate15 extends CommandOpMode {
                 new InstantCommand(() -> follower.setMaxPower(1.0f)),
                 new InstantCommand(() -> robot.intake.stopIntake()),
                 new FollowPathCommand(follower, shootPark),
-                FuncCommands.shootThreeRapid(follower, robot),
+                FuncCommands.shootThreeRapid(follower, robot)
                 // ------------------------------------
-                new FollowPathCommand(follower, leave)
         );
 
 
@@ -252,6 +253,7 @@ public class CloseCloseGate15 extends CommandOpMode {
         super.run();
         if (Robot.isDisabled) {
             Robot.enable();
+            opmodeTimer.resetTimer();
             schedule(autoSequence);
         }
 
@@ -260,7 +262,7 @@ public class CloseCloseGate15 extends CommandOpMode {
         MConstants.robotPos = follower.getPose();
         CommandScheduler.getInstance().run();
 
-        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
+        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), false);
 
         // Feedback to Driver Hub for debugging
         telemetry.addData("x", follower.getPose().getX());

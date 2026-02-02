@@ -63,6 +63,8 @@ public class MConstants {
     public static final double DOWNTOWN_SHOOTER_TPS = toTPS(3190);
     public static final double SHOOTER_TPS_THRESHOLD = 30; // 30
 
+    public static final long TURRET_POS_THRESHOLD = 10;
+
     public static final double RAPID_SHOOT_MAX = 90.0f;
 
     // Gate
@@ -72,8 +74,8 @@ public class MConstants {
     public static final double INTAKE_POWER = 1d;
     public static final double KICKER_POWER = 1d;
 
-    public static final double FAR_INTAKE_POWER = 0.75d;
-    public static final double FAR_KICKER_POWER = 0.75d;
+    public static final double FAR_INTAKE_POWER = 0.60d;
+    public static final double FAR_KICKER_POWER = 0.60d;
 
     // Hood
     public static final double JUMPER_HOOD = 0.43f;
