@@ -2,20 +2,17 @@ package org.firstinspires.ftc.teamcode.overclock.subsystems;
 
 import android.util.Size;
 
-import com.pedropathing.ftc.InvertedFTCCoordinates;
-import com.pedropathing.ftc.PoseConverter;
-import com.pedropathing.geometry.PedroCoordinates;
 import com.pedropathing.geometry.Pose;
+import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
+import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
-import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
 import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
@@ -23,48 +20,53 @@ import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 import java.util.List;
 
 public class AprilTag extends SubsystemBase {
-    private static AprilTag instance;
-    public static AprilTag getInstance() {
-        if (instance == null) {
-            instance = new AprilTag();
-        }
-        return instance;
-    }
     private static final boolean USE_WEBCAM = true;
 
-    public Pose aprilPose = new Pose();
-
-
-//    public Pose pedroPose;
-
-    public boolean isTracking = false;
-
-    public Pose3D rawPose = new Pose3D(new Position(), new YawPitchRollAngles(AngleUnit.DEGREES, 0, 0, 0, 0));
-
-    // 444.1/2 - 36.7777
     private Position cameraPosition = new Position(DistanceUnit.INCH,
             -0.7165, 7.294, 11.516, 0);
 
     private YawPitchRollAngles cameraOrientation = new YawPitchRollAngles(AngleUnit.DEGREES,
             0, -65, 0, 0);
 
-
     private AprilTagProcessor aprilTag;
     private VisionPortal visionPortal;
 
-    private final Robot robot = Robot.getInstance();
+    private boolean isInit = false;
 
+    public int detections = 0;
+    public long time = 0;
 
-    private AprilTag() {
-        initAprilTag();
+    public Pose aprilPose = new Pose();
+
+    WebcamName camera;
+
+    public boolean isTracking = false;
+
+    private static AprilTag instance;
+
+    public static AprilTag getInstance(HardwareMap hwMap) {
+        if (instance == null) {
+            instance = new AprilTag(hwMap);
+        }
+        return instance;
+    }
+
+    private AprilTag(HardwareMap hwMap) {
+        camera = hwMap.get(WebcamName.class, "Webcam 1");
     }
 
     @Override
     public void periodic() {
-//        if (alwaysTrue) {
-//            return;
-//        }
+        if (!isInit) {
+            initAprilTag();
+            isInit = true;
+        }
+
         List<AprilTagDetection> currentDetections = aprilTag.getDetections();
+        detections = currentDetections.size();
+        time = System.currentTimeMillis();
+
+        isTracking = false;
 
         for (AprilTagDetection detection : currentDetections) {
             if (detection.metadata == null) continue;
@@ -79,23 +81,16 @@ public class AprilTag extends SubsystemBase {
                 MConstants.PATTERN = MConstants.MotifPattern.PPG;
                 continue;
             }
-//            aprilPose = new Pose(detection.robotPose.getPosition().x, detection.robotPose.getPosition().y, detection.robotPose.getOrientation().getYaw());
-//            rawPose = detection.robotPose;
-//            pedroPose = new Pose(detection.ftcPose.)
 
-            aprilPose = new Pose(detection.robotPose.getPosition().toUnit(DistanceUnit.INCH).y + 70.5,
-                    -(detection.robotPose.getPosition().toUnit(DistanceUnit.INCH).x) + 70.5,
+            aprilPose = new Pose(detection.robotPose.getPosition().toUnit(DistanceUnit.INCH).y + 72,
+                    -(detection.robotPose.getPosition().toUnit(DistanceUnit.INCH).x) + 72,
                     detection.robotPose.getOrientation().getYaw(AngleUnit.RADIANS));
-
-
-
+            isTracking = true;
         }
+
     }
 
-//    boolean alwaysTrue = true;
     private void initAprilTag() {
-//
-
 
         // Create the AprilTag processor.
         aprilTag = new AprilTagProcessor.Builder()
@@ -131,16 +126,17 @@ public class AprilTag extends SubsystemBase {
 
         // Set the camera (webcam vs. built-in RC phone camera).
         if (USE_WEBCAM) {
-            builder.setCamera(robot.camera);
+            builder.setCamera(camera);
         } else {
             builder.setCamera(BuiltinCameraDirection.BACK);
         }
 
         // Choose a camera resolution. Not all cameras support all resolutions.
+        //builder.setCameraResolution(new Size(640, 480));
         builder.setCameraResolution(new Size(1280, 800));
 
         // Enable the RC preview (LiveView).  Set "false" to omit camera monitoring.
-//        builder.enableLiveView(false);
+        //builder.enableLiveView(true);
 
         // Set the stream format; MJPEG uses less bandwidth than default YUY2.
         builder.setStreamFormat(VisionPortal.StreamFormat.MJPEG);
@@ -157,7 +153,51 @@ public class AprilTag extends SubsystemBase {
         visionPortal = builder.build();
 
         // Disable or re-enable the aprilTag processor at any time.
-        visionPortal.setProcessorEnabled(aprilTag, true);
+        //visionPortal.setProcessorEnabled(aprilTag, true);
 
+    }   // end method initAprilTag()
+
+
+    /**
+     * Blend the last AprilTag pose with the provided robot pose.
+     * If no valid tag was seen in the last cycle, this returns the robot pose.
+     */
+    public Pose fuseWithAprilPose(Pose robotPose, double aprilWeight) {
+        if (!isTracking) {
+            return robotPose.copy();
+        }
+
+        double clampedWeight = Math.max(0.0, Math.min(1.0, aprilWeight));
+        double robotWeight = 1.0 - clampedWeight;
+
+        double fusedX = (robotPose.getX() * robotWeight) + (aprilPose.getX() * clampedWeight);
+        double fusedY = (robotPose.getY() * robotWeight) + (aprilPose.getY() * clampedWeight);
+        double fusedHeading = lerpAngleRadians(robotPose.getHeading(), aprilPose.getHeading(), clampedWeight);
+
+        return new Pose(fusedX, fusedY, fusedHeading);
     }
+
+    /**
+     * Overload with a default AprilTag weight of 0.3.
+     */
+    public Pose fuseWithAprilPose(Pose robotPose) {
+        return fuseWithAprilPose(robotPose, 0.3);
+    }
+
+    private static double lerpAngleRadians(double from, double to, double t) {
+        double delta = normalizeAngleRadians(to - from);
+        return normalizeAngleRadians(from + (delta * t));
+    }
+
+    private static double normalizeAngleRadians(double angle) {
+        double twoPi = Math.PI * 2.0;
+        angle = angle % twoPi;
+        if (angle <= -Math.PI) {
+            angle += twoPi;
+        } else if (angle > Math.PI) {
+            angle -= twoPi;
+        }
+        return angle;
+    }
+
 }

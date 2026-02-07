@@ -20,6 +20,9 @@ import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
+import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
+import com.seattlesolvers.solverslib.pedroCommand.TurnCommand;
+import com.seattlesolvers.solverslib.pedroCommand.TurnToCommand;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
@@ -140,12 +143,16 @@ public class TeleOpFull extends CommandOpMode {
 
         driver.getGamepadButton(GamepadKeys.Button.OPTIONS).whenPressed(
                 new InstantCommand(() -> {
-                    if (!robot.aprilTag.isTracking) {
-                        gamepad1.rumble(400);
-                        return;
-                    }
-                    follower.setPose(robot.aprilTag.aprilPose);
+//                    if (!robot.aprilTag.isTracking) {
+//                        gamepad1.rumble(400);
+//                        return;
+//                    }
+//                    follower.setPose(robot.aprilTag.aprilPose);
                 })
+        );
+
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
+                new TurnCommand(follower, Math.toRadians(Math.round(Math.toDegrees(follower.getHeading()) / 90) * 90), false)
         );
 
         driver.getGamepadButton(GamepadKeys.Button.SHARE).whileActiveContinuous(
@@ -219,7 +226,8 @@ public class TeleOpFull extends CommandOpMode {
         CommandScheduler.getInstance().run();
 
         if (robot.aprilTag.isTracking) {
-            follower.setPose(robot.aprilTag.aprilPose);
+            follower.setPose(robot.aprilTag.fuseWithAprilPose(follower.getPose()));
+//            follower.setPose(robot.aprilTag.aprilPose);
         }
 
         robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
@@ -244,7 +252,9 @@ public class TeleOpFull extends CommandOpMode {
         telemetry.clear();
         telemetry.addData("Alliance", MConstants.ALLIANCE_COLOR);
         telemetry.addLine();
-        telemetry.addData("April Tag Pos", robot.aprilTag.aprilPose.getX());
+        telemetry.addData("April Tag Pos", robot.aprilTag.aprilPose);
+        telemetry.addData("Motif", MConstants.PATTERN);
+        telemetry.addData("April Tag Detections", robot.aprilTag.detections);
         telemetry.addData("Robot Pos", follower.getPose());
         telemetry.addData("Is In Launch Zone?", robot.detector.isInLaunchZone(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading()));
         telemetry.addLine();
