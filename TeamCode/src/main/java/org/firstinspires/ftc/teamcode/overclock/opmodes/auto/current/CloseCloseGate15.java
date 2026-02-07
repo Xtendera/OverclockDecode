@@ -44,11 +44,11 @@ public class CloseCloseGate15 extends CommandOpMode {
     private final Pose shootPose = new Pose(92, 83, Math.toRadians(0));
     private final Pose shootNoLinePose = new Pose(87, 122, Math.toRadians(0));
 
-    private final Pose gatePose = new Pose(130, 58, Math.toRadians(37));
+    private final Pose gatePose = new Pose(130, 59.5, Math.toRadians(37));
     private final Pose gateControl1Pose = new Pose(108, 56);
 
-    private final Pose gateLoadPose = new Pose(137, 50, Math.toRadians(75));
-    private final Pose gateStrafePose = new Pose(137, 53, Math.toRadians(75));
+    private final Pose gateLoadPose = new Pose(136, 50, Math.toRadians(75));
+    private final Pose gateStrafePose = new Pose(136, 53, Math.toRadians(75));
 
     private final Pose goalLoadPose = new Pose(124, 85, Math.toRadians(0));
 

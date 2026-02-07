@@ -218,9 +218,9 @@ public class TeleOpFull extends CommandOpMode {
         MConstants.robotPos = follower.getPose();
         CommandScheduler.getInstance().run();
 
-//        if (robot.aprilTag.isTracking) {
-//            follower.setPose(robot.aprilTag.aprilPose);
-//        }
+        if (robot.aprilTag.isTracking) {
+            follower.setPose(robot.aprilTag.aprilPose);
+        }
 
         robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
 
@@ -244,7 +244,7 @@ public class TeleOpFull extends CommandOpMode {
         telemetry.clear();
         telemetry.addData("Alliance", MConstants.ALLIANCE_COLOR);
         telemetry.addLine();
-        telemetry.addData("April Tag Pos", robot.aprilTag.aprilPose);
+        telemetry.addData("April Tag Pos", robot.aprilTag.aprilPose.getX());
         telemetry.addData("Robot Pos", follower.getPose());
         telemetry.addData("Is In Launch Zone?", robot.detector.isInLaunchZone(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading()));
         telemetry.addLine();

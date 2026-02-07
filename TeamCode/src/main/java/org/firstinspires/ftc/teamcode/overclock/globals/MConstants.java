@@ -37,7 +37,7 @@ public class MConstants {
 
     // Turret
     public static final double TURRET_KP =  1217.7093425605536332179930795848/(2 * Math.PI);
-    public static final Pose GOAL_POS = new Pose(139, 139); // 134 138
+    public static final Pose GOAL_POS = new Pose(139, 138); // 134 138
 
     public static final Pose SHOOTER_OFFSET = new Pose(1.7135d, 2.252d);
 

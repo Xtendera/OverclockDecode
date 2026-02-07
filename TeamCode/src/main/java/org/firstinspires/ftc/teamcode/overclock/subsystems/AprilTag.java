@@ -61,12 +61,11 @@ public class AprilTag extends SubsystemBase {
 
     @Override
     public void periodic() {
-        if (alwaysTrue) {
-            return;
-        }
+//        if (alwaysTrue) {
+//            return;
+//        }
         List<AprilTagDetection> currentDetections = aprilTag.getDetections();
 
-        isTracking = false;
         for (AprilTagDetection detection : currentDetections) {
             if (detection.metadata == null) continue;
             int tagID = detection.id;
@@ -84,9 +83,8 @@ public class AprilTag extends SubsystemBase {
 //            rawPose = detection.robotPose;
 //            pedroPose = new Pose(detection.ftcPose.)
 
-            isTracking = true;
-            aprilPose = new Pose(detection.robotPose.getPosition().toUnit(DistanceUnit.INCH).y + 70.75,
-                    -(detection.robotPose.getPosition().toUnit(DistanceUnit.INCH).x) + 70.75,
+            aprilPose = new Pose(detection.robotPose.getPosition().toUnit(DistanceUnit.INCH).y + 70.5,
+                    -(detection.robotPose.getPosition().toUnit(DistanceUnit.INCH).x) + 70.5,
                     detection.robotPose.getOrientation().getYaw(AngleUnit.RADIANS));
 
 
@@ -94,11 +92,11 @@ public class AprilTag extends SubsystemBase {
         }
     }
 
-    boolean alwaysTrue = true;
+//    boolean alwaysTrue = true;
     private void initAprilTag() {
-        if (alwaysTrue) {
-            return;
-        }
+//
+
+
         // Create the AprilTag processor.
         aprilTag = new AprilTagProcessor.Builder()
 
@@ -142,7 +140,7 @@ public class AprilTag extends SubsystemBase {
         builder.setCameraResolution(new Size(1280, 800));
 
         // Enable the RC preview (LiveView).  Set "false" to omit camera monitoring.
-        //builder.enableLiveView(true);
+//        builder.enableLiveView(false);
 
         // Set the stream format; MJPEG uses less bandwidth than default YUY2.
         builder.setStreamFormat(VisionPortal.StreamFormat.MJPEG);
@@ -159,7 +157,7 @@ public class AprilTag extends SubsystemBase {
         visionPortal = builder.build();
 
         // Disable or re-enable the aprilTag processor at any time.
-        //visionPortal.setProcessorEnabled(aprilTag, true);
+        visionPortal.setProcessorEnabled(aprilTag, true);
 
     }
 }
