@@ -9,10 +9,8 @@ import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
-import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.teamcode.overclock.hardware.AdafruitNeoPixel;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.AprilTag;
-import org.firstinspires.ftc.teamcode.overclock.subsystems.AprilTag2;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Drive;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Pixel;
@@ -124,6 +122,7 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         gateServo = new ServoEx(hwMap, "gate");
 
         hoodServo = new ServoEx(hwMap, "hood");
+        hoodServo.setInverted(true);
     }
 
     public Pose fromRed(Pose pose) {

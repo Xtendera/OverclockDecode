@@ -166,13 +166,13 @@ public class TeleOpFull extends CommandOpMode {
 //                    if (robot.sensorFlipper.getColorSensor().getLightDetected() <= 0.05f) {
 //                        gamepad1.rumble(400);
 //                    }
-                    if ((!robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD) && MConstants.GOAL_POS.distanceFrom(follower.getPose()) > MConstants.RAPID_SHOOT_MAX)
-                        || !Util.thres(robot.turretMotor.getCurrentPosition(), robot.turretMotor.motorEx.getTargetPosition(), MConstants.TURRET_POS_THRESHOLD)) {
-                        gamepad1.rumbleBlips(2);
-                        robot.shooter.setGate(MConstants.GATE_CLOSE);
-                        robot.shooter.setKicker(0.0d);
-                        return;
-                    }
+//                    if ((!robot.thres(robot.shooterMotor.getCorrectedVelocity(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD) && MConstants.GOAL_POS.distanceFrom(follower.getPose()) > MConstants.RAPID_SHOOT_MAX)
+//                        || !Util.thres(robot.turretMotor.getCurrentPosition(), robot.turretMotor.motorEx.getTargetPosition(), MConstants.TURRET_POS_THRESHOLD)) {
+//                        gamepad1.rumbleBlips(2);
+//                        robot.shooter.setGate(MConstants.GATE_CLOSE);
+//                        robot.shooter.setKicker(0.0d);
+//                        return;
+//                    }
                     robot.shooter.setGate(MConstants.GATE_OPEN);
                     if (robot.detector.isInFarZone(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading())) {
                         robot.shooter.setKicker(MConstants.FAR_KICKER_POWER);
@@ -225,10 +225,10 @@ public class TeleOpFull extends CommandOpMode {
         MConstants.robotPos = follower.getPose();
         CommandScheduler.getInstance().run();
 
-        if (robot.aprilTag.isTracking) {
-            follower.setPose(robot.aprilTag.fuseWithAprilPose(follower.getPose()));
-//            follower.setPose(robot.aprilTag.aprilPose);
-        }
+//        if (robot.aprilTag.isTracking) {
+//            follower.setPose(robot.aprilTag.fuseWithAprilPose(follower.getPose()));
+////            follower.setPose(robot.aprilTag.aprilPose);
+//        }
 
         robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
 

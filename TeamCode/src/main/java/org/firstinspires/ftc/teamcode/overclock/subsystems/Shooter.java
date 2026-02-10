@@ -41,27 +41,30 @@ Shooter extends SubsystemBase {
 
     ArrayList<Map.Entry<Double, Double>> velPairs = new ArrayList<>(
             List.of(
-                    Map.entry(47.39d, 958.0d),
-                    Map.entry(60.23d, 1018.0d), //1048
-                    Map.entry(73.09d, 1094.0d), //1104
-                    Map.entry(79.0d, 1134.0d),
-                    Map.entry(98.63d, 1200.0d), //1219
-                    Map.entry(106.0d, 1220.0d),
-                    Map.entry(126.7d, 1328.0d),
-                    Map.entry(140.15d, 1396.0d)
+                    Map.entry(64.9d, 1051.1d),
+                    Map.entry(82.5d, 1126.9d),
+                    Map.entry(87.1d, 1133.0d),
+                    Map.entry(97.0d, 1205.9d),
+                    Map.entry(113.0d, 1235.7d),
+                    Map.entry(113.8d, 1322.0d),
+                    Map.entry(122.3d, 1386.5d),
+                    Map.entry(139.3d, 1444.3d),
+                    Map.entry(149.6d, 1469.0d)
             )
     );
 
     ArrayList<Map.Entry<Double, Double>> hoodPairs = new ArrayList<>(
             List.of(
-                    Map.entry(47.39d, 0.30278d),
-                    Map.entry(60.23d, 0.3461),
-                    Map.entry(73.09d, 0.355d),
-                    Map.entry(79.0d, 0.3611d),
-                    Map.entry(98.63d, 0.4072d),
-                    Map.entry(106.0d, 0.3833d),
-                    Map.entry(126.7d, 0.40667d),
-                    Map.entry(140.15d, 0.40667d)
+                    Map.entry(64.9d, 0.7661d),
+                    Map.entry(82.5d, 0.7538d),
+                    Map.entry(87.1d, 0.7500d),
+                    Map.entry(97.0d, 0.7411d),
+                    Map.entry(113.0d,0.7272d),
+                    Map.entry(113.8d, 0.7022d),
+                    Map.entry(122.3d, 0.7038d),
+                    Map.entry(139.3d, 0.7177d),
+                    Map.entry(149.6d, 0.7472d)
+
             )
     );
 
@@ -74,7 +77,8 @@ Shooter extends SubsystemBase {
                     Map.entry(98.63d, 0.75d), //
                     Map.entry(106.0d, 0.82d),
                     Map.entry(126.7d, 0.92d),
-                    Map.entry(140.15d, 0.92d)
+                    Map.entry(140.15d, 0.92d),
+                    Map.entry(155.0d, 0.92d)
             )
     );
 
@@ -249,8 +253,17 @@ Shooter extends SubsystemBase {
 //        robot.turretMotor.set(turretSet);
     }
 
+//    private double getShooterPower() {
+//        return (MConstants.SHOOTER_KV * getTargetVel()) + (MConstants.SHOOTER_P * (getTargetVel() - getCurrVel())) + MConstants.SHOOTER_KS;
+//    }
+
     private double getShooterPower() {
-        return (MConstants.SHOOTER_KV * getTargetVel()) + (MConstants.SHOOTER_P * (getTargetVel() - getCurrVel())) + MConstants.SHOOTER_KS;
+        if (getCurrVel() < ((Math.round(getTargetVel() / 20) * 20) - MConstants.SHOOTER_BANG_THRESHOLD)) {
+            return 1.0d;
+        } else if (getCurrVel() > ((Math.round(getTargetVel() / 20) * 20) + MConstants.SHOOTER_BANG_THRESHOLD)) {
+            return 0.0d;
+        }
+        return 0.0d;
     }
 
     public void updateShooterPower() {

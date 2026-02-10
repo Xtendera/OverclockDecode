@@ -40,56 +40,55 @@ public class FarFarIron extends CommandOpMode {
         disable();
     }
 
-    private final Pose start = new Pose(104,8, Math.toRadians(0));
-    private final Pose preLoad1ControlPoint = new Pose(92, 25);
-    private final Pose preLoad1 = new Pose(99, 36, Math.toRadians(0));
-    private final Pose postLoad1 = new Pose(127, 34, Math.toRadians(0));
-    private final Pose allTheWay = new Pose(133.0f, 8.0f, Math.toRadians(0));
-    private final Pose backOut = new Pose(114.7, 10.7, Math.toRadians(0));
-    private final Pose rake = new Pose(132, 15, Math.toRadians(13));
+    private final Pose start = new Pose(97,12, Math.toRadians(45));
+    private final Pose loadParkPose = new Pose(129, 35, Math.toRadians(0));
+    private final Pose loadParkControlPoint1Pose = new Pose(99.0d, 23.0d);
+    private final Pose loadParkControlPoint2Pose = new Pose(112.6d, 39.0d);
 
-    private final Pose shoot3 = new Pose(96, 14, Math.toRadians(0));
-    private final Pose end = new Pose(96, 30, Math.toRadians(270));
+    private final Pose loadHumanPose = new Pose(134, 11, Math.toRadians(0));
+    private final Pose loadHumanBackPose = new Pose(128, 11, Math.toRadians(0));
 
-    private PathChain startToLoad1, load1, load1ToStart, startToLoad2, load2ToBackOut, backOutToRake, rakeToShoot2, shoot2ToEnd;
+    private final Pose loadGatePose = new Pose(133.5d, 44d);
+    private final Pose loadGateControlPoint1Pose = new Pose(128.7, 17);
+
+    private final Pose shootPose = new Pose(100, 11, Math.toRadians(0));
+    private final Pose shoot2Pose = new Pose(99, 11, Math.toRadians(0));
+    private final Pose endPose = new Pose(96, 30, Math.toRadians(0));
+
+    private PathChain loadPark, shootPark, loadHuman, shootHuman, loadGate, shootGate;
 
     public void buildPaths() {
-        startToLoad1 = follower.pathBuilder()
-                .addPath(new BezierCurve(robot.fromRed(start), robot.fromRed(preLoad1ControlPoint), robot.fromRed(preLoad1)))
-                .setConstantHeadingInterpolation(robot.fromRed(preLoad1).getHeading())
+        loadPark = follower.pathBuilder()
+                .addPath(new BezierCurve(robot.fromRed(start), robot.fromRed(loadParkControlPoint1Pose), robot.fromRed(loadParkControlPoint2Pose), robot.fromRed(loadParkPose)))
+                .setLinearHeadingInterpolation(robot.fromRed(start).getHeading(), robot.fromRed(loadParkPose).getHeading())
                 .build();
-        load1 = follower.pathBuilder()
-                .addPath(new BezierLine(robot.fromRed(preLoad1), robot.fromRed(postLoad1)))
-                .setConstantHeadingInterpolation(robot.fromRed(postLoad1).getHeading())
+        shootPark = follower.pathBuilder()
+                .addPath(new BezierLine(robot.fromRed(loadParkPose), robot.fromRed(shootPose)))
+                .setLinearHeadingInterpolation(robot.fromRed(loadParkPose).getHeading(), robot.fromRed(shootPose).getHeading())
                 .build();
-        load1ToStart = follower.pathBuilder()
-                .addPath(new BezierLine(robot.fromRed(postLoad1), robot.fromRed(shoot3)))
-                .setConstantHeadingInterpolation(robot.fromRed(shoot3).getHeading())
+        loadHuman = follower.pathBuilder()
+                // FORWARD
+                .addPath(new BezierLine(robot.fromRed(shootPose), robot.fromRed(loadHumanPose)))
+                .setLinearHeadingInterpolation(robot.fromRed(shootPose).getHeading(), robot.fromRed(loadHumanPose).getHeading())
+                // BACKWARD
+                .addPath(new BezierLine(robot.fromRed(loadHumanPose), robot.fromRed(loadHumanBackPose)))
+                .setLinearHeadingInterpolation(robot.fromRed(loadHumanPose).getHeading(), robot.fromRed(loadHumanBackPose).getHeading())
+                // FORWARD
+                .addPath(new BezierLine(robot.fromRed(loadHumanBackPose), robot.fromRed(loadHumanPose)))
+                .setLinearHeadingInterpolation(robot.fromRed(loadHumanBackPose).getHeading(), robot.fromRed(loadHumanPose).getHeading())
                 .build();
-
-        startToLoad2 = follower.pathBuilder()
-                .addPath(new BezierLine(robot.fromRed(shoot3), robot.fromRed(allTheWay)))
-                .setConstantHeadingInterpolation(robot.fromRed(allTheWay).getHeading())
+        shootHuman = follower.pathBuilder()
+                .addPath(new BezierLine(robot.fromRed(loadHumanPose), robot.fromRed(shoot2Pose)))
+                .setLinearHeadingInterpolation(robot.fromRed(loadHumanPose).getHeading(), robot.fromRed(shoot2Pose).getHeading())
                 .build();
-
-        load2ToBackOut = follower.pathBuilder()
-                .addPath(new BezierLine(robot.fromRed(allTheWay), robot.fromRed(backOut)))
-                .setLinearHeadingInterpolation(robot.fromRed(allTheWay).getHeading(), robot.fromRed(backOut).getHeading())
+        loadGate = follower.pathBuilder()
+                .addPath(new BezierCurve(robot.fromRed(shoot2Pose), robot.fromRed(loadGateControlPoint1Pose), robot.fromRed(loadGatePose)))
+                .setTangentHeadingInterpolation()
                 .build();
-
-        backOutToRake = follower.pathBuilder()
-                .addPath(new BezierLine(robot.fromRed(backOut), robot.fromRed(rake)))
-                .setLinearHeadingInterpolation(robot.fromRed(backOut).getHeading(), robot.fromRed(rake).getHeading())
-                .build();
-
-        rakeToShoot2 = follower.pathBuilder()
-                .addPath(new BezierLine(robot.fromRed(allTheWay), robot.fromRed(shoot3)))
-                .setLinearHeadingInterpolation(robot.fromRed(allTheWay).getHeading(), robot.fromRed(shoot3).getHeading())
-                .build();
-
-        shoot2ToEnd = follower.pathBuilder()
-                .addPath(new BezierLine(robot.fromRed(shoot3), robot.fromRed(end)))
-                .setLinearHeadingInterpolation(robot.fromRed(shoot3).getHeading(), robot.fromRed(end).getHeading())
+        shootGate = follower.pathBuilder()
+                .addPath(new BezierCurve(robot.fromRed(loadGatePose), robot.fromRed(loadGateControlPoint1Pose), robot.fromRed(shoot2Pose)))
+                .setTangentHeadingInterpolation()
+                .setReversed()
                 .build();
     }
 
@@ -119,32 +118,42 @@ public class FarFarIron extends CommandOpMode {
                     robot.shooter.setKicker(0.0d);
                     robot.intake.stopIntake();
                 }),
-                FuncCommands.shootThreeFar(follower, robot),
-                new FollowPathCommand(follower, startToLoad1),
+                FuncCommands.shootThreeRapid(follower, robot),
+                // COLLECTING PARK ROW
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-                new InstantCommand(() -> follower.setMaxPower(0.65f)),
-                new FollowPathCommand(follower, load1),
-                new InstantCommand(() -> follower.setMaxPower(1.0f)),
-                new WaitCommand(200),
+                new ParallelRaceGroup(
+                        new FollowPathCommand(follower, loadPark),
+                        new WaitUntilCommand(() -> robot.intake.isFull())
+                ),
                 new InstantCommand(() -> robot.intake.stopIntake()),
-                new FollowPathCommand(follower, load1ToStart),
-                FuncCommands.shootThreeFar(follower, robot),
+                new FollowPathCommand(follower, shootPark),
+                FuncCommands.shootThreeRapid(follower, robot),
+                // COLLECTING HP ROW
+                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
+                new ParallelRaceGroup(
+                        new FollowPathCommand(follower, loadHuman).withTimeout(1200),
+                        new WaitUntilCommand(() -> robot.intake.isFull())
+                ),
+                new InstantCommand(() -> robot.intake.stopIntake()),
+                new FollowPathCommand(follower, shootHuman),
+                FuncCommands.shootThreeRapid(follower, robot),
                 new RepeatCommand(
                         new SequentialCommandGroup(
                                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                                 new ParallelRaceGroup(
-                                        new FollowPathCommand(follower, startToLoad2).withTimeout(1200),
+                                        new FollowPathCommand(follower, loadGate),
                                         new WaitUntilCommand(() -> robot.intake.isFull())
                                 ),
-                                new FollowPathCommand(follower, load2ToBackOut),
-                                new FollowPathCommand(follower, backOutToRake),
+                                new FollowPathCommand(follower, shootGate),
                                 new InstantCommand(() -> robot.intake.stopIntake()),
-                                new FollowPathCommand(follower, rakeToShoot2),
-                                FuncCommands.shootThreeFar(follower, robot)
+                                FuncCommands.shootThreeRapid(follower, robot)
                         ),
-                        () -> opmodeTimer.getElapsedTimeSeconds() >= 28.0d
+                        () -> opmodeTimer.getElapsedTimeSeconds() >= 290.0d
                 ),
-                new FollowPathCommand(follower, shoot2ToEnd)
+                new FollowPathCommand(follower, follower.pathBuilder()
+                        .addPath(new BezierLine(follower.getPose(), endPose))
+                        .setLinearHeadingInterpolation(follower.getHeading(), endPose.getHeading())
+                        .build())
         );
     }
 
@@ -191,7 +200,7 @@ public class FarFarIron extends CommandOpMode {
         MConstants.robotPos = follower.getPose();
         CommandScheduler.getInstance().run();
 
-        robot.shooter.update(MConstants.robotPos, 0, 0);
+        robot.shooter.update(follower.getPose(), 0, 0);
 
         // Feedback to Driver Hub for debugging
         telemetry.addData("x", follower.getPose().getX());
