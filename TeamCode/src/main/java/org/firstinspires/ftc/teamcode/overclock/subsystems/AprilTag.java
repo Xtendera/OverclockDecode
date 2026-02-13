@@ -22,6 +22,8 @@ import java.util.List;
 public class AprilTag extends SubsystemBase {
     private static final boolean USE_WEBCAM = true;
 
+    private static final boolean IS_TAGGING = false;
+
     private Position cameraPosition = new Position(DistanceUnit.INCH,
             -0.7165, 7.294, 11.516, 0);
 
@@ -57,6 +59,8 @@ public class AprilTag extends SubsystemBase {
 
     @Override
     public void periodic() {
+        if (!IS_TAGGING) return;
+
         if (!isInit) {
             initAprilTag();
             isInit = true;
@@ -91,6 +95,7 @@ public class AprilTag extends SubsystemBase {
     }
 
     private void initAprilTag() {
+        if (!IS_TAGGING) return;
 
         // Create the AprilTag processor.
         aprilTag = new AprilTagProcessor.Builder()
@@ -163,6 +168,8 @@ public class AprilTag extends SubsystemBase {
      * If no valid tag was seen in the last cycle, this returns the robot pose.
      */
     public Pose fuseWithAprilPose(Pose robotPose, double aprilWeight) {
+        if (!IS_TAGGING) return new Pose();
+
         if (!isTracking) {
             return robotPose.copy();
         }
@@ -181,6 +188,8 @@ public class AprilTag extends SubsystemBase {
      * Overload with a default AprilTag weight of 0.3.
      */
     public Pose fuseWithAprilPose(Pose robotPose) {
+        if (!IS_TAGGING) return new Pose();
+
         return fuseWithAprilPose(robotPose, 0.3);
     }
 

@@ -143,11 +143,7 @@ public class TeleOpFull extends CommandOpMode {
 
         driver.getGamepadButton(GamepadKeys.Button.OPTIONS).whenPressed(
                 new InstantCommand(() -> {
-//                    if (!robot.aprilTag.isTracking) {
-//                        gamepad1.rumble(400);
-//                        return;
-//                    }
-//                    follower.setPose(robot.aprilTag.aprilPose);
+                    follower.setPose(robot.fromRed(new Pose(128.5, 79, Math.toRadians(0))));
                 })
         );
 
@@ -225,10 +221,10 @@ public class TeleOpFull extends CommandOpMode {
         MConstants.robotPos = follower.getPose();
         CommandScheduler.getInstance().run();
 
-//        if (robot.aprilTag.isTracking) {
-//            follower.setPose(robot.aprilTag.fuseWithAprilPose(follower.getPose()));
-////            follower.setPose(robot.aprilTag.aprilPose);
-//        }
+        if (robot.aprilTag.isTracking && follower.getVelocity().getMagnitude() < 3.0f && follower.getAngularVelocity() < (Math.PI / 6)) {
+            follower.setPose(robot.aprilTag.fuseWithAprilPose(follower.getPose()));
+//            follower.setPose(robot.aprilTag.aprilPose);
+        }
 
         robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
 
@@ -267,15 +263,15 @@ public class TeleOpFull extends CommandOpMode {
         telemetry.addData("Shooter Velocity", robot.shooterMotor.getCorrectedVelocity());
         telemetry.addData("Target Shooter Velocity", robot.shooter.getTargetVel());
         telemetry.addLine();
-        telemetry.addData("FrontLeft Power Draw", robot.FLmotor.getCurrent(CurrentUnit.AMPS));
-        telemetry.addData("FrontRight Power Draw", robot.FRmotor.motorEx.getCurrent(CurrentUnit.AMPS));
-        telemetry.addData("BackLeft Power Draw", robot.BLmotor.motorEx.getCurrent(CurrentUnit.AMPS));
-        telemetry.addData("BackRight Power Draw", robot.BRmotor.motorEx.getCurrent(CurrentUnit.AMPS));
-        telemetry.addData("Intake Power Draw", robot.intakeMotor.motorEx.getCurrent(CurrentUnit.AMPS));
-        telemetry.addData("Turret Power Draw", robot.turretMotor.motorEx.getCurrent(CurrentUnit.AMPS));
-        telemetry.addData("Shooter Power Draw", robot.shooterMotor.motorEx.getCurrent(CurrentUnit.AMPS));
+//        telemetry.addData("FrontLeft Power Draw", robot.FLmotor.getCurrent(CurrentUnit.AMPS));
+//        telemetry.addData("FrontRight Power Draw", robot.FRmotor.motorEx.getCurrent(CurrentUnit.AMPS));
+//        telemetry.addData("BackLeft Power Draw", robot.BLmotor.motorEx.getCurrent(CurrentUnit.AMPS));
+//        telemetry.addData("BackRight Power Draw", robot.BRmotor.motorEx.getCurrent(CurrentUnit.AMPS));
+//        telemetry.addData("Intake Power Draw", robot.intakeMotor.motorEx.getCurrent(CurrentUnit.AMPS));
+//        telemetry.addData("Turret Power Draw", robot.turretMotor.motorEx.getCurrent(CurrentUnit.AMPS));
+//        telemetry.addData("Shooter Power Draw", robot.shooterMotor.motorEx.getCurrent(CurrentUnit.AMPS));
+//        telemetry.addLine();
 
-        telemetry.addLine();
         telemetry.addData("Is Auto?", isAuto);
         telemetry.addData("Is Holding?", isHolding);
         telemetry.addLine();
@@ -283,12 +279,13 @@ public class TeleOpFull extends CommandOpMode {
         telemetry.addData("Turret Position", robot.turretMotor.getCurrentPosition());
         telemetry.addData("turret deg", Math.toDegrees(robot.turretMotor.getCurrentPosition() / MConstants.TURRET_KP));
         telemetry.addData("Max TPS", robot.shooterMotor.ACHIEVABLE_MAX_TICKS_PER_SECOND);
-        telemetry.addData("Sensor 1 State", robot.intake.isSense1());
 
+        telemetry.addLine();
+        telemetry.addData("Sensor 1 State", robot.intake.isSense1());
         telemetry.addData("Sensor 2 State", robot.intake.isSense2());
         telemetry.addData("Sensor 3 State", robot.intake.isSense3());
-        telemetry.addData("Flipper Holding", robot.shooter.isHolding);
         telemetry.addLine();
+
         telemetry.addData("Is Rapid-Firing?", MConstants.GOAL_POS.distanceFrom(follower.getPose()) > MConstants.RAPID_SHOOT_MAX);
         updateTelemetry(telemetry);
         super.run();

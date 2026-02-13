@@ -61,7 +61,7 @@ public class FuncCommands {
                 startShooter(robot),
                 new ShooterVelocityCommand(robot.shooter),
                 new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 4.5f),
-                new WaitUntilCommand(() -> Util.thres(robot.turretMotor.getCurrentPosition(), robot.turretMotor.motorEx.getTargetPosition(), 6)),
+                new WaitUntilCommand(() -> Util.thres(robot.turretMotor.getCurrentPosition(), robot.shooter.getTurretTargetPos(), 6)),
                 new WaitCommand(300),
                 openGate(robot),
                 new WaitCommand(850),

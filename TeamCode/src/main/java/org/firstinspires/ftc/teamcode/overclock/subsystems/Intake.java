@@ -36,25 +36,28 @@ public class Intake extends SubsystemBase {
         if (System.currentTimeMillis() >= nextUpdateTime) {
             nextUpdateTime = System.currentTimeMillis() + 160;
 
-            int SENSOR_GREEN_THRES = 150;
-            int SENSOR_BLUE_THRES = 150;
+            int SENSOR_FLIPPER_GREEN_THRES = 75;
+            int SENSOR_FLIPPER_BLUE_THRES = 75;
+
+            int SENSOR_MID_GREEN_THRES = 105;
+            int SENSOR_MID_BLUE_THRES = 105;
 
             // 0 = Alpha, 1 = Red, 2 = Green, 3 = Blue
             int[] colorsFlipper = robot.sensorFlipper.getARGB();
 
-            sense3Cache = colorsFlipper[2] >= SENSOR_GREEN_THRES || colorsFlipper[3] >= SENSOR_BLUE_THRES;
+            sense3Cache = colorsFlipper[2] >= SENSOR_FLIPPER_GREEN_THRES || colorsFlipper[3] >= SENSOR_FLIPPER_BLUE_THRES;
 
-            if (sense3Cache || robot.shooter.isHolding) {
+//            if (sense3Cache) {
                 int[] colorsMid = robot.sensorMid.getARGB();
-                sense2Cache = colorsMid[2] >= SENSOR_GREEN_THRES || colorsMid[3] >= SENSOR_BLUE_THRES;
-            }
+                sense2Cache = colorsMid[2] >= SENSOR_MID_GREEN_THRES || colorsMid[3] >= SENSOR_MID_BLUE_THRES;
+//            }
 
-            if ((sense3Cache || robot.shooter.isHolding) && sense2Cache) {
+//            if (sense3Cache && sense2Cache) {
 //                int[] colorsIntake = robot.sensorIntake.getARGB();
 //                sense1Cache = colorsIntake[2] >= 125 || colorsIntake[3] >= 125;
                 double distance = robot.sensorIntake.getDistance(DistanceUnit.INCH);
                 sense1Cache = distance < 4.2d;
-            }
+//            }
 
             robot.pixel.update();
         }

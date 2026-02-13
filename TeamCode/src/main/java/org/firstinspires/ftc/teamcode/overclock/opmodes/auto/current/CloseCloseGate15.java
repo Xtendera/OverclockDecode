@@ -42,7 +42,7 @@ public class CloseCloseGate15 extends CommandOpMode {
     private final Pose shootMidControl1Pose = new Pose(92, 60);
 
     private final Pose shootPose = new Pose(92, 83, Math.toRadians(0));
-    private final Pose shootNoLinePose = new Pose(87, 122, Math.toRadians(0));
+    private final Pose shootNoLinePose = new Pose(87, 117, Math.toRadians(0));
 
     private final Pose gatePose = new Pose(130, 59.5, Math.toRadians(37));
     private final Pose gateControl1Pose = new Pose(108, 56);
@@ -54,8 +54,6 @@ public class CloseCloseGate15 extends CommandOpMode {
 
     private final Pose parkLoadControl1Pose = new Pose(78, 31.8);
     private final Pose parkLoadPose = new Pose(130, 37.5, Math.toRadians(0));
-
-    private final Pose leavePose = new Pose(104, 64, Math.toRadians(0));
 
     private PathChain shootPreload, loadMid, shootMid, openGate, loadGate, strafeGate, shootGate, loadGoal, shootGoal, loadPark, shootPark;
 
@@ -144,12 +142,13 @@ public class CloseCloseGate15 extends CommandOpMode {
         // MAIN AUTO SEQUENCE!!!!!!!
         autoSequence = new SequentialCommandGroup(
                 new InstantCommand(() -> {
-                    FuncCommands.closeGate(robot);
-                    FuncCommands.stopShooter(robot);
+                    robot.shooter.setGate(MConstants.GATE_CLOSE);
+                    robot.shooter.setKicker(0.0d);
+                    robot.intake.stopIntake();
                 }),
                 new ParallelCommandGroup(
                         new FollowPathCommand(follower, shootPreload),
-                        FuncCommands.shootThreeRapidStart(follower, robot)
+                        FuncCommands.shootThreeRapid(follower, robot)
                 ),
                 // -------- LOAD AND SHOOT MID --------
                 new InstantCommand(() -> follower.setMaxPower(0.75f)),
@@ -248,6 +247,11 @@ public class CloseCloseGate15 extends CommandOpMode {
     }
 
     @Override
+    public void end() {
+        MConstants.robotPos = follower.getPose().copy();
+    }
+
+    @Override
     public void run() {
         long currTime = System.currentTimeMillis();
         super.run();
@@ -259,7 +263,6 @@ public class CloseCloseGate15 extends CommandOpMode {
 
         // These loop the movements of the robot, these must be called continuously in order to work
         follower.update();
-        MConstants.robotPos = follower.getPose();
         CommandScheduler.getInstance().run();
 
         robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), false);

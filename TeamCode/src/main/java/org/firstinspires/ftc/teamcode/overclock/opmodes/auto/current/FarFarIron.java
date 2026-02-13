@@ -131,7 +131,7 @@ public class FarFarIron extends CommandOpMode {
                 // COLLECTING HP ROW
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                 new ParallelRaceGroup(
-                        new FollowPathCommand(follower, loadHuman).withTimeout(1200),
+                        new FollowPathCommand(follower, loadHuman).withTimeout(2000),
                         new WaitUntilCommand(() -> robot.intake.isFull())
                 ),
                 new InstantCommand(() -> robot.intake.stopIntake()),
@@ -200,7 +200,7 @@ public class FarFarIron extends CommandOpMode {
         MConstants.robotPos = follower.getPose();
         CommandScheduler.getInstance().run();
 
-        robot.shooter.update(follower.getPose(), 0, 0);
+        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
 
         // Feedback to Driver Hub for debugging
         telemetry.addData("x", follower.getPose().getX());

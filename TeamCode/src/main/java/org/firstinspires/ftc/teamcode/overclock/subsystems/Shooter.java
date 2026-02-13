@@ -48,8 +48,8 @@ Shooter extends SubsystemBase {
                     Map.entry(113.0d, 1235.7d),
                     Map.entry(113.8d, 1322.0d),
                     Map.entry(122.3d, 1386.5d),
-                    Map.entry(139.3d, 1444.3d),
-                    Map.entry(149.6d, 1469.0d)
+                    Map.entry(139.3d, 1404.3d),
+                    Map.entry(149.6d, 1439.0d)
             )
     );
 
@@ -73,9 +73,9 @@ Shooter extends SubsystemBase {
                     Map.entry(47.39d, 0.6d),
                     Map.entry(60.23d, 0.56d),
                     Map.entry(73.09d, 0.67d),
-                    Map.entry(79.0d, 0.76d),
-                    Map.entry(98.63d, 0.75d), //
-                    Map.entry(106.0d, 0.82d),
+                    Map.entry(79.0d, 0.7d),
+                    Map.entry(98.63d, 0.7d), //
+                    Map.entry(106.0d, 0.75d),
                     Map.entry(126.7d, 0.92d),
                     Map.entry(140.15d, 0.92d),
                     Map.entry(155.0d, 0.92d)
@@ -112,28 +112,10 @@ Shooter extends SubsystemBase {
         hoodLut.createLUT();
 
         for (Map.Entry<Double, Double> entry : timePairs) {
-            timeLut.add(entry.getKey(), entry.getValue());
+            timeLut.add(entry.getKey(), entry.getValue() - 0.2);
         }
         timeLut.createLUT();
 
-
-//        hoodLut.add(40.21187f, 0.3f);
-//        hoodLut.add(64.9327f, 0.34f);
-//        hoodLut.add(90.34973f, 0.37f);
-//        hoodLut.add(99.0683f, 0.38f);
-//        hoodLut.add(124.9044f, 0.385f);
-//        hoodLut.add(139.5629f, 0.406f);
-//        hoodLut.add(159.5383f, 0.406f);
-//        hoodLut.createLUT();
-
-//        hoodLut.add(40.21187f, 0.3f);
-//        hoodLut.add(64.9327f, 0.34f);
-//        hoodLut.add(90.34973f, 0.37f);
-//        hoodLut.add(99.0683f, 0.38f);
-//        hoodLut.add(124.9044f, 0.385f);
-//        hoodLut.add(139.5629f, 0.406f);
-//        hoodLut.add(159.5383f, 0.426f);
-//        hoodLut.createLUT();
     }
 
     public void setInitialCurrent() {
@@ -154,6 +136,7 @@ Shooter extends SubsystemBase {
 
     public long getTurretTargetPos() {
         return robot.turretMotor.motorEx.getTargetPosition();
+//        return (long) turretController.getSetpoint();
     }
 
     public void disableTracking() {
@@ -209,11 +192,11 @@ Shooter extends SubsystemBase {
 
         double clampedTime = timeLut.get(Math.max(timePairs.get(0).getKey() + 0.001d, Math.min(timePairs.get(timePairs.size() - 1).getKey() - 0.001d, compDistance)));
 
-        //        double xDiff = (goalPose.getX() - (velocityX * clampedTime)) - shooterX;
-        //        double yDiff = (goalPose.getY() - (velocityY * clampedTime)) - shooterY;
+                double xDiff = (goalPose.getX() - (velocityX * clampedTime)) - shooterX;
+                double yDiff = (goalPose.getY() - (velocityY * clampedTime)) - shooterY;
 
-        double xDiff = (goalPose.getX() - (velocityX * MConstants.FLYWHEEL_FF)) - shooterX;
-        double yDiff = (goalPose.getY() - (velocityY * MConstants.FLYWHEEL_FF)) - shooterY;
+//        double xDiff = (goalPose.getX() - (velocityX * MConstants.FLYWHEEL_FF)) - shooterX;
+//        double yDiff = (goalPose.getY() - (velocityY * MConstants.FLYWHEEL_FF)) - shooterY;
 //        double compDistance = Math.hypot(xDiff, yDiff);
 
         newGoalY = Math.atan2(yDiff, xDiff);;
@@ -226,7 +209,7 @@ Shooter extends SubsystemBase {
 
 //        turretController.setCoefficients(MConstants.TURRET_COEFF);
 
-//        turretController.setGains(MConstants.TURRET_COEFF.p, MConstants.TURRET_COEFF.d);
+        turretController.setGains(MConstants.TURRET_COEFF.p, MConstants.TURRET_COEFF.d);
 
         if (tracking) {
 //            turretController.setSetPoint((int) (turretError * MConstants.TURRET_KP));
@@ -237,7 +220,6 @@ Shooter extends SubsystemBase {
             }
         } else {
 //            robot.turretMotor.motorEx.setPower(turretController.calculateWithSetpoint(robot.turretMotor.getCurrentPosition(), 0.0d));
-//            turretController.setSetPoint(0);
             turretSet = 0;
             robot.turretMotor.motorEx.setTargetPosition(0);
 
