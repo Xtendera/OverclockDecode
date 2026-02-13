@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode.overclock.opmodes.auto.current;
+package org.firstinspires.ftc.teamcode.overclock.opmodes.auto.old;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.BezierCurve;
@@ -6,7 +6,6 @@ import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.paths.PathChain;
 import com.pedropathing.util.Timer;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
@@ -17,7 +16,6 @@ import com.seattlesolvers.solverslib.command.RepeatCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
-import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
@@ -25,7 +23,7 @@ import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.FuncCommands;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-@Autonomous()
+//@Autonomous()
 public class CloseCloseGate15 extends CommandOpMode {
     public boolean isInit = false;
     private final Robot robot = Robot.getInstance();

@@ -1,10 +1,9 @@
-package org.firstinspires.ftc.teamcode.overclock.opmodes.auto.current;
+package org.firstinspires.ftc.teamcode.overclock.opmodes.auto.old;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.paths.PathChain;
-import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
@@ -25,7 +24,7 @@ import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.FuncCommands
 import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.IntakeThreeCommand;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-@Autonomous()
+//@Autonomous()
 public class FarPushClose12 extends CommandOpMode {
     public boolean isInit = false;
     private final Robot robot = Robot.getInstance();
