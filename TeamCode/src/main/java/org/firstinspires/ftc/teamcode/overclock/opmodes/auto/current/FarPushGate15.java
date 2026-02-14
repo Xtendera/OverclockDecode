@@ -255,6 +255,13 @@ public class FarPushGate15 extends CommandOpMode {
     }
 
     @Override
+    public void end() {
+        if (!Robot.isDisabled) {
+            MConstants.robotPos = follower.getPose().copy();
+        }
+    }
+
+    @Override
     public void run() {
         long currTime = System.currentTimeMillis();
         super.run();
@@ -265,7 +272,6 @@ public class FarPushGate15 extends CommandOpMode {
 
         // These loop the movements of the robot, these must be called continuously in order to work
         follower.update();
-        MConstants.robotPos = follower.getPose();
         CommandScheduler.getInstance().run();
 
         robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());

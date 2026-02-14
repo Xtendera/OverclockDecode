@@ -55,9 +55,9 @@ Shooter extends SubsystemBase {
 
     ArrayList<Map.Entry<Double, Double>> hoodPairs = new ArrayList<>(
             List.of(
-                    Map.entry(64.9d, 0.7661d),
-                    Map.entry(82.5d, 0.7538d),
-                    Map.entry(87.1d, 0.7500d),
+                    Map.entry(64.9d, 0.7761d),
+                    Map.entry(82.5d, 0.7638d),
+                    Map.entry(87.1d, 0.7550d),
                     Map.entry(97.0d, 0.7411d),
                     Map.entry(113.0d,0.7272d),
                     Map.entry(113.8d, 0.7022d),
@@ -72,10 +72,10 @@ Shooter extends SubsystemBase {
             List.of(
                     Map.entry(47.39d, 0.6d),
                     Map.entry(60.23d, 0.56d),
-                    Map.entry(73.09d, 0.67d),
-                    Map.entry(79.0d, 0.7d),
-                    Map.entry(98.63d, 0.7d), //
-                    Map.entry(106.0d, 0.75d),
+                    Map.entry(73.09d, 0.62d),
+                    Map.entry(79.0d, 0.63d),
+                    Map.entry(98.63d, 0.64d), //
+                    Map.entry(106.0d, 0.73d),
                     Map.entry(126.7d, 0.92d),
                     Map.entry(140.15d, 0.92d),
                     Map.entry(155.0d, 0.92d)

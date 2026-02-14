@@ -11,40 +11,25 @@ import org.firstinspires.ftc.teamcode.overclock.hardware.Color;
 
 import java.util.Arrays;
 
-@TeleOp
+@TeleOp(name = "LED Green Test", group = "Tests")
 public class LEDTest extends LinearOpMode {
 
     AdafruitNeoPixel pixel;
-    ColorSensor sensor2;
 
     @Override
     public void runOpMode() throws InterruptedException {
         pixel = hardwareMap.get(AdafruitNeoPixel.class, "pixel");
-        sensor2 = hardwareMap.get(ColorSensor.class, "sensor2");
 
-//        pixel.clearLeds();
-        pixel.initialize(22, 3);
+        pixel.initialize(21, 3);
         pixel.clearLeds();
 
         waitForStart();
 
         while (opModeIsActive()) {
             pixel.clearLeds();
-            //write to only 7 lights at a time to save i2c bus
             Color[] greenColors = new Color[21];
             Arrays.fill(greenColors, Color.GREEN);
             pixel.setLeds(0, greenColors);
-
-//
-//            // White segment (LEDs 7-13)
-//            Color[] whiteColors = new Color[7];
-//            Arrays.fill(whiteColors, Color.WHITE);
-//            pixel.setLeds(7, whiteColors);
-//
-//            // Blue segment (LEDs 14-21)
-//            Color[] blueColors = new Color[8];
-//            Arrays.fill(blueColors, Color.BLUE);
-//            pixel.setLeds(14, blueColors);
 
             pixel.show();
             sleep(3000);

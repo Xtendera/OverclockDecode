@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.overclock.opmodes.auto;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.util.Timer;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
@@ -15,7 +14,7 @@ import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.TeamSelection;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-//@TeleOp
+//@Autonomous
 public class SolversAutoTemplate extends CommandOpMode {
     public boolean isInit = false;
     private final Robot robot = Robot.getInstance();

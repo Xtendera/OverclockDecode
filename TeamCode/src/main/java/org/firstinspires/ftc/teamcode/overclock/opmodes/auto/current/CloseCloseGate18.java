@@ -24,7 +24,7 @@ import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.FuncCommands;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-@Autonomous
+@Autonomous(group = "AAA")
 public class CloseCloseGate18 extends CommandOpMode {
     public boolean isInit = false;
     private final Robot robot = Robot.getInstance();
@@ -43,7 +43,7 @@ public class CloseCloseGate18 extends CommandOpMode {
     private final Pose shootPose = new Pose(90, 83, Math.toRadians(37));
     private final Pose shootLeavePose = new Pose(90, 108);
 
-    private final Pose loadMidControl1Pose = new Pose(109, 65);
+    private final Pose loadMidControl1Pose = new Pose(109, 62);
     private final Pose loadMidPose = new Pose(130, 59);
 
     private final Pose openGateControl1Pose = new Pose(97, 63.6);
@@ -52,7 +52,7 @@ public class CloseCloseGate18 extends CommandOpMode {
 
     private final Pose loadGoalPose = new Pose(124, 83);
 
-    private final Pose loadParkControl1Pose = new Pose(104.7, 38);
+    private final Pose loadParkControl1Pose = new Pose(104.7, 35);
     private final Pose loadParkPose = new Pose(127, 35.5);
 
     private PathChain shootPreload, loadMid, shootMid, openGate, loadGate, shootGate, loadGoal, shootGoal, loadPark, shootPark;
@@ -233,7 +233,9 @@ public class CloseCloseGate18 extends CommandOpMode {
 
     @Override
     public void end() {
-        MConstants.robotPos = follower.getPose().copy();
+        if (!Robot.isDisabled) {
+            MConstants.robotPos = follower.getPose().copy();
+        }
     }
 
     @Override

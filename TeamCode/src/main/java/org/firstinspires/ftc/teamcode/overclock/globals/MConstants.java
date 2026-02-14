@@ -52,19 +52,9 @@ public class MConstants {
 
     public static double FLYWHEEL_FF = 0.72f; // Flywheel base ball time
 
-    public static final double MAX_SHOOTER_TPS = toTPS(6000);
-    public static final double IDLE_SHOOTER_TPS = toTPS(1600);
-    public static final double CORNER_SHOOTER_TPS = toTPS(2420);
-    public static final double FREE_THROW_SHOOTER_TPS = toTPS(2415);
-    public static final double JUMPER_SHOOTER_TPS = toTPS(2460);
-    public static final double DUNK_SHOOTER_TPS = toTPS(2100);
-    public static final double S3_SHOOTER_TPS = toTPS(3030); // 98,35
-    public static final double MIDTOWN_SHOOTER_TPS = toTPS(3080);
-    public static final double DOWNTOWN_SHOOTER_TPS = toTPS(3190);
-    public static final double SHOOTER_TPS_THRESHOLD = 30; // 30
+    public static final double SHOOTER_TPS_THRESHOLD = 60; // 30
     public static double SHOOTER_BANG_THRESHOLD = 15; // 30
 
-    public static final long TURRET_POS_THRESHOLD = 10;
 
     public static final double RAPID_SHOOT_MAX = 90.0f;
 
@@ -78,9 +68,8 @@ public class MConstants {
     public static final double FAR_INTAKE_POWER = 1.0d; // 0.6
     public static final double FAR_KICKER_POWER = 1.0d;
 
-    // Hood
-    public static final double JUMPER_HOOD = 0.43f;
-    public static final double DUNK_HOOD = 0.37f;
-    public static final double S3_HOOD = 0.46f;
-
+    // All in inches
+    public static final double GATE_SENSOR_THRES = 2.0f;
+    public static final double MID_SENSOR_THRES = 1.9f;
+    public static final double INTAKE_SENSOR_THRES = 6.0f;
 }

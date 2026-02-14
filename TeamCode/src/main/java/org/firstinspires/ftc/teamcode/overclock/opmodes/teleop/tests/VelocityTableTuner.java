@@ -3,17 +3,11 @@ package org.firstinspires.ftc.teamcode.overclock.opmodes.teleop.tests;
 import com.bylazar.gamepad.GamepadManager;
 import com.bylazar.gamepad.PanelsGamepad;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
-import com.pedropathing.paths.HeadingInterpolator;
-import com.pedropathing.paths.Path;
-import com.pedropathing.paths.PathChain;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.InstantCommand;
-import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
@@ -24,14 +18,12 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.List;
 import java.util.Map;
-import java.util.function.Supplier;
 
-@TeleOp(name = "VelocityTableTuner")
+@TeleOp(name = "Turret LUT Tuner", group = "Tests")
 public class VelocityTableTuner extends CommandOpMode {
-    private GamepadManager g1 = PanelsGamepad.INSTANCE.getFirstManager();
-    private GamepadManager g2 = PanelsGamepad.INSTANCE.getSecondManager();
+    private final GamepadManager g1 = PanelsGamepad.INSTANCE.getFirstManager();
+    private final GamepadManager g2 = PanelsGamepad.INSTANCE.getSecondManager();
 
     private Gamepad ga1;
     private Gamepad ga2;
@@ -43,34 +35,8 @@ public class VelocityTableTuner extends CommandOpMode {
     private GamepadEx driver;
     private GamepadEx operator;
 
-    private boolean isAuto = false;
-    private boolean isHolding = false;
-
-    private Supplier<PathChain> jumper;
-    private Supplier<PathChain> dunk;
-    private Supplier<PathChain> corner;
-    private Supplier<PathChain> s3;
-    private Supplier<PathChain> park;
-
     private final ArrayList<Map.Entry<Double, Double>> velPairs = new ArrayList<>();
     private final ArrayList<Map.Entry<Double, Double>> hoodPairs = new ArrayList<>();
-
-//    private List<Double> distances = new ArrayList<Double>();
-//    private List<Double> velocities = new ArrayList<Double>();
-//    private List<Double> hoods = new ArrayList<Double>();
-
-    private Pose currPath;
-
-//    double getBatteryVoltage() {
-//        double result = Double.POSITIVE_INFINITY;
-//        for (VoltageSensor sensor : hardwareMap.voltageSensor) {
-//            double voltage = sensor.getVoltage();
-//            if (voltage > 0) {
-//                result = Math.min(result, voltage);
-//            }
-//        }
-//        return result;
-//    }
 
     @Override
     public void initialize() {
@@ -80,35 +46,12 @@ public class VelocityTableTuner extends CommandOpMode {
         robot.init(hardwareMap);
         com.seattlesolvers.solverslib.command.Robot.enable();
         follower = Constants.createFollower(hardwareMap);
-        try {
-            MConstants.robotPos.getY();
-
-        } catch (Exception e) {
-            // pose is null
+        if (MConstants.robotPos == null) {
             MConstants.robotPos = robot.fromRed(new Pose(80, 9, Math.toRadians(90)));
         }
+
         follower.setStartingPose(MConstants.robotPos);
         follower.update();
-        jumper = () -> follower.pathBuilder()
-                .addPath(new Path(new BezierLine(follower::getPose, robot.fromRed(new Pose(72, 83)))))
-                .setHeadingInterpolation(HeadingInterpolator.linear(follower.getHeading(), Math.toRadians(robot.degreesFromRed(43.5d)), 0.85f))
-                .build();
-        dunk = () -> follower.pathBuilder()
-                .addPath(new Path(new BezierLine(follower::getPose, robot.fromRed(new Pose(91, 109)))))
-                .setHeadingInterpolation(HeadingInterpolator.linear(follower.getHeading(), Math.toRadians(robot.degreesFromRed(34.0d))))
-                .build();
-        corner = () -> follower.pathBuilder()
-                .addPath(new Path(new BezierLine(follower::getPose, robot.fromRed(new Pose(57, 131)))))
-                .setHeadingInterpolation(HeadingInterpolator.linear(follower.getHeading(), Math.toRadians(robot.degreesFromRed(5.0d))))
-                .build();
-        s3 = () -> follower.pathBuilder()
-                .addPath(new Path(new BezierLine(follower::getPose, robot.fromRed(new Pose(85, 17)))))
-                .setHeadingInterpolation(HeadingInterpolator.linear(follower.getHeading(), Math.toRadians(robot.degreesFromRed(69.0d))))
-                .build();
-        park = () -> follower.pathBuilder()
-                .addPath(new Path(new BezierLine(follower::getPose, robot.fromRed(new Pose(39, 33)))))
-                .setHeadingInterpolation(HeadingInterpolator.linear(follower.getHeading(), Math.toRadians(robot.degreesFromRed(90.0d))))
-                .build();
         ga1 = g1.asCombinedFTCGamepad(gamepad1);
         ga2 = g2.asCombinedFTCGamepad(gamepad2);
 
@@ -217,22 +160,7 @@ public class VelocityTableTuner extends CommandOpMode {
 
         robot.shooter.setShooterVel(robot.shooter.getTargetVel() + (4 * (driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) - driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER))));
 
-        if ((isAuto || isHolding) && (gamepad1.left_stick_x > 0.01f || gamepad1.left_stick_y > 0.01f)) {
-            follower.breakFollowing();
-            isAuto = false;
-            isHolding = false;
-        }
-
-        if (!isAuto && !isHolding) {
-            fieldCentricDrive();
-        }
-
-        if (isAuto && !follower.isBusy()) {
-            // Switch to hold mode
-            follower.holdPoint(currPath);
-            isAuto = false;
-            isHolding = true;
-        }
+        fieldCentricDrive();
 
         telemetry.clear();
         telemetry.addData("Robot Pos", follower.getPose());

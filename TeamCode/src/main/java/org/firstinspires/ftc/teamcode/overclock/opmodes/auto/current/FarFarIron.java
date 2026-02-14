@@ -14,7 +14,6 @@ import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
 import com.seattlesolvers.solverslib.command.RepeatCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
-import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
@@ -24,7 +23,7 @@ import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.FuncCommands;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-@Autonomous()
+@Autonomous(group = "AAA")
 public class FarFarIron extends CommandOpMode {
     public boolean isInit = false;
     private final Robot robot = Robot.getInstance();
@@ -41,18 +40,19 @@ public class FarFarIron extends CommandOpMode {
     }
 
     private final Pose start = new Pose(97,12, Math.toRadians(45));
-    private final Pose loadParkPose = new Pose(129, 35, Math.toRadians(0));
+    private final Pose loadParkPose = new Pose(131, 35, Math.toRadians(0));
     private final Pose loadParkControlPoint1Pose = new Pose(99.0d, 23.0d);
     private final Pose loadParkControlPoint2Pose = new Pose(112.6d, 39.0d);
 
     private final Pose loadHumanPose = new Pose(134, 11, Math.toRadians(0));
     private final Pose loadHumanBackPose = new Pose(128, 11, Math.toRadians(0));
 
-    private final Pose loadGatePose = new Pose(133.5d, 44d);
-    private final Pose loadGateControlPoint1Pose = new Pose(128.7, 17);
+    private final Pose loadGatePose = new Pose(135d, 45d);
+    private final Pose loadGateControlPoint1Pose = new Pose(136.2, 2.3);
+    private final Pose loadGateControlPoint2Pose = new Pose(135.6, 15.1);
 
     private final Pose shootPose = new Pose(100, 11, Math.toRadians(0));
-    private final Pose shoot2Pose = new Pose(99, 11, Math.toRadians(0));
+    private final Pose shoot2Pose = new Pose(97, 13, Math.toRadians(0));
     private final Pose endPose = new Pose(96, 30, Math.toRadians(0));
 
     private PathChain loadPark, shootPark, loadHuman, shootHuman, loadGate, shootGate;
@@ -82,11 +82,11 @@ public class FarFarIron extends CommandOpMode {
                 .setLinearHeadingInterpolation(robot.fromRed(loadHumanPose).getHeading(), robot.fromRed(shoot2Pose).getHeading())
                 .build();
         loadGate = follower.pathBuilder()
-                .addPath(new BezierCurve(robot.fromRed(shoot2Pose), robot.fromRed(loadGateControlPoint1Pose), robot.fromRed(loadGatePose)))
+                .addPath(new BezierCurve(robot.fromRed(shoot2Pose), robot.fromRed(loadGateControlPoint1Pose), robot.fromRed(loadGateControlPoint2Pose), robot.fromRed(loadGatePose)))
                 .setTangentHeadingInterpolation()
                 .build();
         shootGate = follower.pathBuilder()
-                .addPath(new BezierCurve(robot.fromRed(loadGatePose), robot.fromRed(loadGateControlPoint1Pose), robot.fromRed(shoot2Pose)))
+                .addPath(new BezierLine(robot.fromRed(loadGatePose), robot.fromRed(shoot2Pose)))
                 .setTangentHeadingInterpolation()
                 .setReversed()
                 .build();
@@ -187,6 +187,13 @@ public class FarFarIron extends CommandOpMode {
     }
 
     @Override
+    public void end() {
+        if (!Robot.isDisabled) {
+            MConstants.robotPos = follower.getPose().copy();
+        }
+    }
+
+    @Override
     public void run() {
         super.run();
         if (Robot.isDisabled) {
@@ -197,7 +204,6 @@ public class FarFarIron extends CommandOpMode {
 
         // These loop the movements of the robot, these must be called continuously in order to work
         follower.update();
-        MConstants.robotPos = follower.getPose();
         CommandScheduler.getInstance().run();
 
         robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());

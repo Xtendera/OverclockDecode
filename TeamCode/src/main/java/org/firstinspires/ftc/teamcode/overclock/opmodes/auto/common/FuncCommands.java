@@ -16,11 +16,11 @@ import org.firstinspires.ftc.teamcode.overclock.globals.Util;
 
 public class FuncCommands {
 
-    public static InstantCommand startShooter(Robot robot) {
-        return startShooter(robot, MConstants.KICKER_POWER);
+    public static InstantCommand startIntakeKicker(Robot robot) {
+        return startIntakeKicker(robot, MConstants.KICKER_POWER);
     }
 
-    public static InstantCommand startShooter(Robot robot, double speed) {
+    public static InstantCommand startIntakeKicker(Robot robot, double speed) {
         return new InstantCommand(() -> {
             robot.shooter.setKicker(MConstants.KICKER_POWER);
             robot.intake.forceIntakePower(MConstants.INTAKE_POWER);
@@ -57,14 +57,20 @@ public class FuncCommands {
     }
 
     public static SequentialCommandGroup shootThreeRapid(Follower follower, Robot robot) {
-        return new SequentialCommandGroup(
-                startShooter(robot),
-                new ShooterVelocityCommand(robot.shooter),
-                new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 4.5f),
-                new WaitUntilCommand(() -> Util.thres(robot.turretMotor.getCurrentPosition(), robot.shooter.getTurretTargetPos(), 6)),
-                new WaitCommand(300),
+        return new SequentialCommandGroup( //startIntakeKicker
+                new ParallelCommandGroup(
+                        new SequentialCommandGroup(
+                                startIntakeKicker(robot),
+                                new WaitCommand(350),
+                                stopShooter(robot)
+                        ),
+                        new ShooterVelocityCommand(robot.shooter),
+                        new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 4.5f),
+                        new WaitUntilCommand(() -> Util.thres(robot.turretMotor.getCurrentPosition(), robot.shooter.getTurretTargetPos(), 6))
+                ),
+                startIntakeKicker(robot),
                 openGate(robot),
-                new WaitCommand(850),
+                new WaitCommand(750),
                 stopShooter(robot),
                 closeGate(robot)
                 );
@@ -75,7 +81,7 @@ public class FuncCommands {
                 new ShooterVelocityCommand(robot.shooter),
                 new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 4.5f),
                 new WaitUntilCommand(() -> Util.thres(robot.turretMotor.getCurrentPosition(), robot.turretMotor.motorEx.getTargetPosition(), 6)),
-                startShooter(robot),
+                startIntakeKicker(robot),
                 new WaitCommand(300),
                 openGate(robot),
                 new WaitCommand(850),
@@ -120,7 +126,7 @@ public class FuncCommands {
                 new ShooterVelocityCommand(robot.shooter),
                 new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 4.5f),
                 new WaitUntilCommand(() -> Util.thres(robot.turretMotor.getCurrentPosition(), robot.turretMotor.motorEx.getTargetPosition(), 6)),
-                startShooter(robot, MConstants.FAR_KICKER_POWER),
+                startIntakeKicker(robot, MConstants.FAR_KICKER_POWER),
                 new WaitCommand(400),
                 // Shoot 1
                 openGate(robot),
@@ -131,21 +137,21 @@ public class FuncCommands {
                 // Shoot 2
                 new ShooterVelocityCommand(robot.shooter),
                 openGate(robot),
-                startShooter(robot, MConstants.FAR_KICKER_POWER),
+                startIntakeKicker(robot, MConstants.FAR_KICKER_POWER),
                 new WaitCommand(200),
                 closeGate(robot),
                 new WaitCommand(300),
                 // Shoot 3
                 new ShooterVelocityCommand(robot.shooter),
                 openGate(robot),
-                startShooter(robot, MConstants.FAR_KICKER_POWER),
+                startIntakeKicker(robot, MConstants.FAR_KICKER_POWER),
                 new WaitCommand(200),
                 closeGate(robot),
                 new WaitCommand(300),
                 // Shoot 4
                 new ShooterVelocityCommand(robot.shooter),
                 openGate(robot),
-                startShooter(robot, MConstants.FAR_KICKER_POWER),
+                startIntakeKicker(robot, MConstants.FAR_KICKER_POWER),
                 new WaitCommand(400),
                 closeGate(robot),
                 new WaitCommand(300)

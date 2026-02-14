@@ -11,13 +11,9 @@ import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
-import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 import com.seattlesolvers.solverslib.pedroCommand.TurnCommand;
-
-import org.firstinspires.ftc.teamcode.overclock.commands.RunIntakeCommand;
-import org.firstinspires.ftc.teamcode.overclock.commands.ShooterVelocityCommand;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.FuncCommands;
@@ -101,39 +97,7 @@ public class FarPushClose12 extends CommandOpMode {
         disable();
     }
 
-    private SequentialCommandGroup shoot() {
-        return new SequentialCommandGroup(
-//                new InstantCommand(() ->
-//                    robot.shooter.setFlipper(MConstants.FLIPPER_UP)),
-//                new WaitCommand(500),
-//                new InstantCommand(() -> robot.shooter.setFlipper(MConstants.FLIPPER_DOWN))
-        );
-    }
 
-    private SequentialCommandGroup intake() {
-        return new SequentialCommandGroup(
-                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-                new RunIntakeCommand(robot.intake, robot.shooter).withTimeout(500),
-//                new WaitCommand(1000),
-                new InstantCommand(() -> robot.intake.stopIntake())
-        );
-    }
-
-    private SequentialCommandGroup shootThree() {
-        return new SequentialCommandGroup(
-                intake(),
-                new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 6.0f),
-                new WaitUntilCommand(() -> robot.thres(robot.turretMotor.getCurrentPosition(), robot.turretMotor.getCurrentPosition(), 20)),
-                new ShooterVelocityCommand(robot.shooter),
-                shoot(),
-                intake(),
-                new ShooterVelocityCommand(robot.shooter),
-                shoot(),
-                intake(),
-                new ShooterVelocityCommand(robot.shooter),
-                shoot()
-        );
-    }
     SequentialCommandGroup autoSequence;
 
     public void initialize_selected() {

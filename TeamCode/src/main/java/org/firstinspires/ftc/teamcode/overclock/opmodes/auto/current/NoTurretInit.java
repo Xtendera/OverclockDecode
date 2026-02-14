@@ -2,23 +2,24 @@ package org.firstinspires.ftc.teamcode.overclock.opmodes.auto.current;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.Pose;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
+@Autonomous
 public class NoTurretInit extends CommandOpMode {
     public boolean isInit = false;
     private final Robot robot = Robot.getInstance();
-    private Follower follower;
 
     private final Pose startPose = new Pose(80, 9, Math.toRadians(90));
 
     public void initialize_selected() {
         robot.init(hardwareMap);
 
-        follower = Constants.createFollower(hardwareMap);
+        Follower follower = Constants.createFollower(hardwareMap);
         follower.setStartingPose(robot.fromRed(startPose));
         MConstants.robotPos = robot.fromRed(startPose);
 

@@ -36,28 +36,30 @@ public class Intake extends SubsystemBase {
         if (System.currentTimeMillis() >= nextUpdateTime) {
             nextUpdateTime = System.currentTimeMillis() + 160;
 
-            int SENSOR_FLIPPER_GREEN_THRES = 75;
-            int SENSOR_FLIPPER_BLUE_THRES = 75;
-
-            int SENSOR_MID_GREEN_THRES = 105;
-            int SENSOR_MID_BLUE_THRES = 105;
+//            int SENSOR_FLIPPER_GREEN_THRES = 75;
+//            int SENSOR_FLIPPER_BLUE_THRES = 75; // < 1.9f
+//
+//            int SENSOR_MID_GREEN_THRES = 105; // < 1.7f
+//            int SENSOR_MID_BLUE_THRES = 105;
 
             // 0 = Alpha, 1 = Red, 2 = Green, 3 = Blue
-            int[] colorsFlipper = robot.sensorFlipper.getARGB();
+//            int[] colorsFlipper = robot.sensorFlipper.getARGB();
+//            sense3Cache = colorsFlipper[2] >= SENSOR_FLIPPER_GREEN_THRES || colorsFlipper[3] >= SENSOR_FLIPPER_BLUE_THRES;
+            double distanceFlipper = robot.sensorFlipper.distance(DistanceUnit.INCH);
+            sense3Cache = distanceFlipper < MConstants.GATE_SENSOR_THRES;
 
-            sense3Cache = colorsFlipper[2] >= SENSOR_FLIPPER_GREEN_THRES || colorsFlipper[3] >= SENSOR_FLIPPER_BLUE_THRES;
+            if (sense3Cache) {
+//                int[] colorsMid = robot.sensorMid.getARGB();
+//                sense2Cache = colorsMid[2] >= SENSOR_MID_GREEN_THRES || colorsMid[3] >= SENSOR_MID_BLUE_THRES;
 
-//            if (sense3Cache) {
-                int[] colorsMid = robot.sensorMid.getARGB();
-                sense2Cache = colorsMid[2] >= SENSOR_MID_GREEN_THRES || colorsMid[3] >= SENSOR_MID_BLUE_THRES;
-//            }
+                double distanceMid = robot.sensorMid.distance(DistanceUnit.INCH);
+                sense2Cache = distanceMid < MConstants.MID_SENSOR_THRES;
+            }
 
-//            if (sense3Cache && sense2Cache) {
-//                int[] colorsIntake = robot.sensorIntake.getARGB();
-//                sense1Cache = colorsIntake[2] >= 125 || colorsIntake[3] >= 125;
+            if (sense3Cache && sense2Cache) {
                 double distance = robot.sensorIntake.getDistance(DistanceUnit.INCH);
-                sense1Cache = distance < 4.2d;
-//            }
+                sense1Cache = distance < MConstants.INTAKE_SENSOR_THRES;
+            }
 
             robot.pixel.update();
         }
@@ -87,27 +89,6 @@ public class Intake extends SubsystemBase {
             }
             return;
         }
-
-//        robot.intakeMotor.set(power);
-
-//        if (isSense3() || robot.shooter.isHolding) {
-//            robot.indexServo2.set(0.0f);
-//            if (isSense2()) {
-//                robot.indexServo1.set(0.0f);
-//                if (isSense1()) {
-//                    robot.intakeMotor.stopMotor();
-//                } else {
-//                    robot.intakeMotor.set(power);
-//                }
-//            } else {
-//                robot.indexServo1.set(power);
-//                robot.intakeMotor.set(power);
-//            }
-//        } else {
-//            robot.indexServo1.set(power);
-//            robot.indexServo2.set(power);
-//            robot.intakeMotor.set(power);
-//        }
 
         if (isSense3() && isSense2()) {
             robot.indexMotor.stopMotor();
