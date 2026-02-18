@@ -1,8 +1,8 @@
 package org.firstinspires.ftc.teamcode.overclock.globals;
 
 import com.bylazar.configurables.annotations.Configurable;
+import com.pedropathing.control.PIDFCoefficients;
 import com.pedropathing.geometry.Pose;
-import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 @Configurable
 public class MConstants {
@@ -43,7 +43,8 @@ public class MConstants {
 
     // Shooter
 
-    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.005d, 0.00d, 0.0005d, 0.0d);
+//    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.0d, 0.00d, 0.00d, 0.0d);
+    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.006d, 0.00d, 0.0005d, 0.0d);
     public static double SHOOTER_P = 0.005d;
 
     // kS: 0.044, kV: 0.000345, p: 0.01
