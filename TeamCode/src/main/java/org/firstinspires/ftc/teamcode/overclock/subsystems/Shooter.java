@@ -1,10 +1,10 @@
 package org.firstinspires.ftc.teamcode.overclock.subsystems;
 
+import com.pedropathing.control.PIDFController;
 import com.pedropathing.geometry.Pose;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
-import com.seattlesolvers.solverslib.controller.PIDFController;
 import com.seattlesolvers.solverslib.controller.wpilibcontroller.SimpleMotorFeedforward;
 import com.seattlesolvers.solverslib.util.InterpLUT;
 
@@ -25,7 +25,9 @@ Shooter extends SubsystemBase {
     private final InterpLUT hoodLut = new InterpLUT();
     private final InterpLUT timeLut = new InterpLUT();
 
-    public final PDController turretController = new PDController(MConstants.TURRET_COEFF.p, MConstants.TURRET_COEFF.d);
+//    public final PDController turretController = new PDController(MConstants.TURRET_COEFF., MConstants.TURRET_COEFF.d);
+
+    public final PIDFController turretController = new PIDFController(MConstants.TURRET_COEFF);
 
     public boolean isHolding = false;
     public boolean tracking = true;
@@ -44,9 +46,9 @@ Shooter extends SubsystemBase {
                     Map.entry(64.9d, 1051.1d),
                     Map.entry(82.5d, 1126.9d),
                     Map.entry(87.1d, 1133.0d),
-                    Map.entry(97.0d, 1205.9d),
-                    Map.entry(113.0d, 1235.7d),
-                    Map.entry(113.8d, 1322.0d),
+                    Map.entry(97.0d, 1185.9d),
+//                    Map.entry(113.0d, 1235.7d),
+                    Map.entry(113.8d, 1310.0d),
                     Map.entry(122.3d, 1386.5d),
                     Map.entry(139.3d, 1404.3d),
                     Map.entry(149.6d, 1439.0d)
@@ -70,15 +72,15 @@ Shooter extends SubsystemBase {
 
     ArrayList<Map.Entry<Double, Double>> timePairs = new ArrayList<>(
             List.of(
-                    Map.entry(47.39d, 0.6d),
-                    Map.entry(60.23d, 0.56d),
-                    Map.entry(73.09d, 0.62d),
-                    Map.entry(79.0d, 0.63d),
-                    Map.entry(98.63d, 0.64d), //
-                    Map.entry(106.0d, 0.73d),
-                    Map.entry(126.7d, 0.92d),
-                    Map.entry(140.15d, 0.92d),
-                    Map.entry(155.0d, 0.92d)
+                    Map.entry(47.39d, 0.25d),
+                    Map.entry(60.23d, 0.26d),
+                    Map.entry(73.09d, 0.30d),
+                    Map.entry(79.0d, 0.34d),
+                    Map.entry(98.63d, 0.45d), //
+                    Map.entry(106.0d, 0.83d),
+                    Map.entry(126.7d, 1.3d),
+                    Map.entry(140.15d, 1.5d),
+                    Map.entry(155.0d, 1.5d)
             )
     );
 
@@ -112,7 +114,7 @@ Shooter extends SubsystemBase {
         hoodLut.createLUT();
 
         for (Map.Entry<Double, Double> entry : timePairs) {
-            timeLut.add(entry.getKey(), entry.getValue() - 0.2);
+            timeLut.add(entry.getKey(), entry.getValue());
         }
         timeLut.createLUT();
 
@@ -175,7 +177,6 @@ Shooter extends SubsystemBase {
     }
 
     private void updateTurret(Pose rPose, double velocityX, double velocityY, double shooterX, double shooterY) {
-        turretController.setGains(MConstants.TURRET_COEFF.p, MConstants.TURRET_COEFF.d);
 //        double robotX = rPose.getX();
 //        double robotY = rPose.getY();
         double heading = rPose.getHeading();
@@ -209,25 +210,29 @@ Shooter extends SubsystemBase {
 
 //        turretController.setCoefficients(MConstants.TURRET_COEFF);
 
-        turretController.setGains(MConstants.TURRET_COEFF.p, MConstants.TURRET_COEFF.d);
+//        turretController.setGains(MConstants.TURRET_COEFF.p, MConstants.TURRET_COEFF.d);
+        turretController.setCoefficients(MConstants.TURRET_COEFF);
 
         if (tracking) {
 //            turretController.setSetPoint((int) (turretError * MConstants.TURRET_KP));
             if (!Util.thres((int) (turretError * MConstants.TURRET_KP), robot.turretMotor.motorEx.getTargetPosition(), 5.0f)){
                 turretSet = (int) (turretError * MConstants.TURRET_KP);
-                robot.turretMotor.motorEx.setTargetPosition((int) (turretError * MConstants.TURRET_KP));
-//                robot.turretMotor.motorEx.setPower(turretController.calculateWithSetpoint(robot.turretMotor.getCurrentPosition(), (int) (turretError * MConstants.TURRET_KP)));
+//                robot.turretMotor.motorEx.setTargetPosition((int) (turretError * MConstants.TURRET_KP));
             }
         } else {
-//            robot.turretMotor.motorEx.setPower(turretController.calculateWithSetpoint(robot.turretMotor.getCurrentPosition(), 0.0d));
             turretSet = 0;
-            robot.turretMotor.motorEx.setTargetPosition(0);
+//            robot.turretMotor.motorEx.setPower(turretController.calculateWithSetpoint(robot.turretMotor.getCurrentPosition(), 0.0d));
+//            robot.turretMotor.motorEx.setTargetPosition(0);
 
         }
 
-        robot.turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        turretController.updatePosition(robot.turretMotor.getCurrentPosition());
+        turretController.setTargetPosition(turretSet);
+        robot.turretMotor.motorEx.setPower(turretController.run());
 
-        robot.turretMotor.motorEx.setPower(1.0f);
+//        robot.turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+
+//        robot.turretMotor.motorEx.setPower(1.0f);
 
 //        currTurretTarget = (int) turretController.getSetPoint();
 

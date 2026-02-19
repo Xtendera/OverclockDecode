@@ -148,7 +148,7 @@ public class FarFarIron extends CommandOpMode {
                                 new InstantCommand(() -> robot.intake.stopIntake()),
                                 FuncCommands.shootThreeRapid(follower, robot)
                         ),
-                        () -> opmodeTimer.getElapsedTimeSeconds() >= 290.0d
+                        () -> opmodeTimer.getElapsedTimeSeconds() >= 29.0d //make 29 for leave in last 1s
                 ),
                 new FollowPathCommand(follower, follower.pathBuilder()
                         .addPath(new BezierLine(follower.getPose(), endPose))

@@ -11,7 +11,6 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.teamcode.overclock.hardware.AdafruitNeoPixel;
-import org.firstinspires.ftc.teamcode.overclock.subsystems.AprilTag;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Drive;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Pixel;
@@ -26,8 +25,6 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
     public LaunchZoneDetector detector = new LaunchZoneDetector(18.0d,16.0d);
 
     public Drive drive;
-
-    public AprilTag aprilTag;
 
     public MotorEx FRmotor;
     public MotorEx FLmotor;
@@ -67,9 +64,9 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         BRmotor = new MotorEx(hwMap, "backRight").setCachingTolerance(0.01);
 
         turretMotor = new MotorEx(hwMap, "turret");
-//        turretMotor.setRunMode(Motor.RunMode.RawPower);
-//        turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        turretMotor.setRunMode(Motor.RunMode.PositionControl);
+        turretMotor.setRunMode(Motor.RunMode.RawPower);
+        turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+//        turretMotor.setRunMode(Motor.RunMode.PositionControl);
 //        turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 //        turretMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
 //        turretMotor.setPositionCoefficient(0.05);
@@ -85,7 +82,6 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         drive = new Drive();
 
 //        camera = hwMap.get(WebcamName.class, "Webcam 1");
-        aprilTag = AprilTag.getInstance(hwMap);
 
         shooterMotor = new MotorEx(hwMap, "shooter"); // .setCachingTolerance(0.01f);
 //        shooterMotor.setRunMode(Motor.RunMode.RawPower);
