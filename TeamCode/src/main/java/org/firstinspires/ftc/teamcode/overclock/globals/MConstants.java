@@ -37,14 +37,14 @@ public class MConstants {
 
     // Turret
     public static final double TURRET_KP =  1217.7093425605536332179930795848/(2 * Math.PI);
-    public static final Pose GOAL_POS = new Pose(139, 138); // 134 138
+    public static final Pose GOAL_POS = new Pose(137, 137); // 139 138
 
     public static final Pose SHOOTER_OFFSET = new Pose(1.7135d, 2.252d);
 
     // Shooter
 
 //    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.0d, 0.00d, 0.00d, 0.0d);
-    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.006d, 0.00d, 0.0005d, 0.0d);
+    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.005d, 0.00d, 0.0005d, 0.0d);
     public static double SHOOTER_P = 0.005d;
 
     // kS: 0.044, kV: 0.000345, p: 0.01

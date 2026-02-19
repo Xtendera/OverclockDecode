@@ -47,8 +47,8 @@ Shooter extends SubsystemBase {
                     Map.entry(82.5d, 1126.9d),
                     Map.entry(87.1d, 1133.0d),
                     Map.entry(97.0d, 1185.9d),
-                    Map.entry(113.0d, 1235.7d),
-                    Map.entry(113.8d, 1322.0d),
+//                    Map.entry(113.0d, 1235.7d),
+                    Map.entry(113.8d, 1310.0d),
                     Map.entry(122.3d, 1386.5d),
                     Map.entry(139.3d, 1404.3d),
                     Map.entry(149.6d, 1439.0d)
@@ -72,15 +72,15 @@ Shooter extends SubsystemBase {
 
     ArrayList<Map.Entry<Double, Double>> timePairs = new ArrayList<>(
             List.of(
-                    Map.entry(47.39d, 0.45d),
-                    Map.entry(60.23d, 0.41d),
-                    Map.entry(73.09d, 0.47d),
-                    Map.entry(79.0d, 0.48d),
-                    Map.entry(98.63d, 0.64d), //
-                    Map.entry(106.0d, 0.73d),
-                    Map.entry(126.7d, 1.1d),
-                    Map.entry(140.15d, 1.3d),
-                    Map.entry(155.0d, 1.3d)
+                    Map.entry(47.39d, 0.25d),
+                    Map.entry(60.23d, 0.26d),
+                    Map.entry(73.09d, 0.30d),
+                    Map.entry(79.0d, 0.34d),
+                    Map.entry(98.63d, 0.45d), //
+                    Map.entry(106.0d, 0.83d),
+                    Map.entry(126.7d, 1.3d),
+                    Map.entry(140.15d, 1.5d),
+                    Map.entry(155.0d, 1.5d)
             )
     );
 
