@@ -13,9 +13,43 @@ public class Pixel extends SubsystemBase {
 
     boolean prev1, prev2, prev3, prevLaunch = false;
 
+    public void setColorAlliance() {
+        Color pixelColor = Color.PINK;
+        if (MConstants.ALLIANCE_COLOR == MConstants.AllianceColor.BLUE) {
+            pixelColor = Color.BLUE;
+        }
+
+        Color[] colors = new Color[21];
+        Arrays.fill(colors, pixelColor);
+        robot.pixelController.setLeds(0, colors);
+        robot.pixelController.show();
+    }
+
     public void update() {
         if (prev1 == robot.intake.isSense1() && prev2 != robot.intake.isSense2() && prev3 != robot.intake.isSense3() && prevLaunch == robot.detector.isInLaunchZone()) {
             return;
+        }
+
+        boolean sense1 = robot.intake.isSense1();
+        boolean sense2 = robot.intake.isSense2();
+        boolean sense3 = robot.intake.isSense3();
+
+        int prevColorCounter = 0;
+        if (prev1) prevColorCounter++;
+        if (prev2) prevColorCounter++;
+        if (prev3) prevColorCounter++;
+
+        int colorCounter = 0;
+        if (sense1) colorCounter++;
+        if (sense2) colorCounter++;
+        if (sense3) colorCounter++;
+
+        if (colorCounter < prevColorCounter && !MConstants.resetCache) {
+            sense1 = prev1;
+            sense2 = prev2;
+            sense3 = prev3;
+        } else {
+            MConstants.resetCache = false;
         }
 
         Color pixelColor = Color.WHITE;
@@ -23,19 +57,19 @@ public class Pixel extends SubsystemBase {
             pixelColor = Color.PURPLE;
         }
         robot.pixelController.clearLeds();
-        if (robot.intake.isSense3() && robot.intake.isSense2() && robot.intake.isSense1()) {
+        if (sense3 && sense2 && sense1) {
             Color[] greenColors = new Color[7];
             Arrays.fill(greenColors, pixelColor);
             robot.pixelController.setLeds(0, greenColors);
         }
 
-        if (robot.intake.isSense3() && robot.intake.isSense2()) {
+        if (sense3 && sense2) {
             Color[] greenColors = new Color[7];
             Arrays.fill(greenColors, pixelColor);
             robot.pixelController.setLeds(7, greenColors);
         }
 
-        if (robot.intake.isSense3()) {
+        if (sense3) {
             Color[] greenColors = new Color[7];
             Arrays.fill(greenColors, pixelColor);
             robot.pixelController.setLeds(14, greenColors);
@@ -43,9 +77,9 @@ public class Pixel extends SubsystemBase {
 
         robot.pixelController.show();
 
-        prev1 = robot.intake.isSense1();
-        prev2 = robot.intake.isSense2();
-        prev3 = robot.intake.isSense3();
+        prev1 = sense1;
+        prev2 = sense2;
+        prev3 = sense3;
         prevLaunch = robot.detector.isInLaunchZone();
     }
 }

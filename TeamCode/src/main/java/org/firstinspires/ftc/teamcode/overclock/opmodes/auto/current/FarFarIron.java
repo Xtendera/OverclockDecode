@@ -52,8 +52,8 @@ public class FarFarIron extends CommandOpMode {
     private final Pose loadGateControlPoint2Pose = new Pose(135.6, 15.1);
 
     private final Pose shootPose = new Pose(100, 11, Math.toRadians(0));
-    private final Pose shoot2Pose = new Pose(97, 13, Math.toRadians(0));
-    private final Pose endPose = new Pose(96, 30, Math.toRadians(0));
+    private final Pose shoot2Pose = new Pose(95, 13, Math.toRadians(0));
+    private final Pose endPose = new Pose(96, 25, Math.toRadians(0));
 
     private PathChain loadPark, shootPark, loadHuman, shootHuman, loadGate, shootGate;
 
@@ -150,9 +150,10 @@ public class FarFarIron extends CommandOpMode {
                         ),
                         () -> opmodeTimer.getElapsedTimeSeconds() >= 29.0d //make 29 for leave in last 1s
                 ),
+                FuncCommands.closeGate(robot),
                 new FollowPathCommand(follower, follower.pathBuilder()
                         .addPath(new BezierLine(follower.getPose(), endPose))
-                        .setLinearHeadingInterpolation(follower.getHeading(), endPose.getHeading())
+                        .setConstantHeadingInterpolation(follower.getHeading())
                         .build())
         );
     }
@@ -186,12 +187,12 @@ public class FarFarIron extends CommandOpMode {
         telemetry.update();
     }
 
-    @Override
-    public void end() {
-        if (!Robot.isDisabled) {
-            MConstants.robotPos = follower.getPose().copy();
-        }
-    }
+//    @Override
+//    public void end() {
+//        if (!Robot.isDisabled) {
+//            MConstants.robotPos = follower.getPose().copy();
+//        }
+//    }
 
     @Override
     public void run() {
@@ -205,6 +206,10 @@ public class FarFarIron extends CommandOpMode {
         // These loop the movements of the robot, these must be called continuously in order to work
         follower.update();
         CommandScheduler.getInstance().run();
+        Pose currPose = follower.getPose().copy();
+        if (!robot.thres(currPose.getX(), 0, 0.5) && !robot.thres(currPose.getY(), 0, 0.5)) {
+            MConstants.robotPos = currPose;
+        }
 
         robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
 

@@ -39,7 +39,7 @@ public class Constants {
             50,
             1.35,
             10,
-            1.25
+            1.35
     );
     public static MecanumConstants driveConstants = new MecanumConstants()
             .maxPower(1)

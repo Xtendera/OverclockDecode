@@ -33,6 +33,7 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
 
     // Shooter
     public MotorEx shooterMotor;
+    public MotorEx shooterMotor2;
     public Shooter shooter;
 
     // Intake
@@ -40,7 +41,7 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
     // turret motor
     public MotorEx turretMotor;
 
-    public MotorEx indexMotor;
+//    public MotorEx indexMotor;
 //    public CRServo indexServo2;
     public Intake intake;
     public SensorRevTOFDistance sensorIntake;
@@ -58,6 +59,7 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
     public ServoEx hoodServo;
 
     public void init(HardwareMap hwMap) {
+
         FRmotor = new MotorEx(hwMap, "frontRight").setCachingTolerance(0.01);
         FLmotor = new MotorEx(hwMap, "frontLeft").setCachingTolerance(0.01);
         BLmotor = new MotorEx(hwMap, "backLeft").setCachingTolerance(0.01);
@@ -91,15 +93,15 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
 //        shooterMotor.setFeedforwardCoefficients(0.0079f, 0.0056f);
 //        shooterMotor.setFeedforwardCoefficients(0.035f, 0.42f, 40.93f);
 
+        shooterMotor2 = new MotorEx(hwMap, "shooter2");
+        shooterMotor2.setInverted(true);
+
         //shooterMotor.motorEx.setVelocityPIDFCoefficients(5.5f, 0.117f, 0.04f, 12.5f);
         shooter = new Shooter();
 
         intakeMotor = new MotorEx(hwMap, "intake").setCachingTolerance(0.01f);
         intakeMotor.setRunMode(Motor.RunMode.RawPower);
         intakeMotor.setInverted(true);
-
-        indexMotor = new MotorEx(hwMap, "indexMotor");
-        indexMotor.setInverted(true);
 
         sensorIntake = new SensorRevTOFDistance(hwMap, "sensor1");
         sensorMid = new SensorRevColorV3(hwMap, "sensor2");
@@ -110,6 +112,9 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         pixelController.clearLeds();
 
         pixel = new Pixel();
+
+        // Set LEDs to alliance temporarily
+        pixel.setColorAlliance();
 
         intake = new Intake();
 

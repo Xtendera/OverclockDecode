@@ -231,12 +231,12 @@ public class CloseCloseGate18 extends CommandOpMode {
         telemetry.update();
     }
 
-    @Override
-    public void end() {
-        if (!Robot.isDisabled) {
-            MConstants.robotPos = follower.getPose().copy();
-        }
-    }
+//    @Override
+//    public void end() {
+//        if (!Robot.isDisabled) {
+//            MConstants.robotPos = follower.getPose().copy();
+//        }
+//    }
 
     @Override
     public void run() {
@@ -251,6 +251,10 @@ public class CloseCloseGate18 extends CommandOpMode {
         // These loop the movements of the robot, these must be called continuously in order to work
         follower.update();
         CommandScheduler.getInstance().run();
+        Pose currPose = follower.getPose().copy();
+        if (!robot.thres(currPose.getX(), 0, 0.5) && !robot.thres(currPose.getY(), 0, 0.5)) {
+            MConstants.robotPos = currPose;
+        }
 
         robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), true);
 

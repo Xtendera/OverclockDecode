@@ -13,6 +13,7 @@ import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
+import org.firstinspires.ftc.teamcode.overclock.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 import java.util.AbstractMap;
@@ -148,7 +149,15 @@ public class VelocityTableTuner extends CommandOpMode {
         follower.update();
         MConstants.robotPos = follower.getPose();
 //        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
-        robot.shooter.updateTurret(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
+
+        Pose rPose = follower.getPose();
+        double heading = rPose.getHeading();
+        double shooterX = rPose.getX() + 1.7135 * Math.cos(heading) - (-2.252) * Math.sin(heading);
+        double shooterY = rPose.getY() + 1.7135 * Math.sin(heading) + (-2.252) * Math.cos(heading);
+        double velX = follower.getVelocity().getXComponent();
+        double velY = follower.getVelocity().getYComponent();
+        Shooter.VelocityState compState = robot.shooter.getCompState(shooterX, shooterY, velX, velY);
+        robot.shooter.updateTurret(rPose, compState);
 
 //        robot.shooter.updateShooterPower();
 

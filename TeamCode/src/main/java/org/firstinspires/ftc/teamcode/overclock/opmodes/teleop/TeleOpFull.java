@@ -176,6 +176,8 @@ public class TeleOpFull extends CommandOpMode {
             MConstants.robotPos = robot.fromRed(new Pose(80, 9, Math.toRadians(90)));
         }
 
+        robot.shooter.enableAutomatic();
+
         follower.setStartingPose(MConstants.robotPos);
         follower.update();
 
@@ -191,22 +193,6 @@ public class TeleOpFull extends CommandOpMode {
         GamepadEx operator = new GamepadEx(gamepad2);
 
         // Operator controls
-        operator.getGamepadButton(GamepadKeys.Button.A).whenPressed(
-                () -> follower.setPose(robot.fromRed(new Pose(80, 9, Math.toRadians(90))))
-        );
-
-        operator.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(() ->
-            robot.shooter.disableTracking());
-
-        operator.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(() ->
-            robot.shooter.enableTracking());
-
-        operator.getGamepadButton(GamepadKeys.Button.OPTIONS).whenPressed(
-                new InstantCommand(() -> {
-                    Pose currPose = follower.getPose();
-                    follower.setPose(new Pose(currPose.getX(), currPose.getY(), Math.toRadians(90)));
-                })
-        );
 
         // Add command triggers here
 
@@ -217,13 +203,21 @@ public class TeleOpFull extends CommandOpMode {
                 new TurnCommand(follower, Math.toRadians(Math.round(Math.toDegrees(follower.getHeading()) / 90) * 90), false)
         );
 
-        driver.getGamepadButton(GamepadKeys.Button.SHARE).whileActiveContinuous(
+        driver.getGamepadButton(GamepadKeys.Button.SHARE).whenPressed(
                 () -> follower.setPose(robot.fromRed(new Pose(9, 8, Math.toRadians(0))))
 
         );
 
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
+                () -> robot.shooter.toggleTracking()
+        );
+
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
+                () -> follower.setPose(robot.fromRed(new Pose(33, 8, Math.toRadians(0)))));
+
         driver.getGamepadButton(GamepadKeys.Button.A).whileActiveContinuous(
                 new InstantCommand(() -> {
+                    MConstants.resetCache = true;
                     if (!isShooting && !robot.thres(robot.shooter.getCurrVel(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD) && follower.getVelocity().getMagnitude() < 4.0f) {
                         gamepad1.rumble(200);
                         return;
@@ -267,13 +261,19 @@ public class TeleOpFull extends CommandOpMode {
 
         Trigger rightTrigger = new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.02f);
         rightTrigger.whenActive(
-                () -> robot.intake.forceIntakePower(-MConstants.INTAKE_POWER)
+                () -> {
+                    MConstants.resetCache = true;
+                    robot.intake.forceIntakePower(-MConstants.INTAKE_POWER);
+                }
         ).whenInactive(
                 () -> robot.intake.stopIntake()
         );
 
         driver.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenActive(() ->
-            robot.intake.forceIntakePower(MConstants.INTAKE_POWER)
+                {
+                    MConstants.resetCache = true;
+                    robot.intake.forceIntakePower(MConstants.INTAKE_POWER);
+                }
         ).whenInactive(() ->
             robot.intake.forceIntakePower(0.0)
         );
@@ -305,14 +305,10 @@ public class TeleOpFull extends CommandOpMode {
         tele.clear();
         tele.addData("Alliance", MConstants.ALLIANCE_COLOR);
         tele.addLine();
-        tele.addData("April Tag Pos", aprilPose);
-        tele.addData("Motif", MConstants.PATTERN);
-        tele.addData("April Tag Detections", detections);
+        tele.addData("Distance from Goal", follower.getPose().distanceFrom(robot.fromRed(MConstants.GOAL_POS)));
+        tele.addLine();
         tele.addData("Robot Pos", follower.getPose());
         tele.addData("Is In Launch Zone?", robot.detector.isInLaunchZone(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading()));
-        tele.addLine();
-        tele.addData("New Angle", Math.toDegrees(robot.shooter.newGoalX));
-        tele.addData("Old Angle", Math.toDegrees(robot.shooter.newGoalY));
         tele.addLine();
         tele.addData("Gate Position", robot.gateServo.get());
         tele.addData("Hood Position", robot.hoodServo.get());
@@ -320,18 +316,19 @@ public class TeleOpFull extends CommandOpMode {
         tele.addData("Shooter Velocity", robot.shooterMotor.getCorrectedVelocity());
         tele.addData("Target Shooter Velocity", robot.shooter.getTargetVel());
         tele.addLine();
-        tele.addData("Turret Calculated Set", robot.turretMotor.motorEx.getTargetPosition());
+        tele.addData("Shooter Right Current", robot.shooter.getCurrent1());
+        tele.addData("Shooter Left Current", robot.shooter.getCurrent2());
+        tele.addData("Turret Current", robot.shooter.getTurretCurrent());
+        tele.addLine();
+        tele.addData("Turret Calculated Set", robot.shooter.turretController.getTargetPosition());
         tele.addData("Turret Position", robot.turretMotor.getCurrentPosition());
-        tele.addData("turret deg", Math.toDegrees(robot.turretMotor.getCurrentPosition() / MConstants.TURRET_KP));
-        tele.addData("Max TPS", robot.shooterMotor.ACHIEVABLE_MAX_TICKS_PER_SECOND);
-
+        tele.addData("Turret Deg", Math.toDegrees(robot.turretMotor.getCurrentPosition() / MConstants.TURRET_KP));
         tele.addLine();
         tele.addData("Sensor 1 State", robot.intake.isSense1());
         tele.addData("Sensor 2 State", robot.intake.isSense2());
         tele.addData("Sensor 3 State", robot.intake.isSense3());
         tele.addLine();
 
-        tele.addData("Is Rapid-Firing?", MConstants.GOAL_POS.distanceFrom(follower.getPose()) > MConstants.RAPID_SHOOT_MAX);
         updateTelemetry(tele);
         super.run();
     }

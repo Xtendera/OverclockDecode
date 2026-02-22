@@ -27,6 +27,8 @@ public class MConstants {
 
     public static Pose robotPos;
 
+    public static boolean resetCache = false;
+
     // In revolutions per minute
     public static double toTPS(long RPM) {
         return (double) (28 * RPM) / 60;
@@ -45,13 +47,6 @@ public class MConstants {
 
 //    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.0d, 0.00d, 0.00d, 0.0d);
     public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.005d, 0.00d, 0.0005d, 0.0d);
-    public static double SHOOTER_P = 0.005d;
-
-    // kS: 0.044, kV: 0.000345, p: 0.01
-    public static double SHOOTER_KS = 0.12d;
-    public static double SHOOTER_KV = 0.00041d;
-
-    public static double FLYWHEEL_FF = 0.72f; // Flywheel base ball time
 
     public static final double SHOOTER_TPS_THRESHOLD = 60; // 30
     public static double SHOOTER_BANG_THRESHOLD = 15; // 30
