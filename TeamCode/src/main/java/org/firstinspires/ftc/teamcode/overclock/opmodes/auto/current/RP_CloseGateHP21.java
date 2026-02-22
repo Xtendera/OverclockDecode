@@ -50,10 +50,10 @@ public class RP_CloseGateHP21 extends CommandOpMode {
     private final Pose openGatePose = new Pose(129, 58.5f, Math.toRadians(20));
     private final Pose loadGatePose = new Pose(132, 55, Math.toRadians(55));
 
-    private final Pose loadGoalPose = new Pose(124, 83);
+    private final Pose loadGoalPose = new Pose(123, 83);
 
-    private final Pose loadParkControl1Pose = new Pose(104.7, 35);
-    private final Pose loadParkPose = new Pose(127, 35.5);
+    private final Pose loadParkControl1Pose = new Pose(104.7, 33);
+    private final Pose loadParkPose = new Pose(129, 35.5);
 
     private PathChain shootPreload, loadMid, shootMid, openGate, loadGate, shootGate, loadGoal, shootGoal, loadPark, shootPark;
 
@@ -178,6 +178,7 @@ public class RP_CloseGateHP21 extends CommandOpMode {
                         new SequentialCommandGroup(
                                 new FollowPathCommand(follower, openGate),
                                 new FollowPathCommand(follower, loadGate),
+                                new WaitCommand(350),
                                 new FollowPathCommand(follower, shootGate)
                         ),
                         new RepeatCommand(
@@ -197,7 +198,7 @@ public class RP_CloseGateHP21 extends CommandOpMode {
                         new SequentialCommandGroup(
                                 new FollowPathCommand(follower, openGate),
                                 new FollowPathCommand(follower, loadGate),
-                                new WaitCommand(400),
+                                new WaitCommand(550),
                                 new FollowPathCommand(follower, shootGate)
                         ),
                         new RepeatCommand(
