@@ -56,9 +56,9 @@ Shooter extends SubsystemBase {
                     Map.entry(113.0d,0.7272d),
                     Map.entry(113.8d, 0.7022d),
                     Map.entry(122.3d, 0.7038d),
-                    Map.entry(139.3d, 0.7177d),
-                    Map.entry(149.6d, 0.73d),
-                    Map.entry(155d, 0.72d)
+                    Map.entry(139.3d, 0.71d),
+                    Map.entry(149.6d, 0.72d),
+                    Map.entry(155d, 0.70d)
 
             )
     );
@@ -165,7 +165,7 @@ Shooter extends SubsystemBase {
         double newShooterX = shooterX;
         double newShooterY = shooterY;
 
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < 4; i++) {
             double xDiff = robot.fromRed(MConstants.GOAL_POS).getX() - newShooterX;
             double yDiff = robot.fromRed(MConstants.GOAL_POS).getY() - newShooterY;
             double currDistance = Math.hypot(xDiff, yDiff);

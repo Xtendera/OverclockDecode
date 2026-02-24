@@ -199,10 +199,6 @@ public class TeleOpFull extends CommandOpMode {
         driver.getGamepadButton(GamepadKeys.Button.OPTIONS).whenPressed(
                 () -> follower.setPose(robot.fromRed(new Pose(128.5, 79, Math.toRadians(0)))));
 
-        driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
-                new TurnCommand(follower, Math.toRadians(Math.round(Math.toDegrees(follower.getHeading()) / 90) * 90), false)
-        );
-
         driver.getGamepadButton(GamepadKeys.Button.SHARE).whenPressed(
                 () -> follower.setPose(robot.fromRed(new Pose(9, 8, Math.toRadians(0))))
 

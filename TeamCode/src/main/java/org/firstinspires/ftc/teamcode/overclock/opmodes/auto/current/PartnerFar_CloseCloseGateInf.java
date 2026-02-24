@@ -111,6 +111,7 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode {
     SequentialCommandGroup autoSequence;
 
     public void initialize_selected() {
+        MConstants.OP_MODE_TYPE = MConstants.OpModeType.AUTO;
         robot.init(hardwareMap);
 
         robot.turretMotor.motorEx.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);

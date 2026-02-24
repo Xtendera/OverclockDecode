@@ -65,7 +65,7 @@ public class MConstants {
     public static final double FAR_KICKER_POWER = 1.0d;
 
     // All in inches
-    public static final double GATE_SENSOR_THRES = 2.0f;
-    public static final double MID_SENSOR_THRES = 1.9f;
+    public static final double GATE_SENSOR_THRES = 1.0f; //2
+    public static final double MID_SENSOR_THRES = 1.0f; //1.9
     public static final double INTAKE_SENSOR_THRES = 6.0f;
 }

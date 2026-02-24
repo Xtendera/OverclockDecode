@@ -44,7 +44,7 @@ public class Pixel extends SubsystemBase {
         if (sense2) colorCounter++;
         if (sense3) colorCounter++;
 
-        if (colorCounter < prevColorCounter && !MConstants.resetCache) {
+        if (colorCounter <= prevColorCounter && !MConstants.resetCache && MConstants.OP_MODE_TYPE == MConstants.OpModeType.TELEOP) {
             sense1 = prev1;
             sense2 = prev2;
             sense3 = prev3;

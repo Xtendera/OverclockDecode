@@ -41,7 +41,7 @@ public class RP_CloseGateHP21 extends CommandOpMode {
     private final Pose startPose = new Pose(126, 120, Math.toRadians(37));
 
     private final Pose shootPose = new Pose(90, 83, Math.toRadians(37));
-    private final Pose shootLeavePose = new Pose(90, 108);
+    private final Pose shootLeavePose = new Pose(88, 112);
 
     private final Pose loadMidControl1Pose = new Pose(109, 62);
     private final Pose loadMidPose = new Pose(130, 59);
@@ -115,6 +115,7 @@ public class RP_CloseGateHP21 extends CommandOpMode {
     SequentialCommandGroup autoSequence;
 
     public void initialize_selected() {
+        MConstants.OP_MODE_TYPE = MConstants.OpModeType.AUTO;
         robot.init(hardwareMap);
 
         robot.turretMotor.motorEx.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
@@ -178,7 +179,7 @@ public class RP_CloseGateHP21 extends CommandOpMode {
                         new SequentialCommandGroup(
                                 new FollowPathCommand(follower, openGate),
                                 new FollowPathCommand(follower, loadGate),
-                                new WaitCommand(350),
+                                new WaitCommand(650),
                                 new FollowPathCommand(follower, shootGate)
                         ),
                         new RepeatCommand(
@@ -197,6 +198,28 @@ public class RP_CloseGateHP21 extends CommandOpMode {
                 new ParallelRaceGroup(
                         new SequentialCommandGroup(
                                 new FollowPathCommand(follower, openGate),
+                                new WaitCommand(100),
+                                new FollowPathCommand(follower, loadGate),
+                                new WaitCommand(550),
+                                new FollowPathCommand(follower, shootGate)
+                        ),
+                        new RepeatCommand(
+                                new InstantCommand(() -> {
+                                    if (robot.intake.isFull()) {
+                                        robot.intake.stopIntake();
+                                    }
+                                })
+                        )
+                ),
+                new InstantCommand(() -> robot.intake.stopIntake()),
+
+                FuncCommands.shootThreeRapid(follower, robot),
+                // -------- LOAD AND SHOOT GATE 3 --------
+                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
+                new ParallelRaceGroup(
+                        new SequentialCommandGroup(
+                                new FollowPathCommand(follower, openGate),
+                                new WaitCommand(100),
                                 new FollowPathCommand(follower, loadGate),
                                 new WaitCommand(550),
                                 new FollowPathCommand(follower, shootGate)
@@ -280,6 +303,7 @@ public class RP_CloseGateHP21 extends CommandOpMode {
 
         // These loop the movements of the robot, these must be called continuously in order to work
         follower.update();
+
         CommandScheduler.getInstance().run();
         Pose currPose = follower.getPose().copy();
         if (!robot.thres(currPose.getX(), 0, 0.5) && !robot.thres(currPose.getY(), 0, 0.5)) {
