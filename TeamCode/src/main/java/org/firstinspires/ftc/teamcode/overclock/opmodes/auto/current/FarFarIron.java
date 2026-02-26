@@ -53,7 +53,7 @@ public class FarFarIron extends CommandOpMode {
 
     private final Pose shootPose = new Pose(100, 11, Math.toRadians(0));
     private final Pose shoot2Pose = new Pose(95, 13, Math.toRadians(0));
-    private final Pose endPose = new Pose(96, 25, Math.toRadians(0));
+    private final Pose endPose = new Pose(96, 25, Math.toRadians(45));
 
     private PathChain loadPark, shootPark, loadHuman, shootHuman, loadGate, shootGate;
 
@@ -109,6 +109,9 @@ public class FarFarIron extends CommandOpMode {
 
         robot.shooter.setGate(MConstants.GATE_CLOSE);
         robot.shooter.setKicker(0.0d);
+
+        robot.shooter.enableAutomatic();
+
         robot.intake.stopIntake();
 
         opmodeTimer = new Timer();
@@ -118,51 +121,61 @@ public class FarFarIron extends CommandOpMode {
                     robot.shooter.setGate(MConstants.GATE_CLOSE);
                     robot.shooter.setKicker(0.0d);
                     robot.intake.stopIntake();
+
+                    robot.shooter.setSetPose(robot.fromRed(start));
                 }),
                 FuncCommands.shootThreeRapid(follower, robot),
                 // COLLECTING PARK ROW
+                new InstantCommand(() -> robot.shooter.setSetChain(shootPark)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-                new ParallelRaceGroup(
+//                new ParallelRaceGroup(
                         new FollowPathCommand(follower, loadPark),
-                        new WaitUntilCommand(() -> robot.intake.isFull())
-                ),
+//                        new WaitUntilCommand(() -> robot.intake.isFull())
+//                ),
                 new InstantCommand(() -> robot.intake.stopIntake()),
                 new FollowPathCommand(follower, shootPark),
-                FuncCommands.shootThreeRapid(follower, robot),
+                FuncCommands.shootThreeRapidU(follower, robot),
                 // COLLECTING HP ROW
+                new InstantCommand(() -> robot.shooter.setSetChain(shootHuman)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-                new ParallelRaceGroup(
+//                new ParallelRaceGroup(
                         new FollowPathCommand(follower, loadHuman).withTimeout(2000),
-                        new WaitUntilCommand(() -> robot.intake.isFull())
-                ),
+//                        new WaitUntilCommand(() -> robot.intake.isFull())
+//                ),
                 new InstantCommand(() -> robot.intake.stopIntake()),
                 new FollowPathCommand(follower, shootHuman),
-                FuncCommands.shootThreeRapid(follower, robot),
+                FuncCommands.shootThreeRapidU(follower, robot),
+                new InstantCommand(() -> robot.shooter.setSetChain(shootGate)),
                 new RepeatCommand(
                         new SequentialCommandGroup(
                                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-                                new ParallelRaceGroup(
+//                                new ParallelRaceGroup(
                                         new FollowPathCommand(follower, loadGate),
-                                        new WaitUntilCommand(() -> robot.intake.isFull())
-                                ),
+//                                        new WaitUntilCommand(() -> robot.intake.isFull())
+//                                ),
                                 new FollowPathCommand(follower, shootGate),
                                 new InstantCommand(() -> robot.intake.stopIntake()),
-                                FuncCommands.shootThreeRapid(follower, robot)
+                                FuncCommands.shootThreeRapidU(follower, robot)
                         ),
                         () -> opmodeTimer.getElapsedTimeSeconds() >= 29.0d //make 29 for leave in last 1s
                 ),
                 FuncCommands.closeGate(robot),
                 new FollowPathCommand(follower, follower.pathBuilder()
                         .addPath(new BezierLine(follower.getPose(), endPose))
-                        .setConstantHeadingInterpolation(follower.getHeading())
+                        .setLinearHeadingInterpolation(follower.getHeading(), endPose.getHeading())
                         .build())
         );
     }
 
     @Override
     public void initialize_loop() {
-        if (isInit) return;
-        telemetry.addLine("Select Your Alliance! (Press A to Confirm)");
+        if (isInit) {
+            telemetry.addData("Turret Position", robot.turretMotor.getCurrentPosition());
+            telemetry.addData("Constants Pos", MConstants.robotPos);
+            telemetry.update();
+            return;
+        }
+        telemetry.addLine("Select Your Alliance! (Press A to2 Confirm)");
         telemetry.addLine("==============");
         if (gamepad1.dpad_up) {
             MConstants.ALLIANCE_COLOR = MConstants.AllianceColor.RED;

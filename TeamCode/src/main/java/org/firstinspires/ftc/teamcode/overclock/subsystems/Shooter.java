@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.overclock.subsystems;
 
 import com.pedropathing.control.PIDFController;
 import com.pedropathing.geometry.Pose;
+import com.pedropathing.paths.PathChain;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.util.InterpLUT;
 
@@ -56,9 +57,9 @@ Shooter extends SubsystemBase {
                     Map.entry(113.0d,0.7272d),
                     Map.entry(113.8d, 0.7022d),
                     Map.entry(122.3d, 0.7038d),
-                    Map.entry(139.3d, 0.71d),
-                    Map.entry(149.6d, 0.72d),
-                    Map.entry(155d, 0.70d)
+                    Map.entry(139.3d, 0.7d),
+                    Map.entry(149.6d, 0.69d),
+                    Map.entry(155d, 0.67d)
 
             )
     );
@@ -104,6 +105,10 @@ Shooter extends SubsystemBase {
 
     public void setSetPose(Pose pose) {
         setPose = pose;
+    }
+
+    public void setSetChain(PathChain chain) {
+        setSetPose(new Pose (chain.endPoint().getX(), chain.endPoint().getY(), chain.getFinalHeadingGoal()));
     }
 
     public double getTurretCurrent() {
@@ -165,7 +170,7 @@ Shooter extends SubsystemBase {
         double newShooterX = shooterX;
         double newShooterY = shooterY;
 
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 5; i++) {
             double xDiff = robot.fromRed(MConstants.GOAL_POS).getX() - newShooterX;
             double yDiff = robot.fromRed(MConstants.GOAL_POS).getY() - newShooterY;
             double currDistance = Math.hypot(xDiff, yDiff);

@@ -211,7 +211,27 @@ public class TeleOpFull extends CommandOpMode {
         driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
                 () -> follower.setPose(robot.fromRed(new Pose(33, 8, Math.toRadians(0)))));
 
-        driver.getGamepadButton(GamepadKeys.Button.A).whileActiveContinuous(
+        // SHOOTING SECTION (2 KEYS FOR NOW)
+//        driver.getGamepadButton(GamepadKeys.Button.A).whileActiveContinuous(
+//                new InstantCommand(() -> {
+//                    MConstants.resetCache = true;
+//                    if (!isShooting && !robot.thres(robot.shooter.getCurrVel(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD) && follower.getVelocity().getMagnitude() < 4.0f) {
+//                        gamepad1.rumble(200);
+//                        return;
+//                    }
+//                    isShooting = true;
+//                    robot.shooter.setGate(MConstants.GATE_OPEN);
+//                    if (robot.detector.isInFarZone(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading())) {
+//                        robot.shooter.setKicker(MConstants.FAR_KICKER_POWER);
+//                        robot.intake.forceIntakePower(MConstants.FAR_INTAKE_POWER);
+//                    } else {
+//                        robot.shooter.setKicker(MConstants.KICKER_POWER);
+//                        robot.intake.forceIntakePower(MConstants.INTAKE_POWER);
+//                    }
+//                })
+//        );
+
+        driver.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whileActiveContinuous(
                 new InstantCommand(() -> {
                     MConstants.resetCache = true;
                     if (!isShooting && !robot.thres(robot.shooter.getCurrVel(), robot.shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD) && follower.getVelocity().getMagnitude() < 4.0f) {
@@ -234,6 +254,8 @@ public class TeleOpFull extends CommandOpMode {
             robot.shooter.setKicker(0.0d);
             robot.intake.forceIntakePower(0.0d);
         });
+
+        // --------------------
 
         Trigger leftTrigger = new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.02f);
         leftTrigger.whileActiveContinuous(

@@ -56,6 +56,25 @@ public class FuncCommands {
         });
     }
 
+    // Does not perform some checks that shootThreeRapid does
+    public static SequentialCommandGroup shootThreeRapidU(Follower follower, Robot robot) {
+        return new SequentialCommandGroup( //startIntakeKicker
+                new ParallelCommandGroup(
+                        new SequentialCommandGroup(
+                                startIntakeKicker(robot),
+                                new WaitCommand(350),
+                                stopShooter(robot)
+                        ),
+                        new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 4.5f)
+                ),
+                startIntakeKicker(robot),
+                openGate(robot),
+                new WaitCommand(750),
+                stopShooter(robot),
+                closeGate(robot)
+        );
+    }
+
     public static SequentialCommandGroup shootThreeRapid(Follower follower, Robot robot) {
         return new SequentialCommandGroup( //startIntakeKicker
                 new ParallelCommandGroup(
