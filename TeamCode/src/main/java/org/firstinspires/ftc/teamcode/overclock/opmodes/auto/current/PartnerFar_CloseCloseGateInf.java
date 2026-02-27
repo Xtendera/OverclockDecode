@@ -44,7 +44,7 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode {
     private final Pose startPose = new Pose(126, 120, Math.toRadians(37));
 
     private final Pose shootPose = new Pose(90, 83, Math.toRadians(37));
-    private final Pose shootLeavePose = new Pose(90, 108);
+    private final Pose shootLeavePose = new Pose(88, 112);
 
     private final Pose loadMidControl1Pose = new Pose(109, 62);
     private final Pose loadMidPose = new Pose(130, 59);
@@ -53,7 +53,7 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode {
     private final Pose openGateMidPose = new Pose(128, 66, Math.toRadians(0));
 
     private final Pose openGateControl1Pose = new Pose(97, 63.6);
-    private final Pose openGatePose = new Pose(132, 60.5, Math.toRadians(37));
+    private final Pose openGatePose = new Pose(129, 58.5f, Math.toRadians(20));
     private final Pose loadGatePose = new Pose(132, 55, Math.toRadians(55));
 
     private final Pose loadGoalPose = new Pose(124, 83);
@@ -76,7 +76,7 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode {
                 .build();
 
         shootMid = follower.pathBuilder()
-                .addPath(new BezierLine(robot.fromRed(openGateMidPose), robot.fromRed(shootPose)))
+                .addPath(new BezierCurve(robot.fromRed(openGateMidPose), robot.fromRed(loadMidControl1Pose), robot.fromRed(shootPose)))
                 .setTangentHeadingInterpolation()
                 .setReversed()
                 .build();
@@ -136,6 +136,7 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode {
                     robot.shooter.setGate(MConstants.GATE_CLOSE);
                     robot.shooter.setKicker(0.0d);
                     robot.intake.stopIntake();
+                    robot.shooter.setSetChain(shootPreload);
                 }),
                 // -------- SHOOT PRELOAD --------
                 new ParallelCommandGroup(
@@ -143,6 +144,7 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode {
                         FuncCommands.shootThreeRapid(follower, robot)
                 ),
                 // -------- LOAD AND SHOOT MID --------
+                new InstantCommand(() -> robot.shooter.setSetChain(shootMid)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                 new ParallelRaceGroup(
                         new FollowPathCommand(follower, loadMid),
@@ -150,19 +152,19 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode {
                 ),
                 new FollowPathCommand(follower, openGateMid),
                 new InstantCommand(() -> robot.intake.stopIntake()),
-                new WaitCommand(500),
 
                 new FollowPathCommand(follower, shootMid),
-                FuncCommands.shootThreeRapid(follower, robot),
+                FuncCommands.shootThreeRapidU(follower, robot),
                 // -------- LOAD AND SHOOT GATE --------
+                new InstantCommand(() -> robot.shooter.setSetChain(shootGate)),
                 new RepeatCommand(new SequentialCommandGroup(
                         new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                         new ParallelRaceGroup(
                                 new SequentialCommandGroup(
                                         new FollowPathCommand(follower, openGate),
-                                        new WaitCommand(500),
+                                        new WaitCommand(100),
                                         new FollowPathCommand(follower, loadGate),
-                                        new WaitCommand(700),
+                                        new WaitCommand(550),
                                         new FollowPathCommand(follower, shootGate)
                                 ),
                                 new RepeatCommand(
@@ -175,7 +177,7 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode {
                         ),
                         new InstantCommand(() -> robot.intake.stopIntake()),
 
-                        FuncCommands.shootThreeRapid(follower, robot),
+                        FuncCommands.shootThreeRapidU(follower, robot),
                         new InstantCommand(() -> {
                             if (opmodeTimer.getElapsedTimeSeconds() >= 22.0f) {
                                 isDoneInf = true;
@@ -184,6 +186,7 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode {
 
                 )).interruptOn(() -> isDoneInf),
                 // -------- LOAD AND SHOOT GOAL --------
+                new InstantCommand(() -> robot.shooter.setSetChain(shootGoal)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                 new ParallelRaceGroup(
                         new FollowPathCommand(follower, loadGoal),
@@ -192,7 +195,7 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode {
                 new InstantCommand(() -> robot.intake.stopIntake()),
 
                 new FollowPathCommand(follower, shootGoal),
-                FuncCommands.shootThreeRapid(follower, robot)
+                FuncCommands.shootThreeRapidU(follower, robot)
         );
     }
 

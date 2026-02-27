@@ -59,6 +59,8 @@ public class TeleOpFull extends CommandOpMode {
 
     private boolean isShooting = false;
 
+    private boolean slowMode = false;
+
     private final Robot robot = Robot.getInstance();
 
     private Follower follower;
@@ -211,6 +213,9 @@ public class TeleOpFull extends CommandOpMode {
         driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
                 () -> follower.setPose(robot.fromRed(new Pose(33, 8, Math.toRadians(0)))));
 
+        driver.getGamepadButton(GamepadKeys.Button.RIGHT_STICK_BUTTON).whenPressed(() -> slowMode = true)
+                .whenInactive(() -> slowMode = false);
+
         // SHOOTING SECTION (2 KEYS FOR NOW)
 //        driver.getGamepadButton(GamepadKeys.Button.A).whileActiveContinuous(
 //                new InstantCommand(() -> {
@@ -352,9 +357,13 @@ public class TeleOpFull extends CommandOpMode {
     }
 
     private void fieldCentricDrive() {
-        double y = -(Math.pow(gamepad1.left_stick_y, 3)); // Remember, Y stick value is reversed
-        double x = Math.pow(gamepad1.left_stick_x, 3);
-        double rx = Math.pow(gamepad1.right_stick_x, 3);
+        double mult = 1.0f;
+        if (slowMode) {
+            mult = 0.3f;
+        }
+        double y = -(Math.pow(gamepad1.left_stick_y, 3) * mult); // Remember, Y stick value is reversed
+        double x = Math.pow(gamepad1.left_stick_x, 3) * mult;
+        double rx = Math.pow(gamepad1.right_stick_x, 3) * mult;
 
         double botHeading = follower.getHeading() + Math.toRadians(180);
         if (MConstants.ALLIANCE_COLOR == MConstants.AllianceColor.RED) {

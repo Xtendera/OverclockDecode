@@ -14,6 +14,7 @@ import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
 import com.seattlesolvers.solverslib.command.RepeatCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
@@ -47,12 +48,12 @@ public class FarFarIron extends CommandOpMode {
     private final Pose loadHumanPose = new Pose(134, 11, Math.toRadians(0));
     private final Pose loadHumanBackPose = new Pose(128, 11, Math.toRadians(0));
 
-    private final Pose loadGatePose = new Pose(135d, 45d);
-    private final Pose loadGateControlPoint1Pose = new Pose(136.2, 2.3);
-    private final Pose loadGateControlPoint2Pose = new Pose(135.6, 15.1);
+    private final Pose loadGatePose = new Pose(136d, 45d);
+    private final Pose loadGateControlPoint1Pose = new Pose(135.2, 2.3);
+    private final Pose loadGateControlPoint2Pose = new Pose(134.6, 15.1);
 
-    private final Pose shootPose = new Pose(100, 11, Math.toRadians(0));
-    private final Pose shoot2Pose = new Pose(95, 13, Math.toRadians(0));
+    private final Pose shootPose = new Pose(100, 12, Math.toRadians(0));
+    private final Pose shoot2Pose = new Pose(95, 14, Math.toRadians(0));
     private final Pose endPose = new Pose(96, 25, Math.toRadians(45));
 
     private PathChain loadPark, shootPark, loadHuman, shootHuman, loadGate, shootGate;
@@ -128,20 +129,20 @@ public class FarFarIron extends CommandOpMode {
                 // COLLECTING PARK ROW
                 new InstantCommand(() -> robot.shooter.setSetChain(shootPark)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-//                new ParallelRaceGroup(
+                new ParallelRaceGroup(
                         new FollowPathCommand(follower, loadPark),
-//                        new WaitUntilCommand(() -> robot.intake.isFull())
-//                ),
+                        new WaitUntilCommand(() -> robot.intake.isFull())
+                ),
                 new InstantCommand(() -> robot.intake.stopIntake()),
                 new FollowPathCommand(follower, shootPark),
                 FuncCommands.shootThreeRapidU(follower, robot),
                 // COLLECTING HP ROW
                 new InstantCommand(() -> robot.shooter.setSetChain(shootHuman)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-//                new ParallelRaceGroup(
+                new ParallelRaceGroup(
                         new FollowPathCommand(follower, loadHuman).withTimeout(2000),
-//                        new WaitUntilCommand(() -> robot.intake.isFull())
-//                ),
+                        new WaitUntilCommand(() -> robot.intake.isFull())
+                ),
                 new InstantCommand(() -> robot.intake.stopIntake()),
                 new FollowPathCommand(follower, shootHuman),
                 FuncCommands.shootThreeRapidU(follower, robot),
@@ -149,10 +150,13 @@ public class FarFarIron extends CommandOpMode {
                 new RepeatCommand(
                         new SequentialCommandGroup(
                                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-//                                new ParallelRaceGroup(
-                                        new FollowPathCommand(follower, loadGate),
-//                                        new WaitUntilCommand(() -> robot.intake.isFull())
-//                                ),
+                                new ParallelRaceGroup(
+                                        new SequentialCommandGroup(
+                                                new FollowPathCommand(follower, loadGate),
+                                                new WaitCommand(350)
+                                        ),
+                                        new WaitUntilCommand(() -> robot.intake.isFull())
+                                ),
                                 new FollowPathCommand(follower, shootGate),
                                 new InstantCommand(() -> robot.intake.stopIntake()),
                                 FuncCommands.shootThreeRapidU(follower, robot)

@@ -33,14 +33,14 @@ public class SensorTest extends OpMode {
         boolean sense3Cache = false;
 
         double distanceFlipper = robot.sensorFlipper.distance(DistanceUnit.INCH);
-        sense3Cache = distanceFlipper < MConstants.GATE_SENSOR_THRES;
+//        sense3Cache = distanceFlipper < MConstants.GATE_SENSOR_THRES;
 
         if (sense3Cache) {
 //                int[] colorsMid = robot.sensorMid.getARGB();
 //                sense2Cache = colorsMid[2] >= SENSOR_MID_GREEN_THRES || colorsMid[3] >= SENSOR_MID_BLUE_THRES;
 
             double distanceMid = robot.sensorMid.distance(DistanceUnit.INCH);
-            sense2Cache = distanceMid < MConstants.MID_SENSOR_THRES;
+//            sense2Cache = distanceMid < MConstants.MID_SENSOR_THRES;
         }
 
         if (sense3Cache && sense2Cache) {

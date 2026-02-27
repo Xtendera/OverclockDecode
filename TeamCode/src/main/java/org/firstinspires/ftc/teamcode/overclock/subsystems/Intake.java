@@ -43,17 +43,19 @@ public class Intake extends SubsystemBase {
 //            int SENSOR_MID_BLUE_THRES = 105;
 
             // 0 = Alpha, 1 = Red, 2 = Green, 3 = Blue
-//            int[] colorsFlipper = robot.sensorFlipper.getARGB();
+            int[] colorsFlipper = robot.sensorFlipper.getARGB();
 //            sense3Cache = colorsFlipper[2] >= SENSOR_FLIPPER_GREEN_THRES || colorsFlipper[3] >= SENSOR_FLIPPER_BLUE_THRES;
-            double distanceFlipper = robot.sensorFlipper.distance(DistanceUnit.INCH);
-            sense3Cache = distanceFlipper < MConstants.GATE_SENSOR_THRES;
+//            double distanceFlipper = robot.sensorFlipper.distance(DistanceUnit.INCH);
+//            sense3Cache = distanceFlipper < MConstants.GATE_SENSOR_THRES;
+            sense3Cache = colorsFlipper[3] > MConstants.GATE_BLUE_THRES;
 
             if (sense3Cache) {
-//                int[] colorsMid = robot.sensorMid.getARGB();
+                int[] colorsMid = robot.sensorMid.getARGB();
 //                sense2Cache = colorsMid[2] >= SENSOR_MID_GREEN_THRES || colorsMid[3] >= SENSOR_MID_BLUE_THRES;
 
-                double distanceMid = robot.sensorMid.distance(DistanceUnit.INCH);
-                sense2Cache = distanceMid < MConstants.MID_SENSOR_THRES;
+//                double distanceMid = robot.sensorMid.distance(DistanceUnit.INCH);
+//                sense2Cache = distanceMid < MConstants.MID_SENSOR_THRES;
+                sense2Cache = colorsMid[3] > MConstants.MID_BLUE_THRES;
             }
 
             if (sense3Cache && sense2Cache) {
