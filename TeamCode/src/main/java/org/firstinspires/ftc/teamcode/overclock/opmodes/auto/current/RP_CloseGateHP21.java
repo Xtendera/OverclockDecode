@@ -48,7 +48,7 @@ public class RP_CloseGateHP21 extends CommandOpMode {
 
     private final Pose openGateControl1Pose = new Pose(97, 63.6);
     private final Pose openGatePose = new Pose(129, 58.5f, Math.toRadians(20));
-    private final Pose loadGatePose = new Pose(132, 55, Math.toRadians(55));
+    private final Pose loadGatePose = new Pose(131, 55, Math.toRadians(55));
 
     private final Pose loadGoalPose = new Pose(123, 83);
 
@@ -157,7 +157,7 @@ public class RP_CloseGateHP21 extends CommandOpMode {
                 ),
                 new InstantCommand(() -> robot.intake.stopIntake()),
                 new FollowPathCommand(follower, shootGoal),
-                FuncCommands.shootThreeRapid(follower, robot),
+                FuncCommands.shootThreeRapidU(follower, robot),
                 // -------- LOAD AND SHOOT MID --------
                 // Set shootLeave turret/shooter
                 new InstantCommand(() -> robot.shooter.setSetChain(shootMid)),
@@ -169,7 +169,7 @@ public class RP_CloseGateHP21 extends CommandOpMode {
                 new InstantCommand(() -> robot.intake.stopIntake()),
 
                 new FollowPathCommand(follower, shootMid),
-                FuncCommands.shootThreeRapid(follower, robot),
+                FuncCommands.shootThreeRapidU(follower, robot),
                 // -------- LOAD AND SHOOT GATE --------
                 // Set shootLeave turret/shooter
                 new InstantCommand(() -> robot.shooter.setSetChain(shootGate)),
@@ -178,7 +178,7 @@ public class RP_CloseGateHP21 extends CommandOpMode {
                         new SequentialCommandGroup(
                                 new FollowPathCommand(follower, openGate),
                                 new FollowPathCommand(follower, loadGate),
-                                new WaitCommand(650),
+                                new WaitCommand(375),
                                 new FollowPathCommand(follower, shootGate)
                         ),
                         new RepeatCommand(
@@ -191,7 +191,7 @@ public class RP_CloseGateHP21 extends CommandOpMode {
                 ),
                 new InstantCommand(() -> robot.intake.stopIntake()),
 
-                FuncCommands.shootThreeRapid(follower, robot),
+                FuncCommands.shootThreeRapidU(follower, robot),
                 // -------- LOAD AND SHOOT GATE 2 --------
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                 new ParallelRaceGroup(
@@ -199,7 +199,7 @@ public class RP_CloseGateHP21 extends CommandOpMode {
                                 new FollowPathCommand(follower, openGate),
                                 new WaitCommand(100),
                                 new FollowPathCommand(follower, loadGate),
-                                new WaitCommand(550),
+                                new WaitCommand(400),
                                 new FollowPathCommand(follower, shootGate)
                         ),
                         new RepeatCommand(
@@ -212,11 +212,11 @@ public class RP_CloseGateHP21 extends CommandOpMode {
                 ),
                 new InstantCommand(() -> robot.intake.stopIntake()),
 
-                FuncCommands.shootThreeRapid(follower, robot),
+                FuncCommands.shootThreeRapidU(follower, robot),
                 // -------- LOAD AND SHOOT PARK --------
                 // Set shootLeave turret/shooter
-                new InstantCommand(() -> robot.shooter.setSetChain(shootPark)),
-
+//                new InstantCommand(() -> robot.shooter.setSetChain(shootPark)),
+                new InstantCommand(() -> robot.shooter.enableAutomatic()),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                 new ParallelRaceGroup(
                         new FollowPathCommand(follower, loadPark),
@@ -288,7 +288,7 @@ public class RP_CloseGateHP21 extends CommandOpMode {
             MConstants.robotPos = currPose;
         }
 
-        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), true);
+        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), false);
 
         // Feedback to Driver Hub for debugging
         telemetry.addData("x", follower.getPose().getX());

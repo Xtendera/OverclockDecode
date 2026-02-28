@@ -16,7 +16,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 public class Constants {
     public static FollowerConstants followerConstants = new FollowerConstants()
-            .mass(12.247d)
+            .mass(15.19534d)
             .forwardZeroPowerAcceleration(-25.9916662631d) // -26.062202620740116 -25.74176048236893 -26.171035686288253
             .lateralZeroPowerAcceleration(-63.422250029d)
             .translationalPIDFCoefficients(new PIDFCoefficients(0.13f, 0.0f, 0.015f, 0.02f))
@@ -25,7 +25,7 @@ public class Constants {
             .secondaryHeadingPIDFCoefficients(new PIDFCoefficients(0.65f, 0.0f, 0.01f, 0.0005f))
             .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.015f, 0.0f, 0.001f, 0.6f, 0.009f))
             .useSecondaryDrivePIDF(false)
-//            .secondaryDrivePIDFCoefficients(new FilteredPIDFCoefficients(0.024f, 0.0f, 0.0005f, 0.6f, 0.0f))
+//            .secondaryDrivePIDFCoefficients(new FilteredPIDFCoefficients(0.01f, 0.0f, 0.0f, 0.6f, 0.0f))
             .centripetalScaling(0.0006f)
             ;
 
@@ -37,9 +37,9 @@ public class Constants {
             0.1,
             0.009,
             50,
-            1.35,
+            1.3,
             10,
-            1.35
+            1.3
     );
     public static MecanumConstants driveConstants = new MecanumConstants()
             .maxPower(1)

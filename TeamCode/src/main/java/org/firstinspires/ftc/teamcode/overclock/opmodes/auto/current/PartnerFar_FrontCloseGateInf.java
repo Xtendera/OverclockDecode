@@ -72,7 +72,7 @@ public class PartnerFar_FrontCloseGateInf extends CommandOpMode {
 
         openGateMid = follower.pathBuilder()
                 .addPath(new BezierCurve(robot.fromRed(loadMidPose), robot.fromRed(openGateMidControl1Pose), robot.fromRed(openGateMidPose)))
-                .setLinearHeadingInterpolation(Math.toRadians(0), Math.toRadians(0))
+                .setLinearHeadingInterpolation(Math.toRadians(robot.degreesFromRed(0.0d)), Math.toRadians(robot.degreesFromRed(0.0d)))
                 .build();
 
         shootMid = follower.pathBuilder()
@@ -167,7 +167,8 @@ public class PartnerFar_FrontCloseGateInf extends CommandOpMode {
                 new FollowPathCommand(follower, shootGoal),
                 FuncCommands.shootThreeRapidU(follower, robot),
                 // -------- LOAD AND SHOOT GATE --------
-                new InstantCommand(() -> robot.shooter.setSetChain(shootGate)),
+//                new InstantCommand(() -> robot.shooter.setSetChain(shootGate)),
+                new InstantCommand(() -> robot.shooter.enableAutomatic()),
                 new RepeatCommand(new SequentialCommandGroup(
                         new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                         new ParallelRaceGroup(

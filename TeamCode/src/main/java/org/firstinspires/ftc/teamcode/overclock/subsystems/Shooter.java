@@ -27,6 +27,11 @@ Shooter extends SubsystemBase {
     private boolean tracking = true;
     private boolean automaticTracking = false;
 
+    // Hysteresis overlap to prevent turret flip-flopping at ±180°.
+    // The turret can extend ~5° past 180° on either side before flipping.
+    private static final double TURRET_OVERLAP_RAD = Math.toRadians(15.0);
+    private double prevTurretError = 0.0;
+
     public double turretSet = 0.0f;
 
     public double targetShooterVelocity = 0.0d;
@@ -38,9 +43,9 @@ Shooter extends SubsystemBase {
                     Map.entry(64.9d, 1051.1d),
                     Map.entry(82.5d, 1100.9d),
                     Map.entry(87.1d, 1115.0d),
-                    Map.entry(97.0d, 1175.9d),
+                    Map.entry(97.0d, 1165.9d),
 //                    Map.entry(113.0d, 1235.7d),
-                    Map.entry(113.8d, 1310.0d),
+                    Map.entry(113.8d, 1260.0d),
                     Map.entry(122.3d, 1350.5d),
                     Map.entry(139.3d, 1394.3d),
                     Map.entry(149.6d, 1439.0d),
@@ -54,9 +59,8 @@ Shooter extends SubsystemBase {
                     Map.entry(82.5d, 0.7638d),
                     Map.entry(87.1d, 0.7550d),
                     Map.entry(97.0d, 0.7411d),
-                    Map.entry(113.0d,0.7272d),
-                    Map.entry(113.8d, 0.7022d),
-                    Map.entry(122.3d, 0.7038d),
+                    Map.entry(113.0d,0.76d),
+                    Map.entry(122.3d, 0.7138d),
                     Map.entry(139.3d, 0.7d),
                     Map.entry(149.6d, 0.69d),
                     Map.entry(155d, 0.67d)
@@ -66,6 +70,14 @@ Shooter extends SubsystemBase {
 
     ArrayList<Map.Entry<Double, Double>> timePairs = new ArrayList<>(
             java.util.Arrays.asList(
+//                    new java.util.AbstractMap.SimpleEntry<>(60.418d, 0.52d),
+//                    new java.util.AbstractMap.SimpleEntry<>(75.217d, 0.66d),
+//                    new java.util.AbstractMap.SimpleEntry<>(85.34d, 0.74d),
+//                    new java.util.AbstractMap.SimpleEntry<>(86.529d, 0.64d),
+//                    new java.util.AbstractMap.SimpleEntry<>(101.752d, 0.75d),
+//                    new java.util.AbstractMap.SimpleEntry<>(122.233d, 0.7d),
+//                    new java.util.AbstractMap.SimpleEntry<>(143.94d, 0.78d),
+
                     new java.util.AbstractMap.SimpleEntry<>(60.418d, 0.52d),
                     new java.util.AbstractMap.SimpleEntry<>(75.217d, 0.66d),
                     new java.util.AbstractMap.SimpleEntry<>(85.34d, 0.74d),
@@ -73,6 +85,8 @@ Shooter extends SubsystemBase {
                     new java.util.AbstractMap.SimpleEntry<>(101.752d, 0.75d),
                     new java.util.AbstractMap.SimpleEntry<>(122.233d, 0.79d),
                     new java.util.AbstractMap.SimpleEntry<>(143.94d, 0.89d)
+
+//                    new java.util.AbstractMap.SimpleEntry<>(160.6d, 0.81d)
             )
     );
 
@@ -202,7 +216,25 @@ Shooter extends SubsystemBase {
 
         double angleToTarget = Math.atan2(compState.yDiff, compState.xDiff);
         double turretError = angleToTarget - heading;
+        // Normalize to [-π, π] first
         turretError = Math.atan2(Math.sin(turretError), Math.cos(turretError));
+
+        // Hysteresis: if the turret was on the positive side and the new error just
+        // barely flipped negative (within the overlap zone), keep it on the positive
+        // side (and vice versa). This prevents rapid flip-flopping near ±180°.
+        if (prevTurretError > 0 && turretError < -(Math.PI - TURRET_OVERLAP_RAD)) {
+            // Was positive, new angle is near -180°: wrap to positive side
+            turretError += 2 * Math.PI;
+            // Clamp so turret doesn't exceed its physical range (~195° = π + overlap)
+            turretError = Math.min(turretError, Math.PI + TURRET_OVERLAP_RAD);
+        } else if (prevTurretError < 0 && turretError > (Math.PI - TURRET_OVERLAP_RAD)) {
+            // Was negative, new angle is near +180°: wrap to negative side
+            turretError -= 2 * Math.PI;
+            // Clamp so turret doesn't exceed its physical range
+            turretError = Math.max(turretError, -(Math.PI + TURRET_OVERLAP_RAD));
+        }
+
+        prevTurretError = turretError;
 
 //        newGoalX = angleToTarget;
 

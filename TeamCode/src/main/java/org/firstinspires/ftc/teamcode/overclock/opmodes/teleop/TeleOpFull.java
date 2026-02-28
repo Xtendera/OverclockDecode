@@ -8,6 +8,7 @@ import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.Pose;
+import com.qualcomm.ftcrobotcontroller.BuildConfig;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
@@ -167,6 +168,15 @@ public class TeleOpFull extends CommandOpMode {
         MConstants.OP_MODE_TYPE = MConstants.OpModeType.TELEOP;
         super.reset();
 
+        try {
+            java.text.SimpleDateFormat iso = new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ", java.util.Locale.ROOT);
+            java.util.Date buildDate = iso.parse(BuildConfig.APP_BUILD_TIME);
+            java.text.SimpleDateFormat readable = new java.text.SimpleDateFormat("MMM dd, yyyy h:mm a", java.util.Locale.ROOT);
+            tele.addData("Build Time", readable.format(buildDate));
+        } catch (Exception e) {
+            tele.addData("Build Time", BuildConfig.APP_BUILD_TIME);
+        }
+
         robot.init(hardwareMap);
         com.seattlesolvers.solverslib.command.Robot.enable();
         follower = Constants.createFollower(hardwareMap);
@@ -243,6 +253,12 @@ public class TeleOpFull extends CommandOpMode {
                         gamepad1.rumble(200);
                         return;
                     }
+
+                    if (!isShooting && !robot.thres(robot.shooter.turretController.getTargetPosition(), robot.shooter.getTurretPos(), 12)) {
+                        gamepad1.rumble(200);
+                        return;
+                    }
+
                     isShooting = true;
                     robot.shooter.setGate(MConstants.GATE_OPEN);
                     if (robot.detector.isInFarZone(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading())) {
@@ -313,7 +329,10 @@ public class TeleOpFull extends CommandOpMode {
         follower.update();
 //        updateAprilTag();
         robot.detector.update(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading());
-//        MConstants.robotPos = follower.getPose();
+        Pose currPose = follower.getPose().copy();
+        if (!robot.thres(currPose.getX(), 0, 0.5) && !robot.thres(currPose.getY(), 0, 0.5)) {
+            MConstants.robotPos = currPose;
+        }
         CommandScheduler.getInstance().run();
 
 //        if (robot.aprilTag.isTracking && follower.getVelocity().getMagnitude() < 3.0f && follower.getAngularVelocity() < (Math.PI / 6)) {

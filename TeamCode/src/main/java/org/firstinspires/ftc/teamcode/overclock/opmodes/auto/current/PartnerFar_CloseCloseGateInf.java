@@ -25,7 +25,7 @@ import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.FuncCommands
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @Autonomous(group = "AAA")
-public class PartnerFar_CloseCloseGateInf extends CommandOpMode {
+public class PartnerFar_CloseCloseGateInf extends CommandOpMode { // dont do mid open and cycle twice
     public boolean isInit = false;
 
     private boolean isDoneInf = false;
@@ -186,7 +186,8 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode {
 
                 )).interruptOn(() -> isDoneInf),
                 // -------- LOAD AND SHOOT GOAL --------
-                new InstantCommand(() -> robot.shooter.setSetChain(shootGoal)),
+//                new InstantCommand(() -> robot.shooter.setSetChain(shootGoal)),
+                new InstantCommand(() -> robot.shooter.enableAutomatic()),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                 new ParallelRaceGroup(
                         new FollowPathCommand(follower, loadGoal),

@@ -80,12 +80,12 @@ public class FuncCommands {
                 new ParallelCommandGroup(
                         new SequentialCommandGroup(
                                 startIntakeKicker(robot),
-                                new WaitCommand(350),
+                                new WaitCommand(250),
                                 stopShooter(robot)
                         ),
                         new ShooterVelocityCommand(robot.shooter),
                         new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 4.5f),
-                        new WaitUntilCommand(() -> Util.thres(robot.turretMotor.getCurrentPosition(), robot.shooter.getTurretTargetPos(), 6))
+                        new WaitUntilCommand(() -> Util.thres(robot.turretMotor.getCurrentPosition(), robot.shooter.getTurretTargetPos(), 8))
                 ),
                 startIntakeKicker(robot),
                 openGate(robot),

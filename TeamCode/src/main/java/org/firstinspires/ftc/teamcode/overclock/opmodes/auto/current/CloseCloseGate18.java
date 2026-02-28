@@ -10,6 +10,7 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
+import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
@@ -139,6 +140,7 @@ public class CloseCloseGate18 extends CommandOpMode {
                     robot.shooter.setGate(MConstants.GATE_CLOSE);
                     robot.shooter.setKicker(0.0d);
                     robot.intake.stopIntake();
+                    robot.shooter.setSetChain(shootPreload);
                 }),
                 // -------- SHOOT PRELOAD --------
                 new ParallelCommandGroup(
@@ -146,6 +148,7 @@ public class CloseCloseGate18 extends CommandOpMode {
                         FuncCommands.shootThreeRapid(follower, robot)
                 ),
                 // -------- LOAD AND SHOOT MID --------
+                new InstantCommand(() -> robot.shooter.setSetChain(shootMid)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                 new ParallelRaceGroup(
                         new FollowPathCommand(follower, loadMid),
@@ -154,15 +157,43 @@ public class CloseCloseGate18 extends CommandOpMode {
                 new InstantCommand(() -> robot.intake.stopIntake()),
 
                 new FollowPathCommand(follower, shootMid),
-                FuncCommands.shootThreeRapid(follower, robot),
+                FuncCommands.shootThreeRapidU(follower, robot),
                 // -------- LOAD AND SHOOT GATE --------
+                new InstantCommand(() -> robot.shooter.enableAutomatic()),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                 new ParallelRaceGroup(
                         new SequentialCommandGroup(
                                 new FollowPathCommand(follower, openGate),
-                                new WaitCommand(500),
+                                new WaitCommand(100),
                                 new FollowPathCommand(follower, loadGate),
-                                new WaitCommand(700),
+                                new ParallelRaceGroup(
+                                    new WaitCommand(500),
+                                    new WaitUntilCommand(() -> robot.intake.isFull())
+                                ),
+                                new FollowPathCommand(follower, shootGate)
+                        ),
+                        new RepeatCommand(
+                                new InstantCommand(() -> {
+                                    if (robot.intake.isFull()) {
+                                        robot.intake.stopIntake();
+                                    }
+                                })
+                        )
+                ),
+                new InstantCommand(() -> robot.intake.stopIntake()),
+
+                FuncCommands.shootThreeRapidU(follower, robot),
+                // -------- LOAD AND SHOOT GATE 2 --------
+                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
+                new ParallelRaceGroup(
+                        new SequentialCommandGroup(
+                                new FollowPathCommand(follower, openGate),
+                                new WaitCommand(100),
+                                new FollowPathCommand(follower, loadGate),
+                                new ParallelRaceGroup(
+                                        new WaitCommand(500),
+                                        new WaitUntilCommand(() -> robot.intake.isFull())
+                                ),
                                 new FollowPathCommand(follower, shootGate)
                         ),
                         new RepeatCommand(
@@ -177,6 +208,7 @@ public class CloseCloseGate18 extends CommandOpMode {
 
                 FuncCommands.shootThreeRapid(follower, robot),
                 // -------- LOAD AND SHOOT GOAL --------
+                new InstantCommand(() -> robot.shooter.setSetChain(shootGoal)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                 new ParallelRaceGroup(
                         new FollowPathCommand(follower, loadGoal),
@@ -187,6 +219,7 @@ public class CloseCloseGate18 extends CommandOpMode {
                 new FollowPathCommand(follower, shootGoal),
                 FuncCommands.shootThreeRapid(follower, robot),
                 // -------- LOAD AND SHOOT PARK --------
+                new InstantCommand(() -> robot.shooter.setSetChain(shootPark)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                 new ParallelRaceGroup(
                         new FollowPathCommand(follower, loadPark),
@@ -257,7 +290,7 @@ public class CloseCloseGate18 extends CommandOpMode {
             MConstants.robotPos = currPose;
         }
 
-        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), true);
+        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), false);
 
         // Feedback to Driver Hub for debugging
         telemetry.addData("x", follower.getPose().getX());
