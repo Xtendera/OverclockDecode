@@ -41,7 +41,7 @@ public class FarPushGate15 extends CommandOpMode {
     private final Pose startPose = new Pose(80, 9, Math.toRadians(90));
     private final Pose strafePose = new Pose(95, 9, Math.toRadians(90));
     private final Pose shootPose = new Pose(90, 83, Math.toRadians(37));
-    private final Pose shootLeavePose = new Pose(87, 108);
+    private final Pose shootLeavePose = new Pose(87, 111);
 
     private final Pose loadMidControl1Pose = new Pose(86.8d, 58.7d);
     private final Pose loadMidPose = new Pose(130, 59);

@@ -158,9 +158,10 @@ public class FarFarIronClassic extends CommandOpMode {
                         () -> opmodeTimer.getElapsedTimeSeconds() >= 29.0d //make 29 for leave in last 1s
                 ),
                 FuncCommands.closeGate(robot),
+                new InstantCommand(() -> follower.breakFollowing()),
                 new FollowPathCommand(follower, follower.pathBuilder()
-                        .addPath(new BezierLine(follower.getPose(), endPose))
-                        .setLinearHeadingInterpolation(follower.getHeading(), endPose.getHeading())
+                        .addPath(new BezierLine(follower.getPose(), robot.fromRed(endPose)))
+                        .setLinearHeadingInterpolation(follower.getHeading(), robot.fromRed(endPose).getHeading())
                         .build())
         );
     }
@@ -223,7 +224,7 @@ public class FarFarIronClassic extends CommandOpMode {
             MConstants.robotPos = currPose;
         }
 
-        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
+        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), false);
 
         // Feedback to Driver Hub for debugging
         telemetry.addData("x", follower.getPose().getX());

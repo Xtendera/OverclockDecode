@@ -76,7 +76,7 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode { // dont do mid
                 .build();
 
         shootMid = follower.pathBuilder()
-                .addPath(new BezierCurve(robot.fromRed(openGateMidPose), robot.fromRed(loadMidControl1Pose), robot.fromRed(shootPose)))
+                .addPath(new BezierCurve(robot.fromRed(loadMidPose), robot.fromRed(loadMidControl1Pose), robot.fromRed(shootPose)))
                 .setTangentHeadingInterpolation()
                 .setReversed()
                 .build();
@@ -150,7 +150,7 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode { // dont do mid
                         new FollowPathCommand(follower, loadMid),
                         new WaitUntilCommand(() -> robot.intake.isFull())
                 ),
-                new FollowPathCommand(follower, openGateMid),
+//                new FollowPathCommand(follower, openGateMid),
                 new InstantCommand(() -> robot.intake.stopIntake()),
 
                 new FollowPathCommand(follower, shootMid),
@@ -164,7 +164,10 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode { // dont do mid
                                         new FollowPathCommand(follower, openGate),
                                         new WaitCommand(100),
                                         new FollowPathCommand(follower, loadGate),
-                                        new WaitCommand(550),
+                                        new ParallelRaceGroup(
+                                                new WaitCommand(500),
+                                                new WaitUntilCommand(() -> robot.intake.isFull())
+                                        ),
                                         new FollowPathCommand(follower, shootGate)
                                 ),
                                 new RepeatCommand(
@@ -179,7 +182,7 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode { // dont do mid
 
                         FuncCommands.shootThreeRapidU(follower, robot),
                         new InstantCommand(() -> {
-                            if (opmodeTimer.getElapsedTimeSeconds() >= 22.0f) {
+                            if (opmodeTimer.getElapsedTimeSeconds() >= 20.0f) {
                                 isDoneInf = true;
                             }
                         })
@@ -196,7 +199,7 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode { // dont do mid
                 new InstantCommand(() -> robot.intake.stopIntake()),
 
                 new FollowPathCommand(follower, shootGoal),
-                FuncCommands.shootThreeRapidU(follower, robot)
+                FuncCommands.shootThreeRapid(follower, robot)
         );
     }
 

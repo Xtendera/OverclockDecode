@@ -44,7 +44,7 @@ public class SharkCloseClose extends CommandOpMode { // dont do mid open and cyc
     private final Pose startPose = new Pose(126, 120, Math.toRadians(37));
 
     private final Pose shootPose = new Pose(90, 83, Math.toRadians(37));
-    private final Pose shootLeavePose = new Pose(88, 112);
+    private final Pose shootLeavePose = new Pose(89, 111);
 
     private final Pose loadMidControl1Pose = new Pose(109, 62);
     private final Pose loadMidPose = new Pose(130, 59);
@@ -152,7 +152,7 @@ public class SharkCloseClose extends CommandOpMode { // dont do mid open and cyc
                 new ParallelRaceGroup(
                         new SequentialCommandGroup(
                                 new FollowPathCommand(follower, openGate),
-                                new WaitCommand(100),
+                                new WaitCommand(350),
                                 new FollowPathCommand(follower, loadGate),
                                 new WaitCommand(550),
                                 new FollowPathCommand(follower, shootGate)
@@ -174,9 +174,9 @@ public class SharkCloseClose extends CommandOpMode { // dont do mid open and cyc
                 new ParallelRaceGroup(
                         new SequentialCommandGroup(
                                 new FollowPathCommand(follower, openGate),
-                                new WaitCommand(100),
+                                new WaitCommand(150),
                                 new FollowPathCommand(follower, loadGate),
-                                new WaitCommand(550),
+                                new WaitCommand(600),
                                 new FollowPathCommand(follower, shootGate)
                         ),
                         new RepeatCommand(
@@ -201,7 +201,7 @@ public class SharkCloseClose extends CommandOpMode { // dont do mid open and cyc
                 new InstantCommand(() -> robot.intake.stopIntake()),
 
                 new FollowPathCommand(follower, shootGoal),
-                FuncCommands.shootThreeRapidU(follower, robot)
+                FuncCommands.shootThreeRapid(follower, robot)
         );
     }
 

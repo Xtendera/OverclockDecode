@@ -65,7 +65,8 @@ public class FuncCommands {
                                 new WaitCommand(350),
                                 stopShooter(robot)
                         ),
-                        new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 4.5f)
+                        new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 2.5f),
+                        new WaitUntilCommand(() -> Util.thres(robot.turretMotor.getCurrentPosition(), robot.shooter.getTurretTargetPos(), 8))
                 ),
                 startIntakeKicker(robot),
                 openGate(robot),
@@ -84,7 +85,7 @@ public class FuncCommands {
                                 stopShooter(robot)
                         ),
                         new ShooterVelocityCommand(robot.shooter),
-                        new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 4.5f),
+                        new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 2.5f),
                         new WaitUntilCommand(() -> Util.thres(robot.turretMotor.getCurrentPosition(), robot.shooter.getTurretTargetPos(), 8))
                 ),
                 startIntakeKicker(robot),
@@ -98,7 +99,7 @@ public class FuncCommands {
     public static SequentialCommandGroup shootThreeRapidStart(Follower follower, Robot robot) {
         return new SequentialCommandGroup(
                 new ShooterVelocityCommand(robot.shooter),
-                new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 4.5f),
+                new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 2.5f),
                 new WaitUntilCommand(() -> Util.thres(robot.turretMotor.getCurrentPosition(), robot.turretMotor.motorEx.getTargetPosition(), 6)),
                 startIntakeKicker(robot),
                 new WaitCommand(300),

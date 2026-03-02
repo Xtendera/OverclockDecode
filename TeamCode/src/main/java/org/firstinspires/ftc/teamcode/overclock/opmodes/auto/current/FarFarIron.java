@@ -48,7 +48,7 @@ public class FarFarIron extends CommandOpMode {
     private final Pose loadHumanPose = new Pose(134, 11, Math.toRadians(0));
     private final Pose loadHumanBackPose = new Pose(128, 11, Math.toRadians(0));
 
-    private final Pose loadGatePose = new Pose(136d, 45d);
+    private final Pose loadGatePose = new Pose(136d, 39d);
     private final Pose loadGateControlPoint1Pose = new Pose(135.2, 2.3);
     private final Pose loadGateControlPoint2Pose = new Pose(134.6, 15.1);
 
@@ -143,6 +143,8 @@ public class FarFarIron extends CommandOpMode {
                         new FollowPathCommand(follower, loadHuman).withTimeout(2000),
                         new WaitUntilCommand(() -> robot.intake.isFull())
                 ),
+//                new InstantCommand(() -> robot.intake.forceIntakePower(-0.4d)),
+//                new WaitCommand(25),
                 new InstantCommand(() -> robot.intake.stopIntake()),
                 new FollowPathCommand(follower, shootHuman),
                 FuncCommands.shootThreeRapidU(follower, robot),
@@ -157,16 +159,18 @@ public class FarFarIron extends CommandOpMode {
                                         ),
                                         new WaitUntilCommand(() -> robot.intake.isFull())
                                 ),
-                                new FollowPathCommand(follower, shootGate),
+//                                new InstantCommand(() -> robot.intake.forceIntakePower(-0.4d)),
+//                                new WaitCommand(25),
                                 new InstantCommand(() -> robot.intake.stopIntake()),
+                                new FollowPathCommand(follower, shootGate),
                                 FuncCommands.shootThreeRapidU(follower, robot)
                         ),
                         () -> opmodeTimer.getElapsedTimeSeconds() >= 29.0d //make 29 for leave in last 1s
                 ),
                 FuncCommands.closeGate(robot),
                 new FollowPathCommand(follower, follower.pathBuilder()
-                        .addPath(new BezierLine(follower.getPose(), endPose))
-                        .setLinearHeadingInterpolation(follower.getHeading(), endPose.getHeading())
+                        .addPath(new BezierLine(follower.getPose(), robot.fromRed(endPose)))
+                        .setLinearHeadingInterpolation(follower.getHeading(), robot.fromRed(endPose).getHeading())
                         .build())
         );
     }
@@ -229,7 +233,7 @@ public class FarFarIron extends CommandOpMode {
             MConstants.robotPos = currPose;
         }
 
-        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
+        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), false);
 
         // Feedback to Driver Hub for debugging
         telemetry.addData("x", follower.getPose().getX());
