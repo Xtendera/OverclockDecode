@@ -201,7 +201,7 @@ public class FarFar9 extends CommandOpMode {
         MConstants.robotPos = follower.getPose();
         CommandScheduler.getInstance().run();
 
-        robot.shooter.update(MConstants.robotPos, follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
+        robot.shooter.update(MConstants.robotPos, follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), follower.getAcceleration());
 
         // Feedback to Driver Hub for debugging
         telemetry.addData("x", follower.getPose().getX());

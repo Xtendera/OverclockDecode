@@ -8,6 +8,7 @@ import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.Pose;
+import com.pedropathing.math.Vector;
 import com.qualcomm.ftcrobotcontroller.BuildConfig;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
@@ -340,9 +341,10 @@ public class TeleOpFull extends CommandOpMode {
 //            follower.setPose(robot.aprilTag.aprilPose);
 //        }
 
-        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
+        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), new Vector());
 
         fieldCentricDrive();
+
 
         tele.clear();
         tele.addData("Alliance", MConstants.ALLIANCE_COLOR);

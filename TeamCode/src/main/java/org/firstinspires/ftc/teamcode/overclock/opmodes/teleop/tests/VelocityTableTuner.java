@@ -97,7 +97,7 @@ public class VelocityTableTuner extends CommandOpMode {
         });
 
         driver.getGamepadButton(GamepadKeys.Button.B).whenPressed(() -> {
-            robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getXComponent());
+            robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), follower.getAcceleration());
         });
 
         driver.getGamepadButton(GamepadKeys.Button.X).whenPressed(() -> {
@@ -156,7 +156,7 @@ public class VelocityTableTuner extends CommandOpMode {
         double shooterY = rPose.getY() + 1.7135 * Math.sin(heading) + (-2.252) * Math.cos(heading);
         double velX = follower.getVelocity().getXComponent();
         double velY = follower.getVelocity().getYComponent();
-        Shooter.VelocityState compState = robot.shooter.getCompState(shooterX, shooterY, velX, velY);
+        Shooter.VelocityState compState = robot.shooter.getCompState(shooterX, shooterY, velX, velY, follower.getAcceleration());
         robot.shooter.updateTurret(rPose, compState);
 
 //        robot.shooter.updateShooterPower();

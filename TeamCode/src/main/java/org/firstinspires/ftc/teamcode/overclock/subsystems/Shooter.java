@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.overclock.subsystems;
 
 import com.pedropathing.control.PIDFController;
 import com.pedropathing.geometry.Pose;
+import com.pedropathing.math.Vector;
 import com.pedropathing.paths.PathChain;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.util.InterpLUT;
@@ -180,7 +181,7 @@ Shooter extends SubsystemBase {
     }
 
     // Gets the velocity-compensated distance based on iterative time compensation
-    public VelocityState getCompState(double shooterX, double shooterY, double velocityX, double velocityY) {
+    public VelocityState getCompState(double shooterX, double shooterY, double velocityX, double velocityY, Vector accel) {
         double newShooterX = shooterX;
         double newShooterY = shooterY;
 
@@ -190,8 +191,8 @@ Shooter extends SubsystemBase {
             double currDistance = Math.hypot(xDiff, yDiff);
             double currTime = getClampedTime(currDistance);
 
-            newShooterX = shooterX + (currTime * velocityX);
-            newShooterY = shooterY + (currTime * velocityY);
+            newShooterX = shooterX + (currTime * velocityX) + (0.5 * accel.getXComponent() * Math.pow(currTime, 2));
+            newShooterY = shooterY + (currTime * velocityY) + (0.5 * accel.getYComponent() * Math.pow(currTime, 2));
         }
         double xDiff = robot.fromRed(MConstants.GOAL_POS).getX() - newShooterX;
         double yDiff = robot.fromRed(MConstants.GOAL_POS).getY() - newShooterY;
@@ -271,11 +272,15 @@ Shooter extends SubsystemBase {
 
     boolean runUpdate = true;
 
-    public void update(Pose rPose, double velocityX, double velocityY) {
-        update(rPose, velocityX, velocityY, true);
+    public void update(Pose rPose, double velocityX, double velocityY, Vector accel) {
+        update(rPose, velocityX, velocityY, accel, true);
     }
 
     public void update(Pose rPose, double velocityX, double velocityY, boolean shootOnMove) {
+        update(rPose, velocityX, velocityY, new Vector(), true);
+    }
+
+    public void update(Pose rPose, double velocityX, double velocityY, Vector accel, boolean shootOnMove) {
 
         if (!automaticTracking) {
             velocityX = 0;
@@ -300,7 +305,7 @@ Shooter extends SubsystemBase {
         }
 
 
-        VelocityState compState = getCompState(shooterX, shooterY, velocityX, velocityY);
+        VelocityState compState = getCompState(shooterX, shooterY, velocityX, velocityY, accel);
 
         if (!tracking) {
             compState.distance = 99.0f;
