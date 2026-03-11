@@ -23,22 +23,10 @@ public class Constants {
             .headingPIDFCoefficients(new PIDFCoefficients(1.2f, 0f, 0.08f, 0.15f))
             .secondaryHeadingPIDFCoefficients(new PIDFCoefficients(0.7f,0f,0.08f,0.0005f))
             //            .secondaryHeadingPIDFCoefficients(new PIDFCoefficients(0.65f, 0.0f, 0.01f, 0.0005f))
-
             .useSecondaryHeadingPIDF(true)
             .useSecondaryDrivePIDF(true)
-            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.1f,0.0f,0.000008f,0.6f,0.0f))
+            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.03f,0.0f,0.0001f,0.6f,0.01f))
             .secondaryDrivePIDFCoefficients(new FilteredPIDFCoefficients(0.02f,0f,0.000007f,0.6f,0.01f))
-
-
-            .centripetalScaling(0.0006f)
-
-
-//            .translationalPIDFCoefficients(new PIDFCoefficients(0.13f, 0.0f, 0.015f, 0.02f))
-//            .headingPIDFCoefficients(new PIDFCoefficients(0.9f, 0.0f, 0.03f, 0.015f))
-//            .useSecondaryHeadingPIDF(true)
-//            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.015f, 0.0f, 0.001f, 0.6f, 0.009f))
-//            .useSecondaryDrivePIDF(false)
-//            .secondaryDrivePIDFCoefficients(new FilteredPIDFCoefficients(0.01f, 0.0f, 0.0f, 0.6f, 0.0f))
             .centripetalScaling(0.0006f)
             ;
 
@@ -52,7 +40,7 @@ public class Constants {
             50,
             1,
             10,
-            1.2
+            1
     );
     public static MecanumConstants driveConstants = new MecanumConstants()
             .maxPower(1)
