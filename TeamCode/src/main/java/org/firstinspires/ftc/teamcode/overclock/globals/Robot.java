@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.overclock.globals;
 
 import com.pedropathing.geometry.Pose;
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.hardware.SensorRevColorV3;
@@ -13,6 +14,7 @@ import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 import org.firstinspires.ftc.teamcode.overclock.hardware.AdafruitNeoPixel;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Drive;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Intake;
+import org.firstinspires.ftc.teamcode.overclock.subsystems.LimeLight;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Pixel;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Shooter;
 
@@ -50,6 +52,9 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
 
     public AdafruitNeoPixel pixelController;
     public Pixel pixel;
+
+    public Limelight3A ll;
+    public LimeLight limelight;
 
     // Flipper
     public CRServoEx kickerServo;
@@ -112,6 +117,13 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         pixelController.clearLeds();
 
         pixel = new Pixel();
+
+        ll = hwMap.get(Limelight3A.class, "limelight");
+        ll.pipelineSwitch(0);
+
+        ll.start();
+
+        limelight = new LimeLight();
 
         // Set LEDs to alliance temporarily
         pixel.setColorAlliance();

@@ -19,15 +19,10 @@ public class Constants {
             .mass(15.19534d)
             .forwardZeroPowerAcceleration(-24.0532869d) // -26.062202620740116 -25.74176048236893 -26.171035686288253
             .lateralZeroPowerAcceleration(-59.373965d)
-            .translationalPIDFCoefficients(new PIDFCoefficients(0.15f, 0.0f, 0.02f, 0.02f))
-            .headingPIDFCoefficients(new PIDFCoefficients(1.2f, 0f, 0.08f, 0.15f))
-            .secondaryHeadingPIDFCoefficients(new PIDFCoefficients(0.7f,0f,0.08f,0.0005f))
-            //            .secondaryHeadingPIDFCoefficients(new PIDFCoefficients(0.65f, 0.0f, 0.01f, 0.0005f))
-            .useSecondaryHeadingPIDF(true)
-            .useSecondaryDrivePIDF(true)
-            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.03f,0.0f,0.0001f,0.6f,0.01f))
-            .secondaryDrivePIDFCoefficients(new FilteredPIDFCoefficients(0.02f,0f,0.000007f,0.6f,0.01f))
-            .centripetalScaling(0.0006f)
+            .translationalPIDFCoefficients(new PIDFCoefficients(0.075, 0.0, 0.012, 0.025))
+            .headingPIDFCoefficients(new PIDFCoefficients(1, 0, 0.09, 0.022))
+            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.017, 0, 0.0003, 0.6, 0.022))
+            .useSecondaryDrivePIDF(false)
             ;
 
 //    public static PathConstraints pathConstraints = new PathConstraints(0.99, 100, 1.5f, 1.2f);
@@ -38,7 +33,7 @@ public class Constants {
             0.1,
             0.009,
             50,
-            1,
+            0.6,
             10,
             1
     );
