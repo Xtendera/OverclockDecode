@@ -30,8 +30,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
+import org.firstinspires.ftc.teamcode.overclock.globals.PositionKalmanFilter;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
-import org.firstinspires.ftc.teamcode.overclock.globals.RobotKalmanFilter;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
@@ -54,6 +54,8 @@ public class TeleOpFull extends CommandOpMode {
     private final GamepadManager g1 = PanelsGamepad.INSTANCE.getFirstManager();
     private final GamepadManager g2 = PanelsGamepad.INSTANCE.getSecondManager();
 
+    private PositionKalmanFilter kf;
+
     private boolean isShooting = false;
 
     private boolean slowMode = false;
@@ -61,8 +63,6 @@ public class TeleOpFull extends CommandOpMode {
     private final Robot robot = Robot.getInstance();
 
     private Follower follower;
-
-    private RobotKalmanFilter kalmanFilter;
 
     private GamepadEx driver;
 
@@ -96,17 +96,13 @@ public class TeleOpFull extends CommandOpMode {
         follower.setStartingPose(MConstants.robotPos);
         follower.update();
 
-        kalmanFilter = new RobotKalmanFilter(MConstants.robotPos, 0.5, 0.001, 1.5);
+        kf = new PositionKalmanFilter(MConstants.robotPos.getX(), MConstants.robotPos.getY(), 0.01f, 0.05f, 1.0);
 
         telemetry.setMsTransmissionInterval(400);
-
-//        initAprilTag();
 
         robot.shooter.setGate(MConstants.GATE_CLOSE);
         robot.shooter.setKicker(0.0d);
         robot.intake.forceIntakePower(0.0d);
-//        Gamepad ga1 = g1.asCombinedFTCGamepad(gamepad1);
-//        Gamepad ga2 = g2.asCombinedFTCGamepad(gamepad2);
 
         driver = new GamepadEx(gamepad1);
         GamepadEx operator = new GamepadEx(gamepad2);
@@ -119,7 +115,7 @@ public class TeleOpFull extends CommandOpMode {
                 () -> follower.setPose(robot.fromRed(new Pose(128.5, 79, Math.toRadians(0)))));
 
         driver.getGamepadButton(GamepadKeys.Button.SHARE).whenPressed(
-                () -> follower.setPose(robot.fromRed(new Pose(9, 8, Math.toRadians(0))))
+                () -> follower.setPose(robot.fromRed(new Pose(9, 8, Math.toRadians(180))))
 
         );
 
@@ -206,31 +202,27 @@ public class TeleOpFull extends CommandOpMode {
     }
 
     @Override
-    public void end() {
-//        visionPortal.close();
-    }
-
-    @Override
     public void run() {
 
         follower.update();
-//        updateAprilTag();
         robot.limelight.updatePos(follower.getHeading());
         robot.detector.update(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading());
-        Pose currPose = follower.getPose().copy();
+        CommandScheduler.getInstance().run();
+//
+        kf.predictStep();
+        kf.updateOdometry(follower.getPose().copy().getX(), follower.getPose().copy().getY());
+        if (robot.limelight.isTracking) {
+            kf.updateAprilTag(robot.limelight.MT2Pose.copy().getX(), robot.limelight.MT2Pose.copy().getY());
+        }
+        double[] pos = kf.getPosition();
+        follower.setPose(new Pose(pos[0], pos[1], follower.getHeading()));
+
+        Pose currPose = follower.getPose();
         if (!robot.thres(currPose.getX(), 0, 0.5) && !robot.thres(currPose.getY(), 0, 0.5)) {
             MConstants.robotPos = currPose;
         }
-        CommandScheduler.getInstance().run();
 
-        if (robot.limelight.isTracking) {
-//            follower.setPose(robot.aprilTag.fuseWithAprilPose(follower.getPose()));
-//            Pose fused = fusePoses(follower.getPose(), robot.limelight.MT2Pose);
-//            follower.setPose(robot.limelight.MT1Pose);
-//            follower.setPose(robot.aprilTag.aprilPose);
-        }
-
-        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), new Vector());
+        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), follower.getAcceleration().copy());
 
         fieldCentricDrive();
 
@@ -241,7 +233,7 @@ public class TeleOpFull extends CommandOpMode {
         tele.addData("Distance from Goal", follower.getPose().distanceFrom(robot.fromRed(MConstants.GOAL_POS)));
         tele.addLine();
         tele.addData("Robot Pos", follower.getPose());
-        tele.addData("Limelight Pos", robot.limelight.MT1Pose);
+        tele.addData("Limelight Pos", robot.limelight.MT2Pose);
         tele.addData("isTracking", robot.limelight.isTracking);
         tele.addLine();
         tele.addData("Is In Launch Zone?", robot.detector.isInLaunchZone(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading()));
@@ -267,19 +259,6 @@ public class TeleOpFull extends CommandOpMode {
 
         updateTelemetry(tele);
         super.run();
-    }
-
-    /**
-     * Fuses odometry and AprilTag pose estimates using the Kalman filter.
-     *
-     * @param odomPose  current pose from the odometry localizer
-     * @param tagPose   current pose reported by the AprilTag pipeline
-     * @return          fused pose estimate
-     */
-    public Pose fusePoses(Pose odomPose, Pose tagPose) {
-        kalmanFilter.updateWithOdometry(odomPose);
-        kalmanFilter.updateWithAprilTag(tagPose);
-        return kalmanFilter.getPose();
     }
 
     private void fieldCentricDrive() {
@@ -315,6 +294,5 @@ public class TeleOpFull extends CommandOpMode {
         robot.BLmotor.set(backLeftPower);
         robot.FRmotor.set(frontRightPower);
         robot.BRmotor.set(backRightPower);
-//        robot.turretMotor.set(0d);
     }
 }

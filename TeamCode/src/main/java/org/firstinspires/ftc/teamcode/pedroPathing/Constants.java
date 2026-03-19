@@ -22,31 +22,30 @@ public class Constants {
             .translationalPIDFCoefficients(new PIDFCoefficients(0.075, 0.0, 0.012, 0.025))
             .headingPIDFCoefficients(new PIDFCoefficients(1, 0, 0.09, 0.022))
             .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.017, 0, 0.0003, 0.6, 0.022))
-            .useSecondaryDrivePIDF(false)
             ;
 
-//    public static PathConstraints pathConstraints = new PathConstraints(0.99, 100, 1.5f, 1.2f);
+    public static PathConstraints pathConstraints = new PathConstraints(0.99, 100, 1f, 1f);
 
-    public static PathConstraints pathConstraints = new PathConstraints(
-            0.995,
-            0.1,
-            0.1,
-            0.009,
-            50,
-            0.6,
-            10,
-            1
-    );
+//    public static PathConstraints pathConstraints = new PathConstraints(
+//            0.995,
+//            0.1,
+//            0.1,
+//            0.009,
+//            50,
+//            0.6,
+//            10,
+//            1
+//    );
     public static MecanumConstants driveConstants = new MecanumConstants()
             .maxPower(1)
             .rightFrontMotorName("frontRight")
             .rightRearMotorName("backRight")
             .leftRearMotorName("backLeft")
             .leftFrontMotorName("frontLeft")
-            .leftFrontMotorDirection(DcMotorSimple.Direction.FORWARD)
-            .leftRearMotorDirection(DcMotorSimple.Direction.FORWARD)
-            .rightFrontMotorDirection(DcMotorSimple.Direction.REVERSE)
-            .rightRearMotorDirection(DcMotorSimple.Direction.REVERSE)
+            .leftFrontMotorDirection(DcMotorSimple.Direction.REVERSE)
+            .leftRearMotorDirection(DcMotorSimple.Direction.REVERSE)
+            .rightFrontMotorDirection(DcMotorSimple.Direction.FORWARD)
+            .rightRearMotorDirection(DcMotorSimple.Direction.FORWARD)
             .xVelocity(84.55169d) // 85.30513637272392 84.68011330431841 83.66982575664369
             .yVelocity(63.610491d); // 63.71409594918801 63.631969061423476  63.48540827233022
 

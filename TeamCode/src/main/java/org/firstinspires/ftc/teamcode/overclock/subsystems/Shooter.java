@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.overclock.subsystems;
 
+import com.pedropathing.control.LowPassFilter;
 import com.pedropathing.control.PIDFController;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.math.Vector;
@@ -24,6 +25,10 @@ Shooter extends SubsystemBase {
     private final InterpLUT timeLut = new InterpLUT();
     public final PIDFController turretController = new PIDFController(MConstants.TURRET_COEFF);
 
+    public final LowPassFilter velXFilter = new LowPassFilter(MConstants.LOWPASS_VELOCITY_A);
+    public final LowPassFilter velYFilter = new LowPassFilter(MConstants.LOWPASS_VELOCITY_A);
+    public long lastLoop = System.currentTimeMillis();
+
     public boolean isHolding = false;
     private boolean tracking = true;
     private boolean automaticTracking = false;
@@ -39,55 +44,48 @@ Shooter extends SubsystemBase {
 
     private Pose setPose = new Pose();
 
+    // 139.1d, 1407.3d, 0.6983, 0.82t
+
     ArrayList<Map.Entry<Double, Double>> velPairs = new ArrayList<>(
             List.of(
-                    Map.entry(64.9d, 1051.1d),
-                    Map.entry(82.5d, 1100.9d),
-                    Map.entry(87.1d, 1115.0d),
-                    Map.entry(97.0d, 1165.9d),
-//                    Map.entry(113.0d, 1235.7d),
-                    Map.entry(113.8d, 1260.0d),
-                    Map.entry(122.3d, 1350.5d),
-                    Map.entry(139.3d, 1394.3d),
-                    Map.entry(149.6d, 1439.0d),
-                    Map.entry(155d, 1460.0d)
+                    Map.entry(55.8d, 977.0d),
+                    Map.entry(75.0d, 1114.6d),
+                    Map.entry(86.6d, 1235.1d),
+                    Map.entry(102.9d, 1235.1d),
+                    Map.entry(108.3d, 1177.1d),
+                    Map.entry(117.0d, 1303.9d),
+                    Map.entry(131.6d, 1342.3d),
+                    Map.entry(139.1d, 1407.3d),
+                    Map.entry(157.1d, 1508.1d)
             )
     );
 
     ArrayList<Map.Entry<Double, Double>> hoodPairs = new ArrayList<>(
             List.of(
-                    Map.entry(64.9d, 0.7761d),
-                    Map.entry(82.5d, 0.7638d),
-                    Map.entry(87.1d, 0.7550d),
-                    Map.entry(97.0d, 0.7411d),
-                    Map.entry(113.0d,0.76d),
-                    Map.entry(122.3d, 0.7138d),
-                    Map.entry(139.3d, 0.7d),
-                    Map.entry(149.6d, 0.69d),
-                    Map.entry(155d, 0.67d)
+                    Map.entry(55.8d, 0.7906d),
+                    Map.entry(75.0d, 0.7228d),
+                    Map.entry(86.6d, 0.6772d),
+                    Map.entry(102.9d, 0.6772d),
+                    Map.entry(108.3d, 0.7133d),
+                    Map.entry(117.0d, 0.6772d),
+                    Map.entry(131.6d, 0.6950d),
+                    Map.entry(139.1d, 0.6983d),
+                    Map.entry(157.1d, 0.6950d)
 
             )
     );
 
     ArrayList<Map.Entry<Double, Double>> timePairs = new ArrayList<>(
             java.util.Arrays.asList(
-//                    new java.util.AbstractMap.SimpleEntry<>(60.418d, 0.52d),
-//                    new java.util.AbstractMap.SimpleEntry<>(75.217d, 0.66d),
-//                    new java.util.AbstractMap.SimpleEntry<>(85.34d, 0.74d),
-//                    new java.util.AbstractMap.SimpleEntry<>(86.529d, 0.64d),
-//                    new java.util.AbstractMap.SimpleEntry<>(101.752d, 0.75d),
-//                    new java.util.AbstractMap.SimpleEntry<>(122.233d, 0.7d),
-//                    new java.util.AbstractMap.SimpleEntry<>(143.94d, 0.78d),
-
-                    new java.util.AbstractMap.SimpleEntry<>(60.418d, 0.52d),
-                    new java.util.AbstractMap.SimpleEntry<>(75.217d, 0.66d),
-                    new java.util.AbstractMap.SimpleEntry<>(85.34d, 0.74d),
-                    new java.util.AbstractMap.SimpleEntry<>(86.529d, 0.64d),
-                    new java.util.AbstractMap.SimpleEntry<>(101.752d, 0.75d),
-                    new java.util.AbstractMap.SimpleEntry<>(122.233d, 0.79d),
-                    new java.util.AbstractMap.SimpleEntry<>(143.94d, 0.89d)
-
-//                    new java.util.AbstractMap.SimpleEntry<>(160.6d, 0.81d)
+                    Map.entry(55.8d, 0.455d),
+                    Map.entry(75.0d, 0.465d),
+                    Map.entry(86.6d, 0.49d),
+                    Map.entry(102.9d, 0.565d),
+                    Map.entry(108.3d, 0.69d),
+                    Map.entry(117.0d, 0.67d),
+                    Map.entry(131.6d, 0.735d),
+                    Map.entry(139.1d, 0.82d),
+                    Map.entry(157.1d, 0.79d)
             )
     );
 
@@ -217,7 +215,7 @@ Shooter extends SubsystemBase {
 
         double angleToTarget = Math.atan2(compState.yDiff, compState.xDiff);
         double turretError = angleToTarget - heading;
-        // Normalize to [-π, π] first
+        // NormalizeupdateTurret to [-π, π] first
         turretError = Math.atan2(Math.sin(turretError), Math.cos(turretError));
 
         // Hysteresis: if the turret was on the positive side and the new error just
@@ -304,8 +302,19 @@ Shooter extends SubsystemBase {
             velocityY = 0;
         }
 
+        double prevVelX = velXFilter.getState();
+        double prevVelY = velYFilter.getState();
 
-        VelocityState compState = getCompState(shooterX, shooterY, velocityX, velocityY, accel);
+        velXFilter.update(velocityX, 0.0d);
+        velYFilter.update(velocityY, 0.0d);
+
+        double deltaTime = (double) (System.currentTimeMillis() - lastLoop) / 1000;
+        lastLoop = System.currentTimeMillis();
+
+        double accelX = (velXFilter.getState() - prevVelX) / deltaTime;
+        double accelY = (velYFilter.getState() - prevVelY) / deltaTime;
+
+        VelocityState compState = getCompState(shooterX, shooterY, velXFilter.getState(), velYFilter.getState(), new Vector(accelX, accelY));
 
         if (!tracking) {
             compState.distance = 99.0f;

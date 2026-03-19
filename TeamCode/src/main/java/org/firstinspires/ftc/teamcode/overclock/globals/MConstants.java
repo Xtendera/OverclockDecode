@@ -39,14 +39,14 @@ public class MConstants {
 
     // Turret
     public static final double TURRET_KP =  1702.68449197861/(2 * Math.PI);
-    public static final Pose GOAL_POS = new Pose(138, 137); // 139 138
+    public static final Pose GOAL_POS = new Pose(137, 138); // 139 138
 
     public static final Pose SHOOTER_OFFSET = new Pose(1.7135d, 2.252d);
 
     // Shooter
 
 //    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.0d, 0.00d, 0.00d, 0.0d);
-    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.0059d, 0.00d, 0.000012d, 0.0d);
+    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.0036d, 0.00d, 0.000015, 0.0d);
 
     public static final double SHOOTER_TPS_THRESHOLD = 60; // 30
     public static double SHOOTER_BANG_THRESHOLD = 15; // 30
@@ -71,4 +71,7 @@ public class MConstants {
 
     public static final double GATE_BLUE_THRES = 200;
     public static final double MID_BLUE_THRES = 130;
+
+    public static final double LOWPASS_VELOCITY_A = 0.1f;
+    public static final double LOWPASS_ACCEL_A = 0.7f;
 }

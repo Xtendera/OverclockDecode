@@ -4,6 +4,7 @@ import com.bylazar.gamepad.GamepadManager;
 import com.bylazar.gamepad.PanelsGamepad;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.Pose;
+import com.pedropathing.math.Vector;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
@@ -151,12 +152,17 @@ public class VelocityTableTuner extends CommandOpMode {
 //        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
 
         Pose rPose = follower.getPose();
+        double robotX = rPose.getX();
+        double robotY = rPose.getY();
         double heading = rPose.getHeading();
-        double shooterX = rPose.getX() + 1.7135 * Math.cos(heading) - (-2.252) * Math.sin(heading);
-        double shooterY = rPose.getY() + 1.7135 * Math.sin(heading) + (-2.252) * Math.cos(heading);
-        double velX = follower.getVelocity().getXComponent();
-        double velY = follower.getVelocity().getYComponent();
-        Shooter.VelocityState compState = robot.shooter.getCompState(shooterX, shooterY, velX, velY, follower.getAcceleration());
+
+        double shooterX = robotX + 1.7135 * Math.cos(heading) - (-2.252) * Math.sin(heading);
+        double shooterY = robotY + 1.7135 * Math.sin(heading) + (-2.252) * Math.cos(heading);
+
+
+
+        Shooter.VelocityState compState = robot.shooter.getCompState(shooterX, shooterY, 0, 0, new Vector());
+
         robot.shooter.updateTurret(rPose, compState);
 
 //        robot.shooter.updateShooterPower();
@@ -182,8 +188,17 @@ public class VelocityTableTuner extends CommandOpMode {
         telemetry.addData("Target Velocity", robot.shooter.getTargetVel());
         telemetry.addData("Max TPS", robot.shooterMotor.ACHIEVABLE_MAX_TICKS_PER_SECOND);
 
-        telemetry.addData("Velocity Pairs (d, v)", velPairs);
-        telemetry.addData("Hood Pairs (d, h)", hoodPairs);
+        StringBuilder velSb = new StringBuilder();
+        for (Map.Entry<Double, Double> e : velPairs) {
+            velSb.append(String.format("\nMap.entry(%.1fd, %.1fd),", e.getKey(), e.getValue()));
+        }
+        telemetry.addLine("velPairs:" + velSb);
+
+        StringBuilder hoodSb = new StringBuilder();
+        for (Map.Entry<Double, Double> e : hoodPairs) {
+            hoodSb.append(String.format("\nMap.entry(%.4fd, %.4fd),", e.getKey(), e.getValue()));
+        }
+        telemetry.addLine("hoodPairs:" + hoodSb);
         updateTelemetry(telemetry);
         super.run();
     }

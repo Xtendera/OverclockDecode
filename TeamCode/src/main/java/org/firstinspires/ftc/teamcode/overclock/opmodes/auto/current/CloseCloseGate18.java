@@ -48,8 +48,8 @@ public class CloseCloseGate18 extends CommandOpMode {
     private final Pose loadMidPose = new Pose(130, 59);
 
     private final Pose openGateControl1Pose = new Pose(97, 63.6);
-    private final Pose openGatePose = new Pose(132, 59.5, Math.toRadians(37));
-    private final Pose loadGatePose = new Pose(132, 55, Math.toRadians(55));
+    private final Pose openGatePose = new Pose(131, 58.5, Math.toRadians(37));
+    private final Pose loadGatePose = new Pose(131, 55, Math.toRadians(55));
 
     private final Pose loadGoalPose = new Pose(124, 83);
 
@@ -159,7 +159,7 @@ public class CloseCloseGate18 extends CommandOpMode {
                 new FollowPathCommand(follower, shootMid),
                 FuncCommands.shootThreeRapidU(follower, robot),
                 // -------- LOAD AND SHOOT GATE --------
-                new InstantCommand(() -> robot.shooter.enableAutomatic()),
+                new InstantCommand(() -> robot.shooter.setSetChain(shootGate)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                 new ParallelRaceGroup(
                         new SequentialCommandGroup(
@@ -220,6 +220,7 @@ public class CloseCloseGate18 extends CommandOpMode {
                 FuncCommands.shootThreeRapid(follower, robot),
                 // -------- LOAD AND SHOOT PARK --------
                 new InstantCommand(() -> robot.shooter.setSetChain(shootPark)),
+                new InstantCommand(() -> robot.shooter.enableAutomatic()),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                 new ParallelRaceGroup(
                         new FollowPathCommand(follower, loadPark),

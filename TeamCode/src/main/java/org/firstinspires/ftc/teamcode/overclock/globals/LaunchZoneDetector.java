@@ -1,7 +1,5 @@
 package org.firstinspires.ftc.teamcode.overclock.globals;
 
-import com.pedropathing.follower.Follower;
-
 public class LaunchZoneDetector {
     private final double robotWidth;
     private final double robotHeight;

@@ -154,8 +154,9 @@ public class RobotKalmanFilter {
     }
 
     /**
-     * Update with AprilTag measurement from Pose
-     * AprilTag has higher variance but doesn't drift
+     * Update with AprilTag measurement from Pose.
+     * Acts as a second correction in the same time step — no extra predict.
+     * AprilTag has higher variance but doesn't drift.
      */
     public void updateWithAprilTag(Pose aprilTagPose, double confidence) {
         // AprilTag noise inversely proportional to confidence
@@ -166,8 +167,7 @@ public class RobotKalmanFilter {
         measurementNoise.setEntry(1, 1, tagNoiseVar);
         measurementNoise.setEntry(2, 2, tagNoiseVar);
 
-        // Predict step
-        filter.predict();
+        // No predict here — updateWithOdometry already advanced the time step;
 
         // Measurement vector from Pose
         RealVector z = MatrixUtils.createRealVector(new double[]{
