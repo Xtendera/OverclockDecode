@@ -21,7 +21,9 @@ public class Constants {
             .lateralZeroPowerAcceleration(-59.373965d)
             .translationalPIDFCoefficients(new PIDFCoefficients(0.075, 0.0, 0.012, 0.025))
             .headingPIDFCoefficients(new PIDFCoefficients(1, 0, 0.09, 0.022))
-            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.017, 0, 0.0003, 0.6, 0.022))
+            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.015, 0, 0.0003, 0.6, 0.013))
+//            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.0155, 0, 0.0003, 0.6, 0.013))
+            .centripetalScaling(0.00065f)
             ;
 
     public static PathConstraints pathConstraints = new PathConstraints(0.99, 100, 1f, 1f);

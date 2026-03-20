@@ -10,12 +10,14 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
+import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.RepeatCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
+import org.firstinspires.ftc.teamcode.overclock.globals.Drawing;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.FuncCommands;
@@ -44,17 +46,12 @@ public class FarFarIronClassic extends CommandOpMode {
 
     private final Pose loadHumanPose = new Pose(134, 11, Math.toRadians(0));
     private final Pose loadHumanInfPose = new Pose(134, 24, Math.toRadians(0));
-    private final Pose loadHumanBackPose = new Pose(128, 11, Math.toRadians(0));
-
-    private final Pose loadGatePose = new Pose(135d, 45d);
-    private final Pose loadGateControlPoint1Pose = new Pose(136.2, 2.3);
-    private final Pose loadGateControlPoint2Pose = new Pose(135.6, 15.1);
 
     private final Pose shootPose = new Pose(100, 11, Math.toRadians(0));
     private final Pose shoot2Pose = new Pose(95, 13, Math.toRadians(0));
     private final Pose endPose = new Pose(100, 25, Math.toRadians(45));
 
-    private PathChain loadPark, shootPark, loadHuman, shootHuman, loadGate, shootGate;
+    private PathChain loadPark, shootPark, loadHuman, shootHuman, loadGate, loadGate2, shootGate;
 
     public void buildPaths() {
         loadPark = follower.pathBuilder()
@@ -66,15 +63,8 @@ public class FarFarIronClassic extends CommandOpMode {
                 .setLinearHeadingInterpolation(robot.fromRed(loadParkPose).getHeading(), robot.fromRed(shootPose).getHeading())
                 .build();
         loadHuman = follower.pathBuilder()
-                // FORWARD
                 .addPath(new BezierLine(robot.fromRed(shootPose), robot.fromRed(loadHumanPose)))
                 .setLinearHeadingInterpolation(robot.fromRed(shootPose).getHeading(), robot.fromRed(loadHumanPose).getHeading())
-                // BACKWARD
-                .addPath(new BezierLine(robot.fromRed(loadHumanPose), robot.fromRed(loadHumanBackPose)))
-                .setLinearHeadingInterpolation(robot.fromRed(loadHumanPose).getHeading(), robot.fromRed(loadHumanBackPose).getHeading())
-                // FORWARD
-                .addPath(new BezierLine(robot.fromRed(loadHumanBackPose), robot.fromRed(loadHumanPose)))
-                .setLinearHeadingInterpolation(robot.fromRed(loadHumanBackPose).getHeading(), robot.fromRed(loadHumanPose).getHeading())
                 .build();
         shootHuman = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(loadHumanPose), robot.fromRed(shoot2Pose)))
@@ -84,10 +74,31 @@ public class FarFarIronClassic extends CommandOpMode {
                 .addPath(new BezierLine(robot.fromRed(shoot2Pose), robot.fromRed(loadHumanInfPose)))
                 .setLinearHeadingInterpolation(robot.fromRed(shoot2Pose).getHeading(), robot.fromRed(loadHumanInfPose).getHeading())
                 .build();
+        loadGate2 = follower.pathBuilder()
+                .addPath(new BezierLine(robot.fromRed(shoot2Pose), robot.fromRed(loadHumanPose)))
+                .setLinearHeadingInterpolation(robot.fromRed(shoot2Pose).getHeading(), robot.fromRed(loadHumanPose).getHeading())
+                .build();
         shootGate = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(loadHumanInfPose), robot.fromRed(shoot2Pose)))
                 .setLinearHeadingInterpolation(robot.fromRed(loadHumanInfPose).getHeading(), robot.fromRed(shoot2Pose).getHeading())
                 .build();
+
+        currInf = loadGate;
+    }
+
+    public PathChain currInf;
+//    int infState = 0;
+    boolean infState = true;
+
+    public void swapInfPath() {
+        infState = !infState;
+//        if (infState == 0) {
+//            currInf = loadGate;
+//            infState = 1;
+//        } else {
+//            currInf = loadGate2;
+//            infState = 0;
+//        }
     }
 
     public void initialize_selected() {
@@ -148,7 +159,12 @@ public class FarFarIronClassic extends CommandOpMode {
                         new SequentialCommandGroup(
                                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
 //                                new ParallelRaceGroup(
-                                        new FollowPathCommand(follower, loadGate),
+                                        new InstantCommand(this::swapInfPath),
+                                        new ConditionalCommand(
+                                                new FollowPathCommand(follower, loadGate2),
+                                                new FollowPathCommand(follower, loadGate),
+                                                () -> infState
+                                        ),
 //                                        new WaitUntilCommand(() -> robot.intake.isFull())
 //                                ),
                                 new FollowPathCommand(follower, shootGate),
@@ -168,6 +184,7 @@ public class FarFarIronClassic extends CommandOpMode {
 
     @Override
     public void initialize_loop() {
+        Drawing.init();
         if (isInit) {
             telemetry.addData("Turret Position", robot.turretMotor.getCurrentPosition());
             telemetry.addData("Constants Pos", MConstants.robotPos);
@@ -218,6 +235,12 @@ public class FarFarIronClassic extends CommandOpMode {
 
         // These loop the movements of the robot, these must be called continuously in order to work
         follower.update();
+
+
+        Drawing.drawRobot(follower.getPose());
+        if (follower.getCurrentPathChain() != null) {
+            Drawing.drawPath(follower.getCurrentPathChain(), Drawing.historyLook);
+        }
         CommandScheduler.getInstance().run();
         Pose currPose = follower.getPose().copy();
         if (!robot.thres(currPose.getX(), 0, 0.5) && !robot.thres(currPose.getY(), 0, 0.5)) {

@@ -37,6 +37,10 @@ public class MConstants {
         return (long) (60 * TPS) / 28;
     }
 
+    // Swivel
+    public static double SWIVEL_FIELD = 0.0f;
+    public static double SWIVEL_TAG = 0.0f;
+
     // Turret
     public static final double TURRET_KP =  1702.68449197861/(2 * Math.PI);
     public static final Pose GOAL_POS = new Pose(137, 138); // 139 138

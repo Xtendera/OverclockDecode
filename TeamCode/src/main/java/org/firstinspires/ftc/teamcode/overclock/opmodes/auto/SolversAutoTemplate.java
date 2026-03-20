@@ -67,10 +67,36 @@ public class SolversAutoTemplate extends CommandOpMode {
 
     @Override
     public void initialize_loop() {
-        if (TeamSelection.showTeamSelection(gamepad1, telemetry, isInit)) {
+        if (isInit) {
+            telemetry.addData("Turret Position", robot.turretMotor.getCurrentPosition());
+            telemetry.addData("Constants Pos", MConstants.robotPos);
+            telemetry.update();
+            return;
+        }
+        telemetry.addLine("Select Your Alliance! (Press A to Confirm)");
+        telemetry.addLine("==============");
+        if (gamepad1.dpad_up) {
+            MConstants.ALLIANCE_COLOR = MConstants.AllianceColor.RED;
+            MConstants.robotPos = robot.fromRed(startPose.copy()).copy();
+        } else if (gamepad1.dpad_down) {
+            MConstants.ALLIANCE_COLOR = MConstants.AllianceColor.BLUE;
+            MConstants.robotPos = robot.fromRed(startPose.copy()).copy();
+        } else if (gamepad1.a) {
+            telemetry.addData("Alliance", MConstants.ALLIANCE_COLOR);
+            telemetry.update();
             isInit = true;
             initialize_selected();
+            return;
         }
+
+        if (MConstants.ALLIANCE_COLOR == MConstants.AllianceColor.RED) {
+            telemetry.addLine("> Red");
+            telemetry.addLine("Blue");
+        } else if (MConstants.ALLIANCE_COLOR == MConstants.AllianceColor.BLUE) {
+            telemetry.addLine("Red");
+            telemetry.addLine("> Blue");
+        }
+        telemetry.update();
     }
 
     @Override

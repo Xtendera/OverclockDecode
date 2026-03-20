@@ -7,8 +7,10 @@ import com.bylazar.gamepad.PanelsGamepad;
 import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.pedropathing.follower.Follower;
+import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.math.Vector;
+import com.pedropathing.paths.PathChain;
 import com.qualcomm.ftcrobotcontroller.BuildConfig;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
@@ -32,6 +34,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.PositionKalmanFilter;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
+import org.firstinspires.ftc.teamcode.overclock.subsystems.LimeLight;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
@@ -42,15 +45,6 @@ import java.util.List;
 @TeleOp(name = "TeleOpFull", group = "AAA")
 public class TeleOpFull extends CommandOpMode {
     private final JoinedTelemetry tele = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
-
-    private Position cameraPosition = new Position(DistanceUnit.INCH,
-            -0.7165, 7.294, 11.516, 0);
-
-    private YawPitchRollAngles cameraOrientation = new YawPitchRollAngles(AngleUnit.DEGREES,
-            0, -65, 0, 0);
-
-    public Pose aprilPose = new Pose();
-    public int detections = 0;
     private final GamepadManager g1 = PanelsGamepad.INSTANCE.getFirstManager();
     private final GamepadManager g2 = PanelsGamepad.INSTANCE.getSecondManager();
 
@@ -60,11 +54,15 @@ public class TeleOpFull extends CommandOpMode {
 
     private boolean slowMode = false;
 
+    private boolean autoDrive = false;
+
     private final Robot robot = Robot.getInstance();
 
     private Follower follower;
 
     private GamepadEx driver;
+
+    private final Pose farAutoPose = new Pose(92, 12);
 
     @Override
     public void initialize() {
@@ -83,6 +81,10 @@ public class TeleOpFull extends CommandOpMode {
         robot.init(hardwareMap);
         com.seattlesolvers.solverslib.command.Robot.enable();
         follower = Constants.createFollower(hardwareMap);
+
+        robot.limelight.switchState(LimeLight.LLStates.TAG);
+
+
         try {
             MConstants.robotPos.getY();
 
@@ -96,7 +98,7 @@ public class TeleOpFull extends CommandOpMode {
         follower.setStartingPose(MConstants.robotPos);
         follower.update();
 
-        kf = new PositionKalmanFilter(MConstants.robotPos.getX(), MConstants.robotPos.getY(), 0.01f, 0.05f, 1.0);
+        kf = new PositionKalmanFilter(MConstants.robotPos.getX(), MConstants.robotPos.getY(), 5.0, 0.1, 2.0);
 
         telemetry.setMsTransmissionInterval(400);
 
@@ -118,6 +120,19 @@ public class TeleOpFull extends CommandOpMode {
                 () -> follower.setPose(robot.fromRed(new Pose(9, 8, Math.toRadians(180))))
 
         );
+
+        // Auto drive
+//        driver.getGamepadButton(GamepadKeys.Button.Y).whenPressed(
+//                () -> {
+//                    follower.followPath(
+//                            follower.pathBuilder()
+//                                    .addPath(new BezierLine(follower.getPose(), farAutoPose))
+//                                    .setConstantHeadingInterpolation(follower.getHeading())
+//                                    .build()
+//                    );
+//                    autoDrive = true;
+//                }
+//        );
 
         driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
                 () -> robot.shooter.toggleTracking()
@@ -205,27 +220,44 @@ public class TeleOpFull extends CommandOpMode {
     public void run() {
 
         follower.update();
-        robot.limelight.updatePos(follower.getHeading());
-        robot.detector.update(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading());
-        CommandScheduler.getInstance().run();
-//
-        kf.predictStep();
-        kf.updateOdometry(follower.getPose().copy().getX(), follower.getPose().copy().getY());
-        if (robot.limelight.isTracking) {
-            kf.updateAprilTag(robot.limelight.MT2Pose.copy().getX(), robot.limelight.MT2Pose.copy().getY());
-        }
-        double[] pos = kf.getPosition();
-        follower.setPose(new Pose(pos[0], pos[1], follower.getHeading()));
 
         Pose currPose = follower.getPose();
+
+//        if (robot.thres(currPose.getX(), 0, 0.5) || robot.thres(currPose.getY(), 0, 0.5)) {
+//           follower.setPose(new Pose(MConstants.robotPos.getX() + follower.getPose().getX(), MConstants.robotPos.getY() + follower.getPose().getY(), MConstants.robotPos.getHeading() + follower.getHeading()));
+//        }
+
         if (!robot.thres(currPose.getX(), 0, 0.5) && !robot.thres(currPose.getY(), 0, 0.5)) {
             MConstants.robotPos = currPose;
         }
 
+//        robot.limelight.update();
+        robot.detector.update(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading());
+        CommandScheduler.getInstance().run();
+
+//        kf.predictStep();
+//        kf.updateOdometry(follower.getPose().getX(), follower.getPose().getY());
+//        if (robot.limelight.isTracking && follower.getVelocity().getMagnitude() < 4.0f && robot.limelight.MT2Pose.distanceFrom(follower.getPose()) < 4.5f) {
+//            kf.updateAprilTag(robot.limelight.MT2Pose.getX(), robot.limelight.MT2Pose.getY());
+//            // Only write back to Pedro when a tag correction was actually applied.
+//            // Writing every frame caused the KF's lagged estimate to corrupt Pedro's odometry.
+//            double[] pos = kf.getPosition();
+//            follower.setPose(new Pose(pos[0], pos[1], follower.getHeading()));
+//        }
+
         robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), follower.getAcceleration().copy());
 
-        fieldCentricDrive();
+        if ((autoDrive || follower.isBusy()) && (!robot.thres(driver.getLeftX(), 0.0, 0.01) || !robot.thres(driver.getLeftY(), 0.0, 0.01))) {
+            autoDrive = false;
+            follower.breakFollowing();
+        }
+        if (autoDrive && !follower.isBusy()) {
+            follower.holdPoint(new Pose(farAutoPose.getX(), farAutoPose.getY(), follower.getHeading()));
+        }
 
+        if (!autoDrive) {
+            fieldCentricDrive();
+        }
 
         tele.clear();
         tele.addData("Alliance", MConstants.ALLIANCE_COLOR);

@@ -11,6 +11,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
+import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 
 public class LimeLight extends SubsystemBase {
@@ -21,16 +22,44 @@ public class LimeLight extends SubsystemBase {
     public Pose MT1Pose = new Pose();
     public Pose MT2Pose = new Pose();
 
-//    private double wrapAngle(double angle) {
-//        double newAngle = Math.abs(angle);
-//        while (newAngle > 2 * Math.PI) {
-//            newAngle -= 2 * Math.PI;
-//        }
-//
-//    }
+    LLStates state = LLStates.FIELD;
 
+    public enum LLStates {
+        TAG,
+        FIELD
+    }
 
-    public void updatePos(double heading) {
+    public LLStates getState() {
+        return state;
+    }
+
+    public void switchState(LLStates newState) {
+        if (newState == LLStates.TAG) {
+            robot.ll.pipelineSwitch(0);
+//            robot.swivel.set(MConstants.SWIVEL_TAG);
+        } else if (newState == LLStates.FIELD) {
+            robot.ll.pipelineSwitch(1);
+//            robot.swivel.set(MConstants.SWIVEL_TAG);
+        }
+
+        state = newState;
+    }
+
+    public void update() {
+        if (state == LLStates.TAG) {
+            updatePos(MConstants.robotPos.getHeading());
+        } else if (state == LLStates.FIELD) {
+            updateFieldBall();
+        }
+    }
+
+    void updateFieldBall() {
+        LLResult result = robot.ll.getLatestResult();
+        double[] output = result.getPythonOutput();
+        // output[0] = id, output[1] = rawArtifacts, output[2] = filteredArtifacts
+    }
+
+     void updatePos(double heading) {
         robot.ll.updateRobotOrientation(Math.toDegrees(heading) + 90);
         LLResult result = robot.ll.getLatestResult();
         isTracking = false;
@@ -40,9 +69,6 @@ public class LimeLight extends SubsystemBase {
                 Pose3D botpose_MT1 = result.getBotpose();
                 Pose3D botpose = result.getBotpose_MT2();
                 rawPose = botpose;
-//                Pose2D botpose2D = new Pose2D(botpose.getPosition().unit, botpose.getPosition().x, botpose.getPosition().y, AngleUnit.DEGREES, botpose.getOrientation().getYaw(AngleUnit.DEGREES));
-//                Pose ftcStandard = PoseConverter.pose2DToPose(botpose2D, InvertedFTCCoordinates.INSTANCE);
-//                MT2Pose = ftcStandard.getAsCoordinateSystem(PedroCoordinates.INSTANCE);
                 MT1Pose = new Pose(botpose_MT1.getPosition().toUnit(DistanceUnit.INCH).y + 72, (-botpose_MT1.getPosition().toUnit(DistanceUnit.INCH).x) + 72, botpose_MT1.getOrientation().getYaw(AngleUnit.RADIANS) - 0.5 * Math.PI);
                 MT2Pose = new Pose(botpose.getPosition().toUnit(DistanceUnit.INCH).y + 72, (-botpose.getPosition().toUnit(DistanceUnit.INCH).x) + 72, botpose.getOrientation().getYaw(AngleUnit.RADIANS) - 0.5 * Math.PI);
             }

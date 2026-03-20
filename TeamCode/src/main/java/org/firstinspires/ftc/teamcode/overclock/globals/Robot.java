@@ -54,6 +54,8 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
     public Pixel pixel;
 
     public Limelight3A ll;
+//    public ServoEx swivel;
+
     public LimeLight limelight;
 
     // Flipper
@@ -119,11 +121,13 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         pixel = new Pixel();
 
         ll = hwMap.get(Limelight3A.class, "limelight");
-        ll.pipelineSwitch(0);
-
         ll.start();
 
+//        swivel = new ServoEx(hwMap, "swivel");
+
         limelight = new LimeLight();
+
+        limelight.switchState(LimeLight.LLStates.TAG);
 
         // Set LEDs to alliance temporarily
         pixel.setColorAlliance();
