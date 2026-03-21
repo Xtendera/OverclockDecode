@@ -24,7 +24,7 @@ import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.FuncCommands;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-@Autonomous(group = "AAA")
+//@Autonomous(group = "AAA")
 public class PartnerFar_FrontCloseGateInf extends CommandOpMode {
     public boolean isInit = false;
 

@@ -55,10 +55,10 @@ Shooter extends SubsystemBase {
                     Map.entry(97.0d, 1145.9d),
 //                    Map.entry(113.0d, 1235.7d),
                     Map.entry(113.8d, 1260.0d),
-                    Map.entry(122.3d, 1350.5d),
-                    Map.entry(139.3d, 1394.3d),
-                    Map.entry(149.6d, 1439.0d),
-                    Map.entry(155d, 1480.0d)
+                    Map.entry(122.3d, 1340.5d),
+                    Map.entry(139.3d, 1384.3d),
+                    Map.entry(149.6d, 1450.0d),
+                    Map.entry(155d, 1482.0d)
             )
     );
 
@@ -92,8 +92,8 @@ Shooter extends SubsystemBase {
                     new java.util.AbstractMap.SimpleEntry<>(85.34d, 0.74d),
                     new java.util.AbstractMap.SimpleEntry<>(86.529d, 0.64d),
                     new java.util.AbstractMap.SimpleEntry<>(101.752d, 0.75d),
-                    new java.util.AbstractMap.SimpleEntry<>(122.233d, 0.79d),
-                    new java.util.AbstractMap.SimpleEntry<>(143.94d, 0.89d)
+                    new java.util.AbstractMap.SimpleEntry<>(122.233d, 0.77d),
+                    new java.util.AbstractMap.SimpleEntry<>(143.94d, 0.87d)
 
 //                    new java.util.AbstractMap.SimpleEntry<>(160.6d, 0.81d)
             )

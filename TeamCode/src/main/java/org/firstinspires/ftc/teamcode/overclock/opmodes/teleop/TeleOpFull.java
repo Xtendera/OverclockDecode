@@ -111,7 +111,7 @@ public class TeleOpFull extends CommandOpMode {
 
         // Operator controls
 
-        operator.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
+        operator.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
                 () -> robot.shooter.turretOffset = 0.0f
         );
 
