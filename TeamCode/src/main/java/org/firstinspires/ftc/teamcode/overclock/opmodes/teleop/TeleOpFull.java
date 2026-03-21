@@ -111,6 +111,18 @@ public class TeleOpFull extends CommandOpMode {
 
         // Operator controls
 
+        operator.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
+                () -> robot.shooter.turretOffset = 0.0f
+        );
+
+        operator.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whileActiveContinuous(
+                () -> robot.shooter.turretOffset -= 1.0f
+        );
+
+        operator.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whileActiveContinuous(
+                () -> robot.shooter.turretOffset += 1.0f
+        );
+
         // Add command triggers here
 
         driver.getGamepadButton(GamepadKeys.Button.OPTIONS).whenPressed(
@@ -280,6 +292,7 @@ public class TeleOpFull extends CommandOpMode {
         tele.addData("Shooter Left Current", robot.shooter.getCurrent2());
         tele.addData("Turret Current", robot.shooter.getTurretCurrent());
         tele.addLine();
+        tele.addData("Turret Offset", robot.shooter.turretOffset);
         tele.addData("Turret Calculated Set", robot.shooter.turretController.getTargetPosition());
         tele.addData("Turret Position", robot.turretMotor.getCurrentPosition());
         tele.addData("Turret Deg", Math.toDegrees(robot.turretMotor.getCurrentPosition() / MConstants.TURRET_KP));

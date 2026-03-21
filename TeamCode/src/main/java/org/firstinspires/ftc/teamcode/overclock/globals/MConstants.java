@@ -50,7 +50,7 @@ public class MConstants {
     // Shooter
 
 //    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.0d, 0.00d, 0.00d, 0.0d);
-    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.0036d, 0.00d, 0.000015, 0.0d);
+    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.005d, 0.00d, 0.0, 0.0d);
 
     public static final double SHOOTER_TPS_THRESHOLD = 60; // 30
     public static double SHOOTER_BANG_THRESHOLD = 15; // 30

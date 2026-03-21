@@ -39,6 +39,7 @@ Shooter extends SubsystemBase {
     private double prevTurretError = 0.0;
 
     public double turretSet = 0.0f;
+    public double turretOffset = 0.0f;
 
     public double targetShooterVelocity = 0.0d;
 
@@ -258,7 +259,7 @@ Shooter extends SubsystemBase {
         }
 
         turretController.updatePosition(robot.turretMotor.getCurrentPosition());
-        turretController.setTargetPosition(turretSet);
+        turretController.setTargetPosition(turretSet + turretOffset);
         robot.turretMotor.motorEx.setPower(turretController.run());
     }
 
