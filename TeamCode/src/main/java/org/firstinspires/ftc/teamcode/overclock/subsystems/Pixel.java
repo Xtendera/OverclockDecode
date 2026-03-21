@@ -19,7 +19,7 @@ public class Pixel extends SubsystemBase {
             pixelColor = Color.BLUE;
         }
 
-        Color[] colors = new Color[21];
+        Color[] colors = new Color[20];
         Arrays.fill(colors, pixelColor);
         robot.pixelController.setLeds(0, colors);
         robot.pixelController.show();
@@ -70,7 +70,7 @@ public class Pixel extends SubsystemBase {
         }
 
         if (sense3) {
-            Color[] greenColors = new Color[7];
+            Color[] greenColors = new Color[6];
             Arrays.fill(greenColors, pixelColor);
             robot.pixelController.setLeds(14, greenColors);
         }

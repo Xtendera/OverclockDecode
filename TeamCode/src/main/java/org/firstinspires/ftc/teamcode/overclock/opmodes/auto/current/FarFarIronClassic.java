@@ -18,6 +18,7 @@ import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.teamcode.overclock.globals.Drawing;
+import org.firstinspires.ftc.teamcode.overclock.globals.LaunchZoneDetector;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.FuncCommands;
@@ -40,12 +41,12 @@ public class FarFarIronClassic extends CommandOpMode {
     }
 
     private final Pose start = new Pose(97,12, Math.toRadians(45));
-    private final Pose loadParkPose = new Pose(131, 35, Math.toRadians(0));
+    private final Pose loadParkPose = new Pose(133, 35, Math.toRadians(0));
     private final Pose loadParkControlPoint1Pose = new Pose(99.0d, 23.0d);
     private final Pose loadParkControlPoint2Pose = new Pose(112.6d, 39.0d);
 
     private final Pose loadHumanPose = new Pose(134, 11, Math.toRadians(0));
-    private final Pose loadHumanInfPose = new Pose(134, 24, Math.toRadians(0));
+    private final Pose loadHumanInfPose = new Pose(134, 36, Math.toRadians(0));
 
     private final Pose shootPose = new Pose(100, 11, Math.toRadians(0));
     private final Pose shoot2Pose = new Pose(95, 13, Math.toRadians(0));
@@ -135,6 +136,7 @@ public class FarFarIronClassic extends CommandOpMode {
                 }),
                 FuncCommands.shootThreeRapid(follower, robot),
                 // COLLECTING PARK ROW
+//                new InstantCommand(() -> robot.shooter.setSetChain(shootPark)),
                 new InstantCommand(() -> robot.shooter.setSetChain(shootPark)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
 //                new ParallelRaceGroup(
@@ -143,7 +145,7 @@ public class FarFarIronClassic extends CommandOpMode {
 //                ),
                 new InstantCommand(() -> robot.intake.stopIntake()),
                 new FollowPathCommand(follower, shootPark),
-                FuncCommands.shootThreeRapidU(follower, robot),
+                FuncCommands.shootThreeRapid(follower, robot),
                 // COLLECTING HP ROW
                 new InstantCommand(() -> robot.shooter.setSetChain(shootHuman)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
@@ -153,7 +155,7 @@ public class FarFarIronClassic extends CommandOpMode {
 //                ),
                 new InstantCommand(() -> robot.intake.stopIntake()),
                 new FollowPathCommand(follower, shootHuman),
-                FuncCommands.shootThreeRapidU(follower, robot),
+                FuncCommands.shootThreeRapid(follower, robot),
                 new InstantCommand(() -> robot.shooter.setSetChain(shootGate)),
                 new RepeatCommand(
                         new SequentialCommandGroup(
@@ -169,16 +171,19 @@ public class FarFarIronClassic extends CommandOpMode {
 //                                ),
                                 new FollowPathCommand(follower, shootGate),
                                 new InstantCommand(() -> robot.intake.stopIntake()),
-                                FuncCommands.shootThreeRapidU(follower, robot)
+                                FuncCommands.shootThreeRapid(follower, robot)
                         ),
                         () -> opmodeTimer.getElapsedTimeSeconds() >= 29.0d //make 29 for leave in last 1s
                 ),
                 FuncCommands.closeGate(robot),
-                new InstantCommand(() -> follower.breakFollowing()),
-                new FollowPathCommand(follower, follower.pathBuilder()
-                        .addPath(new BezierLine(follower.getPose(), robot.fromRed(endPose)))
-                        .setLinearHeadingInterpolation(follower.getHeading(), robot.fromRed(endPose).getHeading())
-                        .build())
+                new ConditionalCommand(
+                        new FollowPathCommand(follower, follower.pathBuilder()
+                                .addPath(new BezierLine(follower.getPose(), robot.fromRed(endPose)))
+                                .setLinearHeadingInterpolation(follower.getHeading(), robot.fromRed(endPose).getHeading())
+                                .build()),
+                        new InstantCommand(() -> follower.breakFollowing()),
+                        () -> robot.detector.isInLaunchZone(follower.getPose().getX(), follower.getPose().getY(), follower.getHeading())
+                )
         );
     }
 

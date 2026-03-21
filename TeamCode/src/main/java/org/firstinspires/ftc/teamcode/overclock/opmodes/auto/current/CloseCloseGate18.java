@@ -45,16 +45,17 @@ public class CloseCloseGate18 extends CommandOpMode {
     private final Pose shootLeavePose = new Pose(90, 108);
 
     private final Pose loadMidControl1Pose = new Pose(109, 62);
-    private final Pose loadMidPose = new Pose(130, 59);
+    private final Pose loadMidPose = new Pose(132, 59);
 
     private final Pose openGateControl1Pose = new Pose(97, 63.6);
     private final Pose openGatePose = new Pose(131, 58.5, Math.toRadians(37));
-    private final Pose loadGatePose = new Pose(131, 55, Math.toRadians(55));
+    private final Pose loadGatePose = new Pose(133.5, 55, Math.toRadians(55));
 
-    private final Pose loadGoalPose = new Pose(124, 83);
+    private final Pose loadGoalPose = new Pose(125, 83);
+
 
     private final Pose loadParkControl1Pose = new Pose(104.7, 35);
-    private final Pose loadParkPose = new Pose(127, 35.5);
+    private final Pose loadParkPose = new Pose(131, 35.5);
 
     private PathChain shootPreload, loadMid, shootMid, openGate, loadGate, shootGate, loadGoal, shootGoal, loadPark, shootPark;
     public void buildPaths() {
@@ -154,9 +155,15 @@ public class CloseCloseGate18 extends CommandOpMode {
                         new FollowPathCommand(follower, loadMid),
                         new WaitUntilCommand(() -> robot.intake.isFull())
                 ),
-                new InstantCommand(() -> robot.intake.stopIntake()),
+//                new InstantCommand(() -> robot.intake.stopIntake()),
 
-                new FollowPathCommand(follower, shootMid),
+                new ParallelCommandGroup(
+                        new FollowPathCommand(follower, shootMid),
+                        new SequentialCommandGroup(
+                                new WaitCommand(200),
+                                new InstantCommand(() -> robot.intake.stopIntake())
+                        )
+                ),
                 FuncCommands.shootThreeRapidU(follower, robot),
                 // -------- LOAD AND SHOOT GATE --------
                 new InstantCommand(() -> robot.shooter.setSetChain(shootGate)),
@@ -170,7 +177,13 @@ public class CloseCloseGate18 extends CommandOpMode {
                                     new WaitCommand(500),
                                     new WaitUntilCommand(() -> robot.intake.isFull())
                                 ),
-                                new FollowPathCommand(follower, shootGate)
+                                new ParallelCommandGroup(
+                                        new FollowPathCommand(follower, shootGate),
+                                        new SequentialCommandGroup(
+                                                new WaitCommand(200),
+                                                new InstantCommand(() -> robot.intake.stopIntake())
+                                        )
+                                )
                         ),
                         new RepeatCommand(
                                 new InstantCommand(() -> {
@@ -194,7 +207,14 @@ public class CloseCloseGate18 extends CommandOpMode {
                                         new WaitCommand(500),
                                         new WaitUntilCommand(() -> robot.intake.isFull())
                                 ),
-                                new FollowPathCommand(follower, shootGate)
+//                                new FollowPathCommand(follower, shootGate)
+                                new ParallelCommandGroup(
+                                        new FollowPathCommand(follower, shootGate),
+                                        new SequentialCommandGroup(
+                                                new WaitCommand(200),
+                                                new InstantCommand(() -> robot.intake.stopIntake())
+                                        )
+                                )
                         ),
                         new RepeatCommand(
                                 new InstantCommand(() -> {
@@ -214,9 +234,15 @@ public class CloseCloseGate18 extends CommandOpMode {
                         new FollowPathCommand(follower, loadGoal),
                         new WaitUntilCommand(() -> robot.intake.isFull())
                 ),
-                new InstantCommand(() -> robot.intake.stopIntake()),
+//                new InstantCommand(() -> robot.intake.stopIntake()),
 
-                new FollowPathCommand(follower, shootGoal),
+                new ParallelCommandGroup(
+                        new FollowPathCommand(follower, shootGoal),
+                        new SequentialCommandGroup(
+                                new WaitCommand(200),
+                                new InstantCommand(() -> robot.intake.stopIntake())
+                        )
+                ),
                 FuncCommands.shootThreeRapid(follower, robot),
                 // -------- LOAD AND SHOOT PARK --------
                 new InstantCommand(() -> robot.shooter.setSetChain(shootPark)),
@@ -226,9 +252,15 @@ public class CloseCloseGate18 extends CommandOpMode {
                         new FollowPathCommand(follower, loadPark),
                         new WaitUntilCommand(() -> robot.intake.isFull())
                 ),
-                new InstantCommand(() -> robot.intake.stopIntake()),
+//                new InstantCommand(() -> robot.intake.stopIntake()),
 
-                new FollowPathCommand(follower, shootPark),
+                new ParallelCommandGroup(
+                        new FollowPathCommand(follower, shootPark),
+                        new SequentialCommandGroup(
+                                new WaitCommand(200),
+                                new InstantCommand(() -> robot.intake.stopIntake())
+                        )
+                ),
                 FuncCommands.shootThreeRapid(follower, robot)
         );
     }

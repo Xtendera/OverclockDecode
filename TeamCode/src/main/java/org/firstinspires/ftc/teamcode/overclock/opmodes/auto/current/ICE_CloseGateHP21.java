@@ -46,7 +46,7 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
 
     private final Pose shootMidPose = new Pose(93, 78);
 
-    private final Pose loadGatePose = new Pose(132.5, 59.8, Math.toRadians(35));
+    private final Pose loadGatePose = new Pose(131.5, 57.8, Math.toRadians(35));
     private final Pose loadGateControl1Pose = new Pose(117, 59.5);
     private final Pose shootGatePose = new Pose(93, 78);
     private final Pose shootGateControl1Pose = new Pose(110, 65);
@@ -91,7 +91,7 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
 
         shootGate = follower.pathBuilder()
                 .addPath(new BezierCurve(robot.fromRed(loadGatePose), robot.fromRed(shootGateControl1Pose), robot.fromRed(shootGatePose)))
-                .setConstantHeadingInterpolation(loadGatePose.getHeading())
+                .setConstantHeadingInterpolation(robot.fromRed(loadGatePose).getHeading())
                 .build();
 
         loadFront = follower.pathBuilder()

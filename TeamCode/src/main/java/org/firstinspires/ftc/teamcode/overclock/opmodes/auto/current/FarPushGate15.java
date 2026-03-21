@@ -43,17 +43,16 @@ public class FarPushGate15 extends CommandOpMode {
     private final Pose shootPose = new Pose(90, 83, Math.toRadians(37));
     private final Pose shootLeavePose = new Pose(87, 111);
 
-    private final Pose loadMidControl1Pose = new Pose(86.8d, 58.7d);
-    private final Pose loadMidPose = new Pose(130, 59);
+    private final Pose loadMidControl1Pose = new Pose(85d, 62d);
+    private final Pose loadMidPose = new Pose(132, 59);
 
     private final Pose openGateControl1Pose = new Pose(97, 63.6);
     private final Pose openGatePose = new Pose(132, 59.5, Math.toRadians(37));
-    private final Pose loadGatePose = new Pose(132, 55, Math.toRadians(55));
+    private final Pose loadGatePose = new Pose(133.5, 55, Math.toRadians(55));
 
-    private final Pose loadGoalPose = new Pose(124, 83);
-
+    private final Pose loadGoalPose = new Pose(125, 83);
     private final Pose loadParkControl1Pose = new Pose(92, 31);
-    private final Pose loadParkPose = new Pose(130, 33);
+    private final Pose loadParkPose = new Pose(131, 35.5);
 
     private PathChain shootPreload, loadMid, shootMid, openGate, loadGate, shootGate, loadGoal, shootGoal, loadPark, shootPark;
     public void buildPaths() {

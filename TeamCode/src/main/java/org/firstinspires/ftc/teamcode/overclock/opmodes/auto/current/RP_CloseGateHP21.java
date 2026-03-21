@@ -44,16 +44,16 @@ public class RP_CloseGateHP21 extends CommandOpMode {
     private final Pose shootLeavePose = new Pose(88, 112);
 
     private final Pose loadMidControl1Pose = new Pose(109, 62);
-    private final Pose loadMidPose = new Pose(130, 59);
+    private final Pose loadMidPose = new Pose(132, 59);
 
     private final Pose openGateControl1Pose = new Pose(97, 63.6);
     private final Pose openGatePose = new Pose(129, 58.5f, Math.toRadians(20));
-    private final Pose loadGatePose = new Pose(131, 55, Math.toRadians(55));
+    private final Pose loadGatePose = new Pose(133.5, 55, Math.toRadians(55));
 
-    private final Pose loadGoalPose = new Pose(123, 83);
+    private final Pose loadGoalPose = new Pose(125, 83);
 
     private final Pose loadParkControl1Pose = new Pose(104.7, 33);
-    private final Pose loadParkPose = new Pose(129, 35.5);
+    private final Pose loadParkPose = new Pose(131, 35.5);
 
     private PathChain shootPreload, loadMid, shootMid, openGate, loadGate, shootGate, loadGoal, shootGoal, loadPark, shootPark;
 
@@ -155,8 +155,14 @@ public class RP_CloseGateHP21 extends CommandOpMode {
                         new FollowPathCommand(follower, loadGoal),
                         new WaitUntilCommand(() -> robot.intake.isFull())
                 ),
-                new InstantCommand(() -> robot.intake.stopIntake()),
-                new FollowPathCommand(follower, shootGoal),
+//                new InstantCommand(() -> robot.intake.stopIntake()),
+                new ParallelCommandGroup(
+                        new FollowPathCommand(follower, shootGoal),
+                        new SequentialCommandGroup(
+                                new WaitCommand(200),
+                                new InstantCommand(() -> robot.intake.stopIntake())
+                        )
+                ),
                 FuncCommands.shootThreeRapidU(follower, robot),
                 // -------- LOAD AND SHOOT MID --------
                 // Set shootLeave turret/shooter
@@ -166,9 +172,15 @@ public class RP_CloseGateHP21 extends CommandOpMode {
                         new FollowPathCommand(follower, loadMid),
                         new WaitUntilCommand(() -> robot.intake.isFull())
                 ),
-                new InstantCommand(() -> robot.intake.stopIntake()),
+//                new InstantCommand(() -> robot.intake.stopIntake()),
 
-                new FollowPathCommand(follower, shootMid),
+                new ParallelCommandGroup(
+                        new FollowPathCommand(follower, shootMid),
+                        new SequentialCommandGroup(
+                                new WaitCommand(200),
+                                new InstantCommand(() -> robot.intake.stopIntake())
+                        )
+                ),
                 FuncCommands.shootThreeRapidU(follower, robot),
                 // -------- LOAD AND SHOOT GATE --------
                 // Set shootLeave turret/shooter
@@ -178,8 +190,14 @@ public class RP_CloseGateHP21 extends CommandOpMode {
                         new SequentialCommandGroup(
                                 new FollowPathCommand(follower, openGate),
                                 new FollowPathCommand(follower, loadGate),
-                                new WaitCommand(375),
-                                new FollowPathCommand(follower, shootGate)
+                                new WaitCommand(300),
+                                new ParallelCommandGroup(
+                                        new FollowPathCommand(follower, shootGate),
+                                        new SequentialCommandGroup(
+                                                new WaitCommand(200),
+                                                new InstantCommand(() -> robot.intake.stopIntake())
+                                        )
+                                )
                         ),
                         new RepeatCommand(
                                 new InstantCommand(() -> {
@@ -200,7 +218,13 @@ public class RP_CloseGateHP21 extends CommandOpMode {
                                 new WaitCommand(100),
                                 new FollowPathCommand(follower, loadGate),
                                 new WaitCommand(400),
-                                new FollowPathCommand(follower, shootGate)
+                                new ParallelCommandGroup(
+                                        new FollowPathCommand(follower, shootGate),
+                                        new SequentialCommandGroup(
+                                                new WaitCommand(200),
+                                                new InstantCommand(() -> robot.intake.stopIntake())
+                                        )
+                                )
                         ),
                         new RepeatCommand(
                                 new InstantCommand(() -> {
@@ -215,16 +239,22 @@ public class RP_CloseGateHP21 extends CommandOpMode {
                 FuncCommands.shootThreeRapidU(follower, robot),
                 // -------- LOAD AND SHOOT PARK --------
                 // Set shootLeave turret/shooter
-//                new InstantCommand(() -> robot.shooter.setSetChain(shootPark)),
-                new InstantCommand(() -> robot.shooter.enableAutomatic()),
+                new InstantCommand(() -> robot.shooter.setSetChain(shootPark)),
+//                new InstantCommand(() -> robot.shooter.enableAutomatic()),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                 new ParallelRaceGroup(
                         new FollowPathCommand(follower, loadPark),
                         new WaitUntilCommand(() -> robot.intake.isFull())
                 ),
                 new InstantCommand(() -> robot.intake.stopIntake()),
-                new FollowPathCommand(follower, shootPark),
-                FuncCommands.shootThreeRapid(follower, robot)
+                new ParallelCommandGroup(
+                        new FollowPathCommand(follower, shootPark),
+                        new SequentialCommandGroup(
+                                new WaitCommand(200),
+                                new InstantCommand(() -> robot.intake.stopIntake())
+                        )
+                ),
+                FuncCommands.shootThreeRapidU(follower, robot)
         );
     }
 

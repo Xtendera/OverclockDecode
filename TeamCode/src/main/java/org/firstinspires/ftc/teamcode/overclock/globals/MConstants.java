@@ -43,7 +43,7 @@ public class MConstants {
 
     // Turret
     public static final double TURRET_KP =  1702.68449197861/(2 * Math.PI);
-    public static final Pose GOAL_POS = new Pose(137, 138); // 139 138
+    public static final Pose GOAL_POS = new Pose(138, 137); // 139 138
 
     public static final Pose SHOOTER_OFFSET = new Pose(1.7135d, 2.252d);
 
@@ -54,9 +54,6 @@ public class MConstants {
 
     public static final double SHOOTER_TPS_THRESHOLD = 60; // 30
     public static double SHOOTER_BANG_THRESHOLD = 15; // 30
-
-
-    public static final double RAPID_SHOOT_MAX = 90.0f;
 
     // Gate
     public static final double GATE_OPEN = 0.72f;
