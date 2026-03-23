@@ -93,7 +93,7 @@ Shooter extends SubsystemBase {
                     new java.util.AbstractMap.SimpleEntry<>(86.529d, 0.64d),
                     new java.util.AbstractMap.SimpleEntry<>(101.752d, 0.75d),
                     new java.util.AbstractMap.SimpleEntry<>(122.233d, 0.77d),
-                    new java.util.AbstractMap.SimpleEntry<>(143.94d, 0.87d)
+                    new java.util.AbstractMap.SimpleEntry<>(143.94d, 0.875d)
 
 //                    new java.util.AbstractMap.SimpleEntry<>(160.6d, 0.81d)
             )
@@ -194,16 +194,16 @@ Shooter extends SubsystemBase {
         double newShooterY = shooterY;
 
         for (int i = 0; i < 5; i++) {
-            double xDiff = robot.fromRed(MConstants.GOAL_POS).getX() - newShooterX;
-            double yDiff = robot.fromRed(MConstants.GOAL_POS).getY() - newShooterY;
+            double xDiff = MConstants.goalPose().getX() - newShooterX;
+            double yDiff = MConstants.goalPose().getY() - newShooterY;
             double currDistance = Math.hypot(xDiff, yDiff);
             double currTime = getClampedTime(currDistance);
 
             newShooterX = shooterX + (currTime * velocityX) + (0.5 * accel.getXComponent() * Math.pow(currTime, 2));
             newShooterY = shooterY + (currTime * velocityY) + (0.5 * accel.getYComponent() * Math.pow(currTime, 2));
         }
-        double xDiff = robot.fromRed(MConstants.GOAL_POS).getX() - newShooterX;
-        double yDiff = robot.fromRed(MConstants.GOAL_POS).getY() - newShooterY;
+        double xDiff = MConstants.goalPose().getX() - newShooterX;
+        double yDiff = MConstants.goalPose().getY() - newShooterY;
         double distance = Math.hypot(xDiff, yDiff);
 
         VelocityState state = new VelocityState();

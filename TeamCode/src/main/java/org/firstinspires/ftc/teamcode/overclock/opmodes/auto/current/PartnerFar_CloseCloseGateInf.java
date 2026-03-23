@@ -53,7 +53,7 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode { // dont do mid
 
     private final Pose openGateControl1Pose = new Pose(97, 63.6);
     private final Pose openGatePose = new Pose(129, 58.5f, Math.toRadians(20));
-    private final Pose loadGatePose = new Pose(132.5, 56, Math.toRadians(55));
+    private final Pose loadGatePose = new Pose(132, 56, Math.toRadians(55));
 
     private final Pose loadGoalPose = new Pose(125, 83);
 
@@ -151,7 +151,7 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode { // dont do mid
                         new WaitUntilCommand(() -> robot.intake.isFull())
                 ),
 //                new FollowPathCommand(follower, openGateMid),
-                new InstantCommand(() -> robot.intake.stopIntake()),
+//                new InstantCommand(() -> robot.intake.stopIntake()),
 
                 new ParallelCommandGroup(
                         new FollowPathCommand(follower, shootMid),
@@ -190,7 +190,7 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode { // dont do mid
                                         })
                                 )
                         ),
-                        new InstantCommand(() -> robot.intake.stopIntake()),
+//                        new InstantCommand(() -> robot.intake.stopIntake()),
 
                         FuncCommands.shootThreeRapidU(follower, robot),
                         new InstantCommand(() -> repCount++)
@@ -204,7 +204,7 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode { // dont do mid
                         new FollowPathCommand(follower, loadGoal),
                         new WaitUntilCommand(() -> robot.intake.isFull())
                 ),
-                new InstantCommand(() -> robot.intake.stopIntake()),
+//                new InstantCommand(() -> robot.intake.stopIntake()),
 
                 new ParallelCommandGroup(
                         new FollowPathCommand(follower, shootGoal),
@@ -213,7 +213,7 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode { // dont do mid
                                 new InstantCommand(() -> robot.intake.stopIntake())
                         )
                 ),
-                FuncCommands.shootThreeRapidU(follower, robot)
+                FuncCommands.shootThreeRapidFarU(follower, robot)
         );
     }
 

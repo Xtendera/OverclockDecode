@@ -127,7 +127,7 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
 
         limelight = new LimeLight();
 
-        limelight.switchState(LimeLight.LLStates.TAG);
+        limelight.switchState(LimeLight.LLStates.FIELD);
 
         // Set LEDs to alliance temporarily
         pixel.setColorAlliance();

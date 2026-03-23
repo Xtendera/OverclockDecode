@@ -5,6 +5,7 @@ import com.pedropathing.ftc.PoseConverter;
 import com.pedropathing.geometry.PedroCoordinates;
 import com.pedropathing.geometry.Pose;
 import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -14,6 +15,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 
+import java.util.List;
+
 public class LimeLight extends SubsystemBase {
     private final Robot robot = Robot.getInstance();
 
@@ -21,6 +24,8 @@ public class LimeLight extends SubsystemBase {
     public Pose3D rawPose;
     public Pose MT1Pose = new Pose();
     public Pose MT2Pose = new Pose();
+
+    public List<LLResultTypes.DetectorResult> currDetections;
 
     LLStates state = LLStates.FIELD;
 
@@ -38,7 +43,7 @@ public class LimeLight extends SubsystemBase {
             robot.ll.pipelineSwitch(0);
 //            robot.swivel.set(MConstants.SWIVEL_TAG);
         } else if (newState == LLStates.FIELD) {
-            robot.ll.pipelineSwitch(1);
+            robot.ll.pipelineSwitch(2);
 //            robot.swivel.set(MConstants.SWIVEL_TAG);
         }
 
@@ -54,9 +59,17 @@ public class LimeLight extends SubsystemBase {
     }
 
     void updateFieldBall() {
-        LLResult result = robot.ll.getLatestResult();
-        double[] output = result.getPythonOutput();
+//        LLResult result = robot.ll.getLatestResult();
+//        double[] output = result.getPythonOutput();
         // output[0] = id, output[1] = rawArtifacts, output[2] = filteredArtifacts
+
+//        currDetections = result.getDetectorResults();
+//        for (LLResultTypes.DetectorResult detection : detections) {
+//            String className = detection.getClassName(); // What was detected
+//            double x = detection.getTargetXDegrees(); // Where it is (left-right)
+//            double y = detection.getTargetYDegrees(); // Where it is (up-down)
+////            telemetry.addData(className, "at (" + x + ", " + y + ") degrees");
+//        }
     }
 
      void updatePos(double heading) {

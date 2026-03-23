@@ -43,7 +43,12 @@ public class MConstants {
 
     // Turret
     public static final double TURRET_KP =  1702.68449197861/(2 * Math.PI);
-    public static final Pose GOAL_POS = new Pose(138, 137); // 139 138
+
+    public static Pose goalPose() {
+        return ALLIANCE_COLOR == AllianceColor.RED ? RED_GOAL_POS : BLUE_GOAL_POS;
+    }
+    public static final Pose RED_GOAL_POS = new Pose(138, 137);
+    public static final Pose BLUE_GOAL_POS = new Pose(3.5, 137);
 
     public static final Pose SHOOTER_OFFSET = new Pose(1.7135d, 2.252d);
 

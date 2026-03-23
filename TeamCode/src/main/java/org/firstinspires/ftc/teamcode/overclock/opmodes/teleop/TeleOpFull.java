@@ -12,6 +12,8 @@ import com.pedropathing.geometry.Pose;
 import com.pedropathing.math.Vector;
 import com.pedropathing.paths.PathChain;
 import com.qualcomm.ftcrobotcontroller.BuildConfig;
+import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
@@ -271,10 +273,12 @@ public class TeleOpFull extends CommandOpMode {
             fieldCentricDrive();
         }
 
+//        robot.limelight.update();
+
         tele.clear();
         tele.addData("Alliance", MConstants.ALLIANCE_COLOR);
         tele.addLine();
-        tele.addData("Distance from Goal", follower.getPose().distanceFrom(robot.fromRed(MConstants.GOAL_POS)));
+        tele.addData("Distance from Goal", follower.getPose().distanceFrom(MConstants.goalPose()));
         tele.addLine();
         tele.addData("Robot Pos", follower.getPose());
         tele.addData("Limelight Pos", robot.limelight.MT2Pose);
@@ -301,6 +305,17 @@ public class TeleOpFull extends CommandOpMode {
         tele.addData("Sensor 2 State", robot.intake.isSense2());
         tele.addData("Sensor 3 State", robot.intake.isSense3());
         tele.addLine();
+
+//        LLResult result = robot.ll.getLatestResult();
+//
+//            for (LLResultTypes.DetectorResult detection : result.getDetectorResults()) {
+//                String className = detection.getClassName(); // What was detected
+//                double x = detection.getTargetXPixels(); // Where it is (left-right)
+//                double y = detection.getTargetYPixels(); // Where it is (up-down)
+//                tele.addData(className, "at (" + x + ", " + y + ") pixels");
+//        }
+
+        tele.addData("Nothing is working", robot.limelight.currDetections);
 
         updateTelemetry(tele);
         super.run();

@@ -114,7 +114,7 @@ public class VelocityTableTuner extends CommandOpMode {
 
             Pose shooterPose = new Pose(shooterX, shooterY);
 
-            double distance = shooterPose.distanceFrom(robot.fromRed(MConstants.GOAL_POS));
+            double distance = shooterPose.distanceFrom(MConstants.goalPose());
             double velocity = robot.shooter.getTargetVel();
             double hood = robot.hoodServo.get();
 
