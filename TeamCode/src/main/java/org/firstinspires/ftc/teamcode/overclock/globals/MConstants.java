@@ -26,6 +26,7 @@ public class MConstants {
     public static MotifPattern PATTERN = MotifPattern.PPG;
 
     public static Pose robotPos;
+    public static Pose correctedPos;
 
     public static boolean resetCache = false;
 

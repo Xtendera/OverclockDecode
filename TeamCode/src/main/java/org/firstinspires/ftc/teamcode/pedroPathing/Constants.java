@@ -2,6 +2,7 @@ package org.firstinspires.ftc.teamcode.pedroPathing;
 
 import com.pedropathing.control.FilteredPIDFCoefficients;
 import com.pedropathing.control.PIDFCoefficients;
+import com.pedropathing.control.PredictiveBrakingCoefficients;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.follower.FollowerConstants;
 import com.pedropathing.ftc.FollowerBuilder;
@@ -17,27 +18,12 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 public class Constants {
     public static FollowerConstants followerConstants = new FollowerConstants()
             .mass(15.19534d)
-            .forwardZeroPowerAcceleration(-24.0532869d) // -26.062202620740116 -25.74176048236893 -26.171035686288253
-            .lateralZeroPowerAcceleration(-59.373965d)
-            .translationalPIDFCoefficients(new PIDFCoefficients(0.075, 0.0, 0.012, 0.025))
-            .headingPIDFCoefficients(new PIDFCoefficients(1, 0, 0.09, 0.022))
-            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.015, 0, 0.0003, 0.6, 0.013))
-//            .drivePIDFCoefficients(new FilteredPIDFCoefficients(0.0155, 0, 0.0003, 0.6, 0.013))
-            .centripetalScaling(0.00065f)
+            .headingPIDFCoefficients(new PIDFCoefficients(1, 0, 0.09, 0.014))
+            .predictiveBrakingCoefficients(new PredictiveBrakingCoefficients(0.1d, 0.2634025908621845d, -4.1740111680167507e-4d))
+            .centripetalScaling(0.0d)
             ;
 
-    public static PathConstraints pathConstraints = new PathConstraints(0.99, 100, 1f, 1f);
-
-//    public static PathConstraints pathConstraints = new PathConstraints(
-//            0.995,
-//            0.1,
-//            0.1,
-//            0.009,
-//            50,
-//            0.6,
-//            10,
-//            1
-//    );
+    public static PathConstraints pathConstraints = new PathConstraints(0.94, 100, 1f, 1f);
     public static MecanumConstants driveConstants = new MecanumConstants()
             .maxPower(1)
             .rightFrontMotorName("frontRight")
@@ -48,8 +34,8 @@ public class Constants {
             .leftRearMotorDirection(DcMotorSimple.Direction.REVERSE)
             .rightFrontMotorDirection(DcMotorSimple.Direction.FORWARD)
             .rightRearMotorDirection(DcMotorSimple.Direction.FORWARD)
-            .xVelocity(84.55169d) // 85.30513637272392 84.68011330431841 83.66982575664369
-            .yVelocity(63.610491d); // 63.71409594918801 63.631969061423476  63.48540827233022
+            .xVelocity(80.8805257482d)
+            .yVelocity(56.0628788986d);
 
     public static PinpointConstants localizerConstants = new PinpointConstants()
             .forwardPodY(6.5f)

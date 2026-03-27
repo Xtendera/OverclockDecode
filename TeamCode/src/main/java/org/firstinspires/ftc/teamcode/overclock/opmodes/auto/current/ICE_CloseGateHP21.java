@@ -11,6 +11,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
 import com.seattlesolvers.solverslib.command.RepeatCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
@@ -41,17 +42,17 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
 
     private final Pose shootPreloadPose = new Pose(85, 82, Math.toRadians(312));
 
-    private final Pose loadMidPose = new Pose(126, 59);
+    private final Pose loadMidPose = new Pose(128, 59);
     private final Pose loadMidControl1Pose = new Pose(103, 59.5);
 
     private final Pose shootMidPose = new Pose(93, 78);
 
-    private final Pose loadGatePose = new Pose(131.5, 57.8, Math.toRadians(35));
+    private final Pose loadGatePose = new Pose(134.5, 58, Math.toRadians(38));
     private final Pose loadGateControl1Pose = new Pose(117, 59.5);
     private final Pose shootGatePose = new Pose(93, 78);
     private final Pose shootGateControl1Pose = new Pose(110, 65);
 
-    private final Pose loadFrontPose = new Pose(126, 84);
+    private final Pose loadFrontPose = new Pose(130, 84);
     private final Pose loadFrontControl1Pose = new Pose(107.5, 85);
     private final Pose shootFrontPose = new Pose(93, 78);
 
@@ -59,14 +60,14 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
     private final Pose loadBackControl1Pose = new Pose(96, 37);
     private final Pose shootBackPose = new Pose(94, 14);
 
-    private final Pose loadHpPose = new Pose(133, 14);
+    private final Pose loadHpPose = new Pose(137, 14);
     private final Pose shootHpPose = new Pose(94, 14);
 
     private final Pose endPose = new Pose(100, 25, Math.toRadians(45));
 
 
 
-    PathChain shootPreload, loadMid, shootMid, loadGate, shootGate, loadFront, shootFront,  loadBack, shootBack, loadHp, shootHp;
+    PathChain shootPreload, loadMid, shootMid, loadGate, shootGate, loadFront,  loadBack, loadHp;
     public void buildPaths() {
         shootPreload = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(startPose), robot.fromRed(shootPreloadPose)))
@@ -76,17 +77,20 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
         loadMid = follower.pathBuilder()
                 .addPath(new BezierCurve(robot.fromRed(shootPreloadPose), robot.fromRed(loadMidControl1Pose), robot.fromRed(loadMidPose)))
                 .setTangentHeadingInterpolation()
-                .build();
-
-        shootMid = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(loadMidPose), robot.fromRed(shootMidPose)))
                 .setTangentHeadingInterpolation()
                 .setReversed()
                 .build();
 
+//        shootMid = follower.pathBuilder()
+//                .addPath(new BezierLine(robot.fromRed(loadMidPose), robot.fromRed(shootMidPose)))
+//                .setTangentHeadingInterpolation()
+//                .setReversed()
+//                .build();
+
         loadGate = follower.pathBuilder()
                 .addPath(new BezierCurve(robot.fromRed(shootMidPose), robot.fromRed(loadGateControl1Pose), robot.fromRed(loadGatePose)))
-                .setLinearHeadingInterpolation(shootMid.getFinalHeadingGoal(), robot.fromRed(loadGatePose).getHeading())
+                .setLinearHeadingInterpolation(loadMid.getFinalHeadingGoal(), robot.fromRed(loadGatePose).getHeading())
                 .build();
 
         shootGate = follower.pathBuilder()
@@ -95,37 +99,46 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
                 .build();
 
         loadFront = follower.pathBuilder()
-                .addPath(new BezierCurve(robot.fromRed(shootGatePose), robot.fromRed(loadFrontControl1Pose), robot.fromRed(loadFrontPose)))
+                .addPath(new BezierLine(robot.fromRed(shootGatePose), robot.fromRed(loadFrontPose)))
                 .setTangentHeadingInterpolation()
-                .build();
-
-        shootFront = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(loadFrontPose), robot.fromRed(shootFrontPose)))
                 .setTangentHeadingInterpolation()
                 .setReversed()
                 .build();
 
+//        shootFront = follower.pathBuilder()
+//                .addPath(new BezierLine(robot.fromRed(loadFrontPose), robot.fromRed(shootFrontPose)))
+//                .setTangentHeadingInterpolation()
+//                .setReversed()
+//                .build();
+
         loadBack = follower.pathBuilder()
                 .addPath(new BezierCurve(robot.fromRed(shootFrontPose), robot.fromRed(loadBackControl1Pose), robot.fromRed(loadBackPose)))
                 .setTangentHeadingInterpolation()
-                .build();
-
-        shootBack = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(loadBackPose), robot.fromRed(shootBackPose)))
                 .setTangentHeadingInterpolation()
                 .setReversed()
                 .build();
 
+//        shootBack = follower.pathBuilder()
+//                .addPath(new BezierLine(robot.fromRed(loadBackPose), robot.fromRed(shootBackPose)))
+//                .setTangentHeadingInterpolation()
+//                .setReversed()
+//                .build();
+
         loadHp = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(shootBackPose), robot.fromRed(loadHpPose)))
                 .setTangentHeadingInterpolation()
-                .build();
-
-        shootHp = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(loadHpPose), robot.fromRed(shootHpPose)))
                 .setTangentHeadingInterpolation()
                 .setReversed()
                 .build();
+
+//        shootHp = follower.pathBuilder()
+//                .addPath(new BezierLine(robot.fromRed(loadHpPose), robot.fromRed(shootHpPose)))
+//                .setTangentHeadingInterpolation()
+//                .setReversed()
+//                .build();
     }
 
     SequentialCommandGroup autoSequence;
@@ -159,18 +172,17 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
                 }),
 
                 // SHOOT PRELOAD
-                new FollowPathCommand(follower, shootPreload),
-                FuncCommands.shootThreeRapid(follower, robot),
+                new ParallelCommandGroup(
+                        new FollowPathCommand(follower, shootPreload),
+                        FuncCommands.shootThreeRapid(follower, robot)
+                ),
 
                 // LOAD + SHOOT MID
-                new InstantCommand(() -> robot.shooter.setSetChain(shootMid)),
+                new InstantCommand(() -> robot.shooter.setSetChain(loadMid)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-                new ParallelRaceGroup(
-                        new FollowPathCommand(follower, loadMid),
-                        new WaitUntilCommand(() -> robot.intake.isFull())
-                ),
+                new FollowPathCommand(follower, loadMid),
                 new InstantCommand(() -> robot.intake.stopIntake()),
-                new FollowPathCommand(follower, shootMid),
+//                new FollowPathCommand(follower, shootMid),
                 FuncCommands.shootThreeRapidU(follower, robot),
 
                 // LOAD + SHOOT GATE
@@ -188,14 +200,10 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
                 FuncCommands.shootThreeRapidU(follower, robot),
 
                 // LOAD + SHOOT FRONT
-                new InstantCommand(() -> robot.shooter.setSetChain(shootFront)),
+                new InstantCommand(() -> robot.shooter.setSetChain(loadFront)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-                new ParallelRaceGroup(
-                        new FollowPathCommand(follower, loadFront),
-                        new WaitUntilCommand(() -> robot.intake.isFull())
-                ),
+                new FollowPathCommand(follower, loadFront),
                 new InstantCommand(() -> robot.intake.stopIntake()),
-                new FollowPathCommand(follower, shootFront),
                 FuncCommands.shootThreeRapidU(follower, robot),
 
                 // LOAD + SHOOT GATE 2
@@ -215,29 +223,23 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
                 new RepeatCommand(
                         new SequentialCommandGroup(
                                 // LOAD + SHOOT BACK
-                                new InstantCommand(() -> robot.shooter.setSetChain(shootBack)),
+                                new InstantCommand(() -> robot.shooter.setSetChain(loadBack)),
                                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-                                new ParallelRaceGroup(
-                                        new FollowPathCommand(follower, loadBack),
-                                        new WaitUntilCommand(() -> robot.intake.isFull())
-                                ),
+                                new FollowPathCommand(follower, loadBack),
                                 new InstantCommand(() -> robot.intake.stopIntake()),
-                                new FollowPathCommand(follower, shootBack),
+//                                new FollowPathCommand(follower, shootBack),
                                 FuncCommands.shootThreeRapidU(follower, robot),
 
                                 // LOAD + SHOOT HP
-                                new InstantCommand(() -> robot.shooter.setSetChain(shootHp)),
+                                new InstantCommand(() -> robot.shooter.setSetChain(loadHp)),
                                 new InstantCommand(() -> robot.shooter.enableAutomatic()),
                                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-                                new ParallelRaceGroup(
-                                        new FollowPathCommand(follower, loadHp),
-                                        new WaitUntilCommand(() -> robot.intake.isFull())
-                                ),
+                                new FollowPathCommand(follower, loadHp),
                                 new InstantCommand(() -> robot.intake.stopIntake()),
-                                new FollowPathCommand(follower, shootHp),
+//                                new FollowPathCommand(follower, shootHp),
                                 FuncCommands.shootThreeRapid(follower, robot)
                         ),
-                        () -> opmodeTimer.getElapsedTimeSeconds() >= 29.0d
+                        () -> opmodeTimer.getElapsedTimeSeconds() >= 299.0d
                 ),
                 FuncCommands.closeGate(robot),
                 new InstantCommand(() -> follower.breakFollowing()),

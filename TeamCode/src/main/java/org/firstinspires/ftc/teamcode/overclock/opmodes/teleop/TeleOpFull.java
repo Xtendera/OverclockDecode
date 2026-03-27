@@ -245,21 +245,20 @@ public class TeleOpFull extends CommandOpMode {
             MConstants.robotPos = currPose;
         }
 
-//        robot.limelight.update();
+        robot.limelight.update();
         robot.detector.update(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading());
         CommandScheduler.getInstance().run();
 
-//        kf.predictStep();
-//        kf.updateOdometry(follower.getPose().getX(), follower.getPose().getY());
-//        if (robot.limelight.isTracking && follower.getVelocity().getMagnitude() < 4.0f && robot.limelight.MT2Pose.distanceFrom(follower.getPose()) < 4.5f) {
-//            kf.updateAprilTag(robot.limelight.MT2Pose.getX(), robot.limelight.MT2Pose.getY());
-//            // Only write back to Pedro when a tag correction was actually applied.
-//            // Writing every frame caused the KF's lagged estimate to corrupt Pedro's odometry.
-//            double[] pos = kf.getPosition();
-//            follower.setPose(new Pose(pos[0], pos[1], follower.getHeading()));
-//        }
+        kf.predictStep();
+        kf.updateOdometry(follower.getPose().getX(), follower.getPose().getY());
+        if (robot.limelight.isTracking && follower.getVelocity().getMagnitude() < 4.0f && robot.limelight.MT2Pose.distanceFrom(follower.getPose()) < 4.5f) {
+            kf.updateAprilTag(robot.limelight.MT2Pose.getX(), robot.limelight.MT2Pose.getY());
+        }
 
-        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), follower.getAcceleration().copy());
+        double[] pos = kf.getPosition();
+//        follower.setPose(new Pose(pos[0], pos[1], follower.getHeading()));
+        MConstants.correctedPos = new Pose(pos[0], pos[1], follower.getHeading());
+        robot.shooter.update(MConstants.correctedPos, follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), follower.getAcceleration().copy());
 
         if ((autoDrive || follower.isBusy()) && (!robot.thres(driver.getLeftX(), 0.0, 0.01) || !robot.thres(driver.getLeftY(), 0.0, 0.01))) {
             autoDrive = false;
@@ -281,6 +280,7 @@ public class TeleOpFull extends CommandOpMode {
         tele.addData("Distance from Goal", follower.getPose().distanceFrom(MConstants.goalPose()));
         tele.addLine();
         tele.addData("Robot Pos", follower.getPose());
+        tele.addData("Corrected Pos", MConstants.correctedPos);
         tele.addData("Limelight Pos", robot.limelight.MT2Pose);
         tele.addData("isTracking", robot.limelight.isTracking);
         tele.addLine();
