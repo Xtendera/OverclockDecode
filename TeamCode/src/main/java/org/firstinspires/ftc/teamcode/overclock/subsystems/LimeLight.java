@@ -41,10 +41,10 @@ public class LimeLight extends SubsystemBase {
     public void switchState(LLStates newState) {
         if (newState == LLStates.TAG) {
             robot.ll.pipelineSwitch(0);
-//            robot.swivel.set(MConstants.SWIVEL_TAG);
+            robot.swivel.set(MConstants.SWIVEL_TAG);
         } else if (newState == LLStates.FIELD) {
             robot.ll.pipelineSwitch(2);
-//            robot.swivel.set(MConstants.SWIVEL_TAG);
+            robot.swivel.set(MConstants.SWIVEL_FIELD);
         }
 
         state = newState;

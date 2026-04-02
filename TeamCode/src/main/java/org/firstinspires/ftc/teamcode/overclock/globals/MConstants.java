@@ -39,14 +39,15 @@ public class MConstants {
     }
 
     // Swivel
-    public static double SWIVEL_FIELD = 0.0f;
-    public static double SWIVEL_TAG = 0.0f;
+    public static double SWIVEL_FIELD = 0.48f;
+    public static double SWIVEL_TAG = 0.62f;
 
     // Turret
     public static final double TURRET_KP =  1702.68449197861/(2 * Math.PI);
 
     public static Pose goalPose() {
-        return ALLIANCE_COLOR == AllianceColor.RED ? RED_GOAL_POS : BLUE_GOAL_POS;
+//        return ALLIANCE_COLOR == AllianceColor.RED ? RED_GOAL_POS : BLUE_GOAL_POS;
+        return Robot.getInstance().fromRed(RED_GOAL_POS);
     }
     public static final Pose RED_GOAL_POS = new Pose(138, 137);
     public static final Pose BLUE_GOAL_POS = new Pose(3.5, 137);
@@ -56,7 +57,13 @@ public class MConstants {
     // Shooter
 
 //    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.0d, 0.00d, 0.00d, 0.0d);
-    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.005d, 0.00d, 0.000007f, 0.0d);
+
+    public static double SHOOTER_KS = 0.043d;
+    public static double SHOOTER_KV = 0.000351;
+    public static PIDFCoefficients SHOOTER_COEFF = new PIDFCoefficients(0.0d, 0.0d, 0.0d, 0.0d);
+
+    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.0d, 0.00d, 0.0f, 0.0d);
+    public static PIDFCoefficients TURRET_VEL_COEFF = new PIDFCoefficients(0.0d, 0.00d, 0.0f, 0.0d);
 
     public static final double SHOOTER_TPS_THRESHOLD = 60; // 30
     public static double SHOOTER_BANG_THRESHOLD = 15; // 30
@@ -77,8 +84,8 @@ public class MConstants {
     public static final double INTAKE_SENSOR_THRES = 6.0f;
 
     public static final double GATE_BLUE_THRES = 200;
-    public static final double MID_BLUE_THRES = 130;
+    public static final double MID_BLUE_THRES = 180;
 
     public static final double LOWPASS_VELOCITY_A = 0.1f;
-    public static final double LOWPASS_ACCEL_A = 0.7f;
+    public static final double LOWPASS_ACCEL_A = 0.01f;
 }

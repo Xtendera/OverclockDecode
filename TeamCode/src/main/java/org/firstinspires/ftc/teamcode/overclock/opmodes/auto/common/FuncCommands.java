@@ -96,7 +96,14 @@ public class FuncCommands {
 
     public static SequentialCommandGroup shootThreeRapidStart(Follower follower, Robot robot) {
         return new SequentialCommandGroup( //startIntakeKicker
-                new ShooterVelocityCommand(robot.shooter),
+                new ParallelCommandGroup(
+                        new ShooterVelocityCommand(robot.shooter),
+                        new SequentialCommandGroup(
+                                new InstantCommand(() -> robot.intake.forceIntakePower(1.0d)),
+                                new WaitCommand(1500),
+                                new InstantCommand(() -> robot.intake.stopIntake())
+                        )
+                ),
 //                new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 2.5f),
                 new WaitUntilCommand(() -> Util.thres(robot.turretMotor.getCurrentPosition(), robot.shooter.getTurretTargetPos(), 8)),
                 startIntakeKicker(robot),

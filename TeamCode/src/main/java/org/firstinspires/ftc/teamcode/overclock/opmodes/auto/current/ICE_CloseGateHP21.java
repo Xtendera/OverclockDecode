@@ -40,28 +40,28 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
 
     private final Pose startPose = new Pose(130, 110, Math.toRadians(270));
 
-    private final Pose shootPreloadPose = new Pose(85, 82, Math.toRadians(312));
+    private final Pose shootPreloadPose = new Pose(87, 82, Math.toRadians(312));
 
     private final Pose loadMidPose = new Pose(128, 59);
     private final Pose loadMidControl1Pose = new Pose(103, 59.5);
 
-    private final Pose shootMidPose = new Pose(93, 78);
+    private final Pose shootMidPose = new Pose(89, 78);
 
-    private final Pose loadGatePose = new Pose(134.5, 58, Math.toRadians(38));
+    private final Pose loadGatePose = new Pose(136.5, 56f, Math.toRadians(38));
     private final Pose loadGateControl1Pose = new Pose(117, 59.5);
-    private final Pose shootGatePose = new Pose(93, 78);
+    private final Pose shootGatePose = new Pose(89, 78);
     private final Pose shootGateControl1Pose = new Pose(110, 65);
 
-    private final Pose loadFrontPose = new Pose(130, 84);
+    private final Pose loadFrontPose = new Pose(124, 84);
     private final Pose loadFrontControl1Pose = new Pose(107.5, 85);
-    private final Pose shootFrontPose = new Pose(93, 78);
+    private final Pose shootFrontPose = new Pose(89, 78);
 
     private final Pose loadBackPose = new Pose(126, 35.5);
     private final Pose loadBackControl1Pose = new Pose(96, 37);
-    private final Pose shootBackPose = new Pose(94, 14);
+    private final Pose shootBackPose = new Pose(90, 14);
 
-    private final Pose loadHpPose = new Pose(137, 14);
-    private final Pose shootHpPose = new Pose(94, 14);
+    private final Pose loadHpPose = new Pose(134, 7);
+    private final Pose shootHpPose = new Pose(90, 10);
 
     private final Pose endPose = new Pose(100, 25, Math.toRadians(45));
 
@@ -82,12 +82,6 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
                 .setReversed()
                 .build();
 
-//        shootMid = follower.pathBuilder()
-//                .addPath(new BezierLine(robot.fromRed(loadMidPose), robot.fromRed(shootMidPose)))
-//                .setTangentHeadingInterpolation()
-//                .setReversed()
-//                .build();
-
         loadGate = follower.pathBuilder()
                 .addPath(new BezierCurve(robot.fromRed(shootMidPose), robot.fromRed(loadGateControl1Pose), robot.fromRed(loadGatePose)))
                 .setLinearHeadingInterpolation(loadMid.getFinalHeadingGoal(), robot.fromRed(loadGatePose).getHeading())
@@ -106,12 +100,6 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
                 .setReversed()
                 .build();
 
-//        shootFront = follower.pathBuilder()
-//                .addPath(new BezierLine(robot.fromRed(loadFrontPose), robot.fromRed(shootFrontPose)))
-//                .setTangentHeadingInterpolation()
-//                .setReversed()
-//                .build();
-
         loadBack = follower.pathBuilder()
                 .addPath(new BezierCurve(robot.fromRed(shootFrontPose), robot.fromRed(loadBackControl1Pose), robot.fromRed(loadBackPose)))
                 .setTangentHeadingInterpolation()
@@ -120,12 +108,6 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
                 .setReversed()
                 .build();
 
-//        shootBack = follower.pathBuilder()
-//                .addPath(new BezierLine(robot.fromRed(loadBackPose), robot.fromRed(shootBackPose)))
-//                .setTangentHeadingInterpolation()
-//                .setReversed()
-//                .build();
-
         loadHp = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(shootBackPose), robot.fromRed(loadHpPose)))
                 .setTangentHeadingInterpolation()
@@ -133,12 +115,6 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
                 .setTangentHeadingInterpolation()
                 .setReversed()
                 .build();
-
-//        shootHp = follower.pathBuilder()
-//                .addPath(new BezierLine(robot.fromRed(loadHpPose), robot.fromRed(shootHpPose)))
-//                .setTangentHeadingInterpolation()
-//                .setReversed()
-//                .build();
     }
 
     SequentialCommandGroup autoSequence;
@@ -191,7 +167,7 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
                 new ParallelRaceGroup(
                         new SequentialCommandGroup(
                                 new FollowPathCommand(follower, loadGate),
-                                new WaitCommand(1400)
+                                new WaitCommand(500)
                         ),
                         new WaitUntilCommand(() -> robot.intake.isFull())
                 ),
@@ -212,7 +188,7 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
                 new ParallelRaceGroup(
                         new SequentialCommandGroup(
                                 new FollowPathCommand(follower, loadGate),
-                                new WaitCommand(1400)
+                                new WaitCommand(500)
                         ),
                         new WaitUntilCommand(() -> robot.intake.isFull())
                 ),
@@ -232,12 +208,12 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
 
                                 // LOAD + SHOOT HP
                                 new InstantCommand(() -> robot.shooter.setSetChain(loadHp)),
-                                new InstantCommand(() -> robot.shooter.enableAutomatic()),
+//                                new InstantCommand(() -> robot.shooter.enableAutomatic()),
                                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                                 new FollowPathCommand(follower, loadHp),
                                 new InstantCommand(() -> robot.intake.stopIntake()),
 //                                new FollowPathCommand(follower, shootHp),
-                                FuncCommands.shootThreeRapid(follower, robot)
+                                FuncCommands.shootThreeRapidU(follower, robot)
                         ),
                         () -> opmodeTimer.getElapsedTimeSeconds() >= 299.0d
                 ),

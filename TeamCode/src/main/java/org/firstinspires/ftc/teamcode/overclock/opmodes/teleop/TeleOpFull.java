@@ -84,8 +84,7 @@ public class TeleOpFull extends CommandOpMode {
         com.seattlesolvers.solverslib.command.Robot.enable();
         follower = Constants.createFollower(hardwareMap);
 
-        robot.limelight.switchState(LimeLight.LLStates.TAG);
-
+//        robot.swivel.set(MConstants.SWIVEL_TAG);
 
         try {
             MConstants.robotPos.getY();
@@ -233,6 +232,9 @@ public class TeleOpFull extends CommandOpMode {
     @Override
     public void run() {
 
+        if (robot.limelight.getState() != LimeLight.LLStates.TAG) {
+            robot.limelight.switchState(LimeLight.LLStates.TAG);
+        }
         follower.update();
 
         Pose currPose = follower.getPose();
@@ -275,6 +277,8 @@ public class TeleOpFull extends CommandOpMode {
 //        robot.limelight.update();
 
         tele.clear();
+        tele.addData("Position Output", robot.shooter.positionalOutput);
+        tele.addLine();
         tele.addData("Alliance", MConstants.ALLIANCE_COLOR);
         tele.addLine();
         tele.addData("Distance from Goal", follower.getPose().distanceFrom(MConstants.goalPose()));
