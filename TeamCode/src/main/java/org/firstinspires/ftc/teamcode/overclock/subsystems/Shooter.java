@@ -5,10 +5,12 @@ import com.pedropathing.control.PIDFController;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.math.Vector;
 import com.pedropathing.paths.PathChain;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.util.InterpLUT;
 
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
+import org.firstinspires.ftc.teamcode.overclock.globals.FeedforwardTurretController;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.overclock.globals.Util;
@@ -24,9 +26,14 @@ Shooter extends SubsystemBase {
     private final InterpLUT hoodLut = new InterpLUT();
     private final InterpLUT timeLut = new InterpLUT();
     public final PIDFController turretController = new PIDFController(MConstants.TURRET_COEFF);
+    FeedforwardTurretController turretFF = new FeedforwardTurretController(
+            turretController,
+            MConstants.TURRET_KV,  // kV — start with ~1/maxTicksPerSec
+            MConstants.TURRET_KS     // kS — small nudge to overcome static friction
+    );
     public double positionalOutput = 0.0d;
-    public final PIDFController turretVelController = new PIDFController(MConstants.TURRET_VEL_COEFF);
-    public final PIDFController shooterController = new PIDFController(MConstants.SHOOTER_COEFF);
+//    public final PIDFController turretVelController = new PIDFController(MConstants.TURRET_VEL_COEFF);
+//    public final PIDFController shooterController = new PIDFController(MConstants.SHOOTER_COEFF);
 
 //    public final LowPassFilter velXFilter = new LowPassFilter(MConstants.LOWPASS_VELOCITY_A);
 //    public final LowPassFilter velYFilter = new LowPassFilter(MConstants.LOWPASS_VELOCITY_A);
@@ -253,43 +260,56 @@ Shooter extends SubsystemBase {
 //        newGoalX = angleToTarget;
 
         turretController.setCoefficients(MConstants.TURRET_COEFF);
-        turretVelController.setCoefficients(MConstants.TURRET_VEL_COEFF);
 
         if (tracking) {
-            if (!Util.thres((int) (turretError * MConstants.TURRET_KP), robot.turretMotor.motorEx.getTargetPosition(), 5.0f)){
+//            if (!Util.thres((int) (turretError * MConstants.TURRET_KP), robot.turretMotor.motorEx.getTargetPosition(), 5.0f)){
                 turretSet = (int) (turretError * MConstants.TURRET_KP);
-            }
+//            }
         } else {
             turretSet = 0;
 
         }
 
-        turretController.updatePosition(robot.turretMotor.getCurrentPosition());
-        turretController.setTargetPosition(turretSet + turretOffset);
+//        turretController.updatePosition(robot.turretMotor.getCurrentPosition());
+//        turretController.setTargetPosition(turretSet + turretOffset);
 
-        turretVelController.updatePosition(robot.turretMotor.getCorrectedVelocity());
-        positionalOutput = Math.round((turretController.run() / 20)) * 20;
+        turretFF.setKV(MConstants.TURRET_KV);
+        turretFF.setKS(MConstants.TURRET_KS);
 
-        turretVelController.setTargetPosition(Math.round((positionalOutput / 20)) * 20);
-        robot.turretMotor.motorEx.setPower(turretVelController.run());
+        double currentPos = robot.turretMotor.getCurrentPosition();
+        double target = turretSet + turretOffset;
+        robot.turretMotor.motorEx.setPower(turretFF.update(currentPos, target));
+
+//        turretVelController.updatePosition(robot.turretMotor.getCorrectedVelocity());
+//        positionalOutput = Math.round((turretController.run() / 20)) * 20;
+
+//        turretVelController.setTargetPosition(Math.round((positionalOutput / 20)) * 20);
+
+//        robot.turretMotor.motorEx.setPositionPIDFCoefficients(MConstants.TURRET_DEF_COEFF.p);
+//        robot.turretMotor.motorEx.setVelocityPIDFCoefficients(MConstants.TURRET_DEF_VEL_COEFF.p, MConstants.TURRET_DEF_VEL_COEFF.i, MConstants.TURRET_DEF_VEL_COEFF.d, MConstants.TURRET_DEF_VEL_COEFF.f);
+
+//        robot.turretMotor.motorEx.setTargetPosition((int) (turretSet + turretOffset));
+//        robot.turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+//        robot.turretMotor.motorEx.setPower(1.0f);
+//        robot.turretMotor.motorEx.setPower(turretController.run());
+    }
+
+    private double getShooterPower() {
+        if (getCurrVel() < ((Math.round(getTargetVel() / 20) * 20) - MConstants.SHOOTER_BANG_THRESHOLD)) {
+            return 1.0d;
+        } else if (getCurrVel() > ((Math.round(getTargetVel() / 20) * 20) + MConstants.SHOOTER_BANG_THRESHOLD)) {
+            return 0.0d;
+        }
+        return 0.0d;
     }
 
 //    private double getShooterPower() {
-//        if (getCurrVel() < ((Math.round(getTargetVel() / 20) * 20) - MConstants.SHOOTER_BANG_THRESHOLD)) {
-//            return 1.0d;
-//        } else if (getCurrVel() > ((Math.round(getTargetVel() / 20) * 20) + MConstants.SHOOTER_BANG_THRESHOLD)) {
-//            return 0.0d;
-//        }
-//        return 0.0d;
+//        shooterController.setCoefficients(MConstants.SHOOTER_COEFF);
+//        shooterController.setTargetPosition(getTargetVel());
+//        shooterController.updatePosition(getCurrVel());
+//
+//        return shooterController.run() + (getTargetVel() * MConstants.SHOOTER_KV) + MConstants.SHOOTER_KS;
 //    }
-
-    private double getShooterPower() {
-        shooterController.setCoefficients(MConstants.SHOOTER_COEFF);
-        shooterController.setTargetPosition(getTargetVel());
-        shooterController.updatePosition(getCurrVel());
-
-        return shooterController.run() + (getTargetVel() * MConstants.SHOOTER_KV) + MConstants.SHOOTER_KS;
-    }
 
     public void updateShooterPower() {
 

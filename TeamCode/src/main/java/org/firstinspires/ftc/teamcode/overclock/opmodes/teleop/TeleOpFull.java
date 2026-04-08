@@ -15,6 +15,7 @@ import com.qualcomm.ftcrobotcontroller.BuildConfig;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
@@ -278,6 +279,8 @@ public class TeleOpFull extends CommandOpMode {
 
         tele.clear();
         tele.addData("Position Output", robot.shooter.positionalOutput);
+        tele.addData("Position PIDF", robot.turretMotor.motorEx.getPIDFCoefficients(DcMotor.RunMode.RUN_TO_POSITION));
+        tele.addData("Position PIDF", robot.turretMotor.motorEx.getPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER));
         tele.addLine();
         tele.addData("Alliance", MConstants.ALLIANCE_COLOR);
         tele.addLine();
@@ -327,12 +330,14 @@ public class TeleOpFull extends CommandOpMode {
 
     private void fieldCentricDrive() {
         double mult = 1.0f;
+        double turnMult = 1.0f;
         if (slowMode) {
             mult = 0.3f;
+            turnMult = 0.15f;
         }
         double y = -(Math.pow(gamepad1.left_stick_y, 3) * mult); // Remember, Y stick value is reversed
         double x = Math.pow(gamepad1.left_stick_x, 3) * mult;
-        double rx = Math.pow(gamepad1.right_stick_x, 3) * mult;
+        double rx = Math.pow(gamepad1.right_stick_x, 3) * turnMult;
 
         double botHeading = follower.getHeading() + Math.toRadians(180);
         if (MConstants.ALLIANCE_COLOR == MConstants.AllianceColor.RED) {

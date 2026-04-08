@@ -60,10 +60,15 @@ public class MConstants {
 
     public static double SHOOTER_KS = 0.043d;
     public static double SHOOTER_KV = 0.000351;
-    public static PIDFCoefficients SHOOTER_COEFF = new PIDFCoefficients(0.0d, 0.0d, 0.0d, 0.0d);
+//    public static PIDFCoefficients SHOOTER_COEFF = new PIDFCoefficients(0.0d, 0.0d, 0.0d, 0.0d);
 
-    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.0d, 0.00d, 0.0f, 0.0d);
-    public static PIDFCoefficients TURRET_VEL_COEFF = new PIDFCoefficients(0.0d, 0.00d, 0.0f, 0.0d);
+    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.005d, 0.00d, 0.000007f, 0.0d);
+    public static double TURRET_KS = 0.0f;
+    public static double TURRET_KV = 0.0f;
+//    public static PIDFCoefficients TURRET_VEL_COEFF = new PIDFCoefficients(0.0d, 0.00d, 0.0f, 0.0d);
+
+//    public static com.qualcomm.robotcore.hardware.PIDFCoefficients TURRET_DEF_VEL_COEFF = new com.qualcomm.robotcore.hardware.PIDFCoefficients(10.0f, 0.0f, 0.0f, 0.0f);
+//    public static com.qualcomm.robotcore.hardware.PIDFCoefficients TURRET_DEF_COEFF = new com.qualcomm.robotcore.hardware.PIDFCoefficients(10.0f, 0.0f, 0.0f, 0.0f);
 
     public static final double SHOOTER_TPS_THRESHOLD = 60; // 30
     public static double SHOOTER_BANG_THRESHOLD = 15; // 30
