@@ -42,6 +42,11 @@ public class MConstants {
     public static double SWIVEL_FIELD = 0.48f;
     public static double SWIVEL_TAG = 0.62f;
 
+    public static double EJECTOR_OUT = 0.0;
+    public static double EJECTOR_IN = 0.5;
+
+
+
     // Turret
     public static final double TURRET_KP =  1702.68449197861/(2 * Math.PI);
 

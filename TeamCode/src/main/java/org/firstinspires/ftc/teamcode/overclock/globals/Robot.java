@@ -46,6 +46,7 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
 //    public MotorEx indexMotor;
 //    public CRServo indexServo2;
     public Intake intake;
+    public ServoEx ejector;
     public SensorRevTOFDistance sensorIntake;
     public SensorRevColorV3 sensorMid;
     public SensorRevColorV3 sensorFlipper;
@@ -109,6 +110,8 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         intakeMotor = new MotorEx(hwMap, "intake").setCachingTolerance(0.01f);
         intakeMotor.setRunMode(Motor.RunMode.RawPower);
         intakeMotor.setInverted(true);
+
+        ejector = new ServoEx(hwMap, "ejector");
 
         sensorIntake = new SensorRevTOFDistance(hwMap, "sensor1");
         sensorMid = new SensorRevColorV3(hwMap, "sensor2");

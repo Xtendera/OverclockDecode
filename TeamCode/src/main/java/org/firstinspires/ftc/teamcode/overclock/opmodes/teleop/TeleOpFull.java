@@ -201,9 +201,11 @@ public class TeleOpFull extends CommandOpMode {
         ).whenInactive(
                 new ConditionalCommand(
                         new SequentialCommandGroup(
-                                new InstantCommand(() -> robot.intake.forceIntakePower(-0.6)),
-                                new WaitCommand(25),
-                                new InstantCommand(() -> robot.intake.stopIntake())
+                                new InstantCommand(() -> robot.intake.forceIntakePower(-0.45)),
+                                new InstantCommand(() -> robot.ejector.set(MConstants.EJECTOR_OUT)),
+                                new WaitCommand(75),
+                                new InstantCommand(() -> robot.intake.stopIntake()),
+                                new InstantCommand(() -> robot.ejector.set(MConstants.EJECTOR_IN))
                         ),
                         new InstantCommand(() -> robot.intake.stopIntake()),
                         () -> robot.intake.isFull()
@@ -295,6 +297,7 @@ public class TeleOpFull extends CommandOpMode {
         tele.addLine();
         tele.addData("Gate Position", robot.gateServo.get());
         tele.addData("Hood Position", robot.hoodServo.get());
+        tele.addData("Ejector Position:", robot.ejector.get());
         tele.addLine();
         tele.addData("Shooter Velocity", robot.shooterMotor.getCorrectedVelocity());
         tele.addData("Target Shooter Velocity", robot.shooter.getTargetVel());

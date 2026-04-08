@@ -61,17 +61,18 @@ Shooter extends SubsystemBase {
 
     ArrayList<Map.Entry<Double, Double>> velPairs = new ArrayList<>(
             List.of(
-                    Map.entry(64.9d, 1051.1d),
-                    Map.entry(82.5d, 1100.9d),
-                    Map.entry(87.1d, 1115.0d),
-                    Map.entry(97.0d, 1145.9d),
+                    Map.entry(64.9d, 1071.1d),
+                    Map.entry(82.5d, 1120.9d),
+                    Map.entry(87.1d, 1135.0d),
+                    Map.entry(97.0d, 1160.0d),
+                    Map.entry(105.0d, 1200.0d),
 //                    Map.entry(113.0d, 1235.7d),
-                    Map.entry(113.8d, 1260.0d),
-                    Map.entry(122.3d, 1340.5d),
-                    Map.entry(139.3d, 1384.3d),
-                    Map.entry(149.6d, 1450.0d),
-                    Map.entry(155d, 1500.0d)
-            )
+                    Map.entry(113.8d, 1280.0d),
+                    Map.entry(122.3d, 1360.5d),
+                    Map.entry(139.3d, 1404.3d),
+                    Map.entry(149.6d, 1470.0d),
+                    Map.entry(155d, 1520.0d)
+            ) //added 20 to each number
     );
 
     ArrayList<Map.Entry<Double, Double>> hoodPairs = new ArrayList<>(
