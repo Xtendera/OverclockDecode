@@ -5,7 +5,6 @@ import com.pedropathing.control.PIDFController;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.math.Vector;
 import com.pedropathing.paths.PathChain;
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.util.InterpLUT;
 
@@ -13,10 +12,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.overclock.globals.FeedforwardTurretController;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
-import org.firstinspires.ftc.teamcode.overclock.globals.Util;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 
 public class
@@ -28,18 +24,12 @@ Shooter extends SubsystemBase {
     public final PIDFController turretController = new PIDFController(MConstants.TURRET_COEFF);
     FeedforwardTurretController turretFF = new FeedforwardTurretController(
             turretController,
-            MConstants.TURRET_KV,  // kV — start with ~1/maxTicksPerSec
-            MConstants.TURRET_KS     // kS — small nudge to overcome static friction
+            MConstants.TURRET_KV,
+            MConstants.TURRET_KS
     );
     public double positionalOutput = 0.0d;
-//    public final PIDFController turretVelController = new PIDFController(MConstants.TURRET_VEL_COEFF);
-//    public final PIDFController shooterController = new PIDFController(MConstants.SHOOTER_COEFF);
-
-//    public final LowPassFilter velXFilter = new LowPassFilter(MConstants.LOWPASS_VELOCITY_A);
-//    public final LowPassFilter velYFilter = new LowPassFilter(MConstants.LOWPASS_VELOCITY_A);
     public final LowPassFilter accelXFilter = new LowPassFilter(MConstants.LOWPASS_ACCEL_A);
     public final LowPassFilter accelYFilter = new LowPassFilter(MConstants.LOWPASS_ACCEL_A);
-    public long lastLoop = System.currentTimeMillis();
 
     public boolean isHolding = false;
     private boolean tracking = true;
@@ -57,74 +47,19 @@ Shooter extends SubsystemBase {
 
     private Pose setPose = new Pose();
 
-    // 139.1d, 1407.3d, 0.6983, 0.82t
-
-    ArrayList<Map.Entry<Double, Double>> velPairs = new ArrayList<>(
-            List.of(
-                    Map.entry(64.9d, 1071.1d),
-                    Map.entry(82.5d, 1120.9d),
-                    Map.entry(87.1d, 1135.0d),
-                    Map.entry(97.0d, 1160.0d),
-                    Map.entry(105.0d, 1200.0d),
-//                    Map.entry(113.0d, 1235.7d),
-                    Map.entry(113.8d, 1280.0d),
-                    Map.entry(122.3d, 1360.5d),
-                    Map.entry(139.3d, 1404.3d),
-                    Map.entry(149.6d, 1470.0d),
-                    Map.entry(155d, 1520.0d)
-            ) //added 20 to each number
-    );
-
-    ArrayList<Map.Entry<Double, Double>> hoodPairs = new ArrayList<>(
-            List.of(
-                    Map.entry(64.9d, 0.7761d),
-                    Map.entry(82.5d, 0.7638d),
-                    Map.entry(87.1d, 0.7550d),
-                    Map.entry(97.0d, 0.7411d),
-                    Map.entry(113.0d,0.76d),
-                    Map.entry(122.3d, 0.7138d),
-                    Map.entry(139.3d, 0.7d),
-                    Map.entry(149.6d, 0.69d),
-                    Map.entry(155d, 0.69d)
-
-            )
-    );
-
-    ArrayList<Map.Entry<Double, Double>> timePairs = new ArrayList<>(
-            java.util.Arrays.asList(
-//                    new java.util.AbstractMap.SimpleEntry<>(60.418d, 0.52d),
-//                    new java.util.AbstractMap.SimpleEntry<>(75.217d, 0.66d),
-//                    new java.util.AbstractMap.SimpleEntry<>(85.34d, 0.74d),
-//                    new java.util.AbstractMap.SimpleEntry<>(86.529d, 0.64d),
-//                    new java.util.AbstractMap.SimpleEntry<>(101.752d, 0.75d),
-//                    new java.util.AbstractMap.SimpleEntry<>(122.233d, 0.7d),
-//                    new java.util.AbstractMap.SimpleEntry<>(143.94d, 0.78d),
-
-                    new java.util.AbstractMap.SimpleEntry<>(60.418d, 0.52d),
-                    new java.util.AbstractMap.SimpleEntry<>(75.217d, 0.66d),
-                    new java.util.AbstractMap.SimpleEntry<>(85.34d, 0.74d),
-                    new java.util.AbstractMap.SimpleEntry<>(86.529d, 0.64d),
-                    new java.util.AbstractMap.SimpleEntry<>(101.752d, 0.75d),
-                    new java.util.AbstractMap.SimpleEntry<>(122.233d, 0.77d),
-                    new java.util.AbstractMap.SimpleEntry<>(143.94d, 0.875d)
-
-//                    new java.util.AbstractMap.SimpleEntry<>(160.6d, 0.81d)
-            )
-    );
-
     public Shooter() {
 
-        for (Map.Entry<Double, Double> entry : velPairs) {
+        for (Map.Entry<Double, Double> entry : MConstants.velTable) {
             velocityLut.add(entry.getKey(), entry.getValue());
         }
         velocityLut.createLUT();
 
-        for (Map.Entry<Double, Double> entry : hoodPairs) {
+        for (Map.Entry<Double, Double> entry : MConstants.hoodTable) {
             hoodLut.add(entry.getKey(), entry.getValue());
         }
         hoodLut.createLUT();
 
-        for (Map.Entry<Double, Double> entry : timePairs) {
+        for (Map.Entry<Double, Double> entry : MConstants.timeTable) {
             timeLut.add(entry.getKey(), entry.getValue());
         }
         timeLut.createLUT();
@@ -164,19 +99,9 @@ Shooter extends SubsystemBase {
     }
 
     public double getTurretTargetPos() {
-//        return robot.turretMotor.motorEx.getTargetPosition();
-//        return (long) turretController.getSetpoint();
         return turretController.getTargetPosition();
     }
 
-//    public void disableTracking() {
-//        tracking = false;
-//    }
-//
-//    public void enableTracking() {
-//        tracking = true;
-//    }
-//
     public void toggleTracking() {
         tracking = !tracking;
     }
@@ -194,7 +119,7 @@ Shooter extends SubsystemBase {
 
 
     private double getClampedTime(double distance) {
-        return timeLut.get(Math.max(timePairs.get(0).getKey() + 0.001d, Math.min(timePairs.get(timePairs.size() - 1).getKey() - 0.001d, distance)));
+        return timeLut.get(Math.max(MConstants.timeTable.get(0).getKey() + 0.001d, Math.min(MConstants.timeTable.get(MConstants.timeTable.size() - 1).getKey() - 0.001d, distance)));
     }
 
     public static class VelocityState {
@@ -233,9 +158,6 @@ Shooter extends SubsystemBase {
     private void updateTurretInternal(Pose rPose, VelocityState compState) {
         double heading = rPose.getHeading();
 
-
-//        newGoalY = Math.atan2(compState.yDiff, compState.xDiff);
-
         double angleToTarget = Math.atan2(compState.yDiff, compState.xDiff);
         double turretError = angleToTarget - heading;
         // NormalizeupdateTurret to [-π, π] first
@@ -270,9 +192,6 @@ Shooter extends SubsystemBase {
             turretSet = 0;
 
         }
-
-//        turretController.updatePosition(robot.turretMotor.getCurrentPosition());
-//        turretController.setTargetPosition(turretSet + turretOffset);
 
         turretFF.setKV(MConstants.TURRET_KV);
         turretFF.setKS(MConstants.TURRET_KS);
@@ -352,18 +271,6 @@ Shooter extends SubsystemBase {
             velocityY = 0;
         }
 
-//        double prevVelX = velXFilter.getState();
-//        double prevVelY = velYFilter.getState();
-
-//        velXFilter.update(velocityX, 0.0d);
-//        velYFilter.update(velocityY, 0.0d);
-
-//        double deltaTime = (double) (System.currentTimeMillis() - lastLoop) / 1000;
-//        lastLoop = System.currentTimeMillis();
-
-//        double accelX = (velXFilter.getState() - prevVelX) / deltaTime;
-//        double accelY = (velYFilter.getState() - prevVelY) / deltaTime;
-
         accelXFilter.update(accel.getXComponent(), 0.0d);
         accelYFilter.update(accel.getYComponent(), 0.0d);
 
@@ -376,7 +283,7 @@ Shooter extends SubsystemBase {
         updateTurretInternal(rPose, compState);
 
 
-        double clampedDistance = Math.max(velPairs.get(0).getKey() + 0.001d, Math.min(compState.distance, velPairs.get(velPairs.size() - 1).getKey() - 0.001d));
+        double clampedDistance = Math.max(MConstants.velTable.get(0).getKey() + 0.001d, Math.min(compState.distance, MConstants.velTable.get(MConstants.velTable.size() - 1).getKey() - 0.001d));
 
         targetShooterVelocity = velocityLut.get(clampedDistance);
 

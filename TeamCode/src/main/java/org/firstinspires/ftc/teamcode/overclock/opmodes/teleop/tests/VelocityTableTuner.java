@@ -83,13 +83,9 @@ public class VelocityTableTuner extends CommandOpMode {
 //                        return;
 //                    }
                     robot.shooter.setGate(MConstants.GATE_OPEN);
-                    if (robot.detector.isInFarZone(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading())) {
-                        robot.shooter.setKicker(MConstants.FAR_KICKER_POWER);
-                        robot.intake.forceIntakePower(MConstants.FAR_INTAKE_POWER);
-                    } else {
-                        robot.shooter.setKicker(MConstants.KICKER_POWER);
-                        robot.intake.forceIntakePower(MConstants.INTAKE_POWER);
-                    }
+
+                    robot.shooter.setKicker(MConstants.KICKER_POWER);
+                    robot.intake.forceIntakePower(MConstants.INTAKE_POWER);
                 })
         ).whenInactive(() -> {
             robot.shooter.setGate(MConstants.GATE_CLOSE);
