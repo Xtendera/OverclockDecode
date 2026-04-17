@@ -19,7 +19,7 @@ public class Constants {
     public static FollowerConstants followerConstants = new FollowerConstants()
             .mass(15.19534d)
             .headingPIDFCoefficients(new PIDFCoefficients(1, 0, 0.09, 0.014))
-            .predictiveBrakingCoefficients(new PredictiveBrakingCoefficients(0.1d, 0.2634025908621845d, -4.1740111680167507e-4d))
+            .predictiveBrakingCoefficients(new PredictiveBrakingCoefficients(0.1d, 0.05486360425388916d, 0.0015843092365872085d))
             .centripetalScaling(0.0d)
             ;
 
@@ -34,8 +34,8 @@ public class Constants {
             .leftRearMotorDirection(DcMotorSimple.Direction.REVERSE)
             .rightFrontMotorDirection(DcMotorSimple.Direction.FORWARD)
             .rightRearMotorDirection(DcMotorSimple.Direction.FORWARD)
-            .xVelocity(80.8805257482d)
-            .yVelocity(56.0628788986d);
+            .xVelocity(57.7907665183d)
+            .yVelocity(40.9654269481d);
 
     public static PinpointConstants localizerConstants = new PinpointConstants()
             .forwardPodY(6.5f)
