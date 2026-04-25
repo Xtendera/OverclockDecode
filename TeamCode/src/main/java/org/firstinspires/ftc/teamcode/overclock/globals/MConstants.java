@@ -78,34 +78,46 @@ public class MConstants {
     // Shooter Bang-Bang Threshold
     public static final double SHOOTER_TPS_THRESHOLD = 60;
     public static double SHOOTER_BANG_THRESHOLD = 15;
-    public static double SHOOTER_BANG_NEG_THRESHOLD = 80;
+    public static double SHOOTER_BANG_NEG_THRESHOLD = 120;
 
     // Velocity, hood, and time look-up tables for the shooter
     public static final ArrayList<Map.Entry<Double, Double>> velTable = new ArrayList<>(
             List.of(
-                    Map.entry(64.9d, 1050.1d),
-                    Map.entry(82.5d, 1120.9d),
-                    Map.entry(87.1d, 1125.0d),
-                    Map.entry(97.0d, 1145.9d),
-                    Map.entry(113.8d, 1280.0d),
-                    Map.entry(122.3d, 1340.5d),
-                    Map.entry(139.3d, 1384.3d),
-                    Map.entry(149.6d, 1450.0d),
-                    Map.entry(155d, 1482.0d)
+                    Map.entry(48.0d, 994.8d),
+                    Map.entry(55.7d, 1026.5d),
+                    Map.entry(63.2d, 1026.2d),
+                    Map.entry(67.3d, 1069.1d),
+                    Map.entry(69.1d, 1068.5d),
+                    Map.entry(75.4d, 1072.6d),
+                    Map.entry(81.9d, 1133.2d),
+                    Map.entry(90.1d, 1166.4d),
+                    Map.entry(98.4d, 1207.7d),
+                    Map.entry(109.4d, 1277.3d),
+                    Map.entry(122.0d, 1316.9d),
+                    Map.entry(133.3d, 1401.8d),
+                    Map.entry(137.9d, 1472.0d),
+                    Map.entry(142.8d, 1491.9d),
+                    Map.entry(153.2d, 1540.4d)
             )
     );
 
     public static final ArrayList<Map.Entry<Double, Double>> hoodTable = new ArrayList<>(
             List.of(
-                    Map.entry(64.9d, 0.9061d),
-                    Map.entry(82.5d, 0.8438d),
-                    Map.entry(87.1d, 0.8350d),
-                    Map.entry(97.0d, 0.8011d),
-                    Map.entry(113.0d,0.75d),
-                    Map.entry(122.3d, 0.7238d),
-                    Map.entry(139.3d, 0.7d),
-                    Map.entry(149.6d, 0.69d),
-                    Map.entry(155d, 0.68d)
+                    Map.entry(48.0d, 0.8611d),
+                    Map.entry(55.7d, 0.8461d),
+                    Map.entry(63.2d, 0.7894d),
+                    Map.entry(67.3d, 0.8328d),
+                    Map.entry(69.1d, 0.7894d),
+                    Map.entry(75.4d, 0.7539d),
+                    Map.entry(81.9d, 0.7539d),
+                    Map.entry(90.1d, 0.7539d),
+                    Map.entry(98.4d, 0.7517d),
+                    Map.entry(109.4d, 0.7189d),
+                    Map.entry(122.0d, 0.7189d),
+                    Map.entry(133.3d, 0.6978d),
+                    Map.entry(137.9d, 0.6806d),
+                    Map.entry(142.8d, 0.6806d),
+                    Map.entry(153.2d, 0.6850d)
 
             )
     );

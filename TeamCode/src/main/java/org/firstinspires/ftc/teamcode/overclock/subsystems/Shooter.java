@@ -294,7 +294,7 @@ Shooter extends SubsystemBase {
         updateTurretInternal(rPose, compState);
 
 
-        double clampedDistance = Math.max(MConstants.velTable.get(0).getKey() + 0.001d, Math.min(compState.distance, MConstants.velTable.get(MConstants.velTable.size() - 1).getKey() - 0.001d));
+        double clampedDistance = Math.max(MConstants.velTable.get(0).getKey() + 0.1d, Math.min(compState.distance, MConstants.velTable.get(MConstants.velTable.size() - 1).getKey() - 0.1d));
 
         targetShooterVelocity = velocityLut.get(clampedDistance);
 
