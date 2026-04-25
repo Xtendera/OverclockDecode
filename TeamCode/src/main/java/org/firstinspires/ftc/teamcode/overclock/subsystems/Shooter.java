@@ -198,7 +198,14 @@ Shooter extends SubsystemBase {
 
         double currentPos = robot.turretMotor.getCurrentPosition();
         double target = turretSet + turretOffset;
-        robot.turretMotor.motorEx.setPower(turretFF.update(currentPos, target));
+
+        double pidOutput = turretFF.update(currentPos, target);
+
+        double speedCap = Math.abs(target - currentPos) / MConstants.RAMP_DOWN_TICKS;
+        speedCap = Math.max(speedCap, 0.008d);  // Don't cap below min
+        speedCap = Math.min(speedCap, 1.0d);
+
+        robot.turretMotor.motorEx.setPower(Math.max(-speedCap, Math.min(speedCap, pidOutput)));
 
 //        turretVelController.updatePosition(robot.turretMotor.getCorrectedVelocity());
 //        positionalOutput = Math.round((turretController.run() / 20)) * 20;
@@ -215,13 +222,17 @@ Shooter extends SubsystemBase {
     }
 
     private double getShooterPower() {
-        if (getCurrVel() < ((Math.round(getTargetVel() / 20) * 20) - MConstants.SHOOTER_BANG_THRESHOLD)) {
+        double target = Math.round(getTargetVel() / 20) * 20;
+        double current = getCurrVel();
+        if (current < (target - MConstants.SHOOTER_BANG_THRESHOLD)) {
             return 1.0d;
-        } else if (getCurrVel() > ((Math.round(getTargetVel() / 20) * 20) + MConstants.SHOOTER_BANG_THRESHOLD)) {
-            return 0.0d;
+        } else if (current > (target + MConstants.SHOOTER_BANG_NEG_THRESHOLD)) {
+            return -1.0d;
         }
+
         return 0.0d;
     }
+
 
 //    private double getShooterPower() {
 //        shooterController.setCoefficients(MConstants.SHOOTER_COEFF);

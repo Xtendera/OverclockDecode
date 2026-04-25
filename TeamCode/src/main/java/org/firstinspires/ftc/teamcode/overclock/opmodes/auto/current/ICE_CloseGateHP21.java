@@ -52,8 +52,7 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
     private final Pose shootGatePose = new Pose(89, 78);
     private final Pose shootGateControl1Pose = new Pose(110, 65);
 
-    private final Pose loadFrontPose = new Pose(124, 84);
-    private final Pose loadFrontControl1Pose = new Pose(107.5, 85);
+    private final Pose loadFrontPose = new Pose(124, 82.5d);
     private final Pose shootFrontPose = new Pose(89, 78);
 
     private final Pose loadBackPose = new Pose(126, 35.5);
@@ -67,7 +66,7 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
 
 
 
-    PathChain shootPreload, loadMid, shootMid, loadGate, shootGate, loadFront,  loadBack, loadHp;
+    PathChain shootPreload, loadMid, loadGate, shootGate, loadFront,  loadBack, loadHp;
     public void buildPaths() {
         shootPreload = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(startPose), robot.fromRed(shootPreloadPose)))
@@ -158,7 +157,6 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                 new FollowPathCommand(follower, loadMid),
                 new InstantCommand(() -> robot.intake.stopIntake()),
-//                new FollowPathCommand(follower, shootMid),
                 FuncCommands.shootThreeRapidU(follower, robot),
 
                 // LOAD + SHOOT GATE

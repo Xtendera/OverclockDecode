@@ -56,6 +56,7 @@ public class MConstants {
 
     // Turret
     public static final double TURRET_KP =  1702.68449197861/(2 * Math.PI);
+    public static double RAMP_DOWN_TICKS = 200.0d;
 
 
     // Goal position for the red side
@@ -70,22 +71,23 @@ public class MConstants {
     public static final Pose SHOOTER_OFFSET = new Pose(1.7135d, 2.252d);
 
     // Turret Constants
-    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.005d, 0.00d, 0.000007f, 0.0d);
+    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.007d, 0.00d, 0.0f, 0.0d);
     public static double TURRET_KS = 0.0f;
     public static double TURRET_KV = 0.0f;
 
     // Shooter Bang-Bang Threshold
     public static final double SHOOTER_TPS_THRESHOLD = 60;
     public static double SHOOTER_BANG_THRESHOLD = 15;
+    public static double SHOOTER_BANG_NEG_THRESHOLD = 80;
 
     // Velocity, hood, and time look-up tables for the shooter
     public static final ArrayList<Map.Entry<Double, Double>> velTable = new ArrayList<>(
             List.of(
-                    Map.entry(64.9d, 1051.1d),
-                    Map.entry(82.5d, 1100.9d),
-                    Map.entry(87.1d, 1115.0d),
+                    Map.entry(64.9d, 1050.1d),
+                    Map.entry(82.5d, 1120.9d),
+                    Map.entry(87.1d, 1125.0d),
                     Map.entry(97.0d, 1145.9d),
-                    Map.entry(113.8d, 1260.0d),
+                    Map.entry(113.8d, 1280.0d),
                     Map.entry(122.3d, 1340.5d),
                     Map.entry(139.3d, 1384.3d),
                     Map.entry(149.6d, 1450.0d),
@@ -95,15 +97,15 @@ public class MConstants {
 
     public static final ArrayList<Map.Entry<Double, Double>> hoodTable = new ArrayList<>(
             List.of(
-                    Map.entry(64.9d, 0.7761d),
-                    Map.entry(82.5d, 0.7638d),
-                    Map.entry(87.1d, 0.7550d),
-                    Map.entry(97.0d, 0.7411d),
-                    Map.entry(113.0d,0.76d),
-                    Map.entry(122.3d, 0.7138d),
+                    Map.entry(64.9d, 0.9061d),
+                    Map.entry(82.5d, 0.8438d),
+                    Map.entry(87.1d, 0.8350d),
+                    Map.entry(97.0d, 0.8011d),
+                    Map.entry(113.0d,0.75d),
+                    Map.entry(122.3d, 0.7238d),
                     Map.entry(139.3d, 0.7d),
                     Map.entry(149.6d, 0.69d),
-                    Map.entry(155d, 0.67d)
+                    Map.entry(155d, 0.68d)
 
             )
     );

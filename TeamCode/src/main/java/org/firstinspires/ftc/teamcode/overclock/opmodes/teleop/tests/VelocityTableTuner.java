@@ -22,6 +22,11 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Map;
 
+import android.os.Environment;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+
 @TeleOp(name = "Turret LUT Tuner", group = "Tests")
 public class VelocityTableTuner extends CommandOpMode {
     private final GamepadManager g1 = PanelsGamepad.INSTANCE.getFirstManager();
@@ -39,6 +44,8 @@ public class VelocityTableTuner extends CommandOpMode {
 
     private final ArrayList<Map.Entry<Double, Double>> velPairs = new ArrayList<>();
     private final ArrayList<Map.Entry<Double, Double>> hoodPairs = new ArrayList<>();
+
+    private static final String BASE_FOLDER_NAME = "FIRST";
 
     @Override
     public void initialize() {
@@ -120,6 +127,8 @@ public class VelocityTableTuner extends CommandOpMode {
             velPairs.sort(Comparator.comparingDouble(Map.Entry::getKey));
             hoodPairs.sort(Comparator.comparingDouble(Map.Entry::getKey));
         });
+
+        driver.getGamepadButton(GamepadKeys.Button.Y).whenPressed(this::saveToFile);
 
 //        Trigger leftTrigger = new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.02f);
 //        leftTrigger.whenActive(
@@ -229,5 +238,26 @@ public class VelocityTableTuner extends CommandOpMode {
         robot.FRmotor.set(frontRightPower);
         robot.BRmotor.set(backRightPower);
 //        robot.turretMotor.set(0d);
+    }
+
+    private void saveToFile() {
+        String directoryPath = Environment.getExternalStorageDirectory().getPath() + "/" + BASE_FOLDER_NAME;
+        File directory = new File(directoryPath);
+        if (!directory.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            directory.mkdir();
+        }
+        try (FileWriter writer = new FileWriter(new File(directory, "VelocityTable.txt"))) {
+            writer.write("velPairs:\n");
+            for (Map.Entry<Double, Double> e : velPairs) {
+                writer.write(String.format("Map.entry(%.1fd, %.1fd),\n", e.getKey(), e.getValue()));
+            }
+            writer.write("\nhoodPairs:\n");
+            for (Map.Entry<Double, Double> e : hoodPairs) {
+                writer.write(String.format("Map.entry(%.4fd, %.4fd),\n", e.getKey(), e.getValue()));
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 }
