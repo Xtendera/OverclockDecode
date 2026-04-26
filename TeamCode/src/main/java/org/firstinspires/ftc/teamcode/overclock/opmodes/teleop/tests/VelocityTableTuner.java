@@ -166,7 +166,7 @@ public class VelocityTableTuner extends CommandOpMode {
 
 
 
-        Shooter.VelocityState compState = robot.shooter.getCompState(shooterX, shooterY, 0, 0, 0.0d, 0.0d);
+        Shooter.VelocityState compState = robot.shooter.getCompState(shooterX, shooterY, 0, 0, 0.0d, 0.0d, 0.0d);
 
         robot.shooter.updateTurret(rPose, compState);
 

@@ -1,6 +1,6 @@
 package org.firstinspires.ftc.teamcode.overclock.subsystems;
 
-import com.pedropathing.control.LowPassFilter;
+import com.pedropathing.control.NoiseFilter;
 import com.pedropathing.control.PIDFController;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.math.Vector;
@@ -17,6 +17,9 @@ import java.util.Map;
 
 public class
 Shooter extends SubsystemBase {
+    public static double ALPHA = 0.7;
+    public static double BETA = 0.02;
+
     private final Robot robot = Robot.getInstance();
     private final InterpLUT velocityLut = new InterpLUT();
     private final InterpLUT hoodLut = new InterpLUT();
@@ -28,8 +31,8 @@ Shooter extends SubsystemBase {
             MConstants.TURRET_KS
     );
     public double positionalOutput = 0.0d;
-    public final LowPassFilter accelXFilter = new LowPassFilter(MConstants.LOWPASS_ACCEL_A);
-    public final LowPassFilter accelYFilter = new LowPassFilter(MConstants.LOWPASS_ACCEL_A);
+    public final AlphaBetaFilter accelXFilter = new AlphaBetaFilter();
+    public final AlphaBetaFilter accelYFilter = new AlphaBetaFilter();
 
     public boolean isHolding = false;
     private boolean tracking = true;
@@ -123,13 +126,14 @@ Shooter extends SubsystemBase {
     }
 
     public static class VelocityState {
-        double xDiff, yDiff, distance;
+        double xDiff, yDiff, distance, angularOffset;
     }
 
     // Gets the velocity-compensated distance based on iterative time compensation
-    public VelocityState getCompState(double shooterX, double shooterY, double velocityX, double velocityY, double accelX, double accelY) {
+    public VelocityState getCompState(double shooterX, double shooterY, double velocityX, double velocityY, double accelX, double accelY, double angularVelocity) {
         double newShooterX = shooterX;
         double newShooterY = shooterY;
+        double angularOffset = 0.0d;
 
         for (int i = 0; i < 5; i++) {
             double xDiff = MConstants.goalPose().getX() - newShooterX;
@@ -139,6 +143,8 @@ Shooter extends SubsystemBase {
 
             newShooterX = shooterX + (currTime * velocityX) + (0.5 * accelX * Math.pow(currTime, 2));
             newShooterY = shooterY + (currTime * velocityY) + (0.5 * accelY * Math.pow(currTime, 2));
+
+            angularOffset = -(angularVelocity * currTime);
         }
         double xDiff = MConstants.goalPose().getX() - newShooterX;
         double yDiff = MConstants.goalPose().getY() - newShooterY;
@@ -148,6 +154,7 @@ Shooter extends SubsystemBase {
         state.xDiff = xDiff;
         state.yDiff = yDiff;
         state.distance = distance;
+        state.angularOffset = angularOffset;
         return state;
     }
 
@@ -158,7 +165,7 @@ Shooter extends SubsystemBase {
     private void updateTurretInternal(Pose rPose, VelocityState compState) {
         double heading = rPose.getHeading();
 
-        double angleToTarget = Math.atan2(compState.yDiff, compState.xDiff);
+        double angleToTarget = Math.atan2(compState.yDiff, compState.xDiff) + compState.angularOffset;
         double turretError = angleToTarget - heading;
         // NormalizeupdateTurret to [-π, π] first
         turretError = Math.atan2(Math.sin(turretError), Math.cos(turretError));
@@ -251,14 +258,18 @@ Shooter extends SubsystemBase {
     boolean runUpdate = true;
 
     public void update(Pose rPose, double velocityX, double velocityY, Vector accel) {
-        update(rPose, velocityX, velocityY, accel, true);
+        update(rPose, velocityX, velocityY, accel,0.0d, true);
+    }
+
+    public void update(Pose rPose, double velocityX, double velocityY, Vector accel, double angularVelocity) {
+        update(rPose, velocityX, velocityY, accel, angularVelocity, true);
     }
 
     public void update(Pose rPose, double velocityX, double velocityY, boolean shootOnMove) {
-        update(rPose, velocityX, velocityY, new Vector(), true);
+        update(rPose, velocityX, velocityY, new Vector(), 0.0d, true);
     }
 
-    public void update(Pose rPose, double velocityX, double velocityY, Vector accel, boolean shootOnMove) {
+    public void update(Pose rPose, double velocityX, double velocityY, Vector accel, double angularVelocity, boolean shootOnMove) {
 
         if (!automaticTracking) {
             velocityX = 0;
@@ -285,7 +296,7 @@ Shooter extends SubsystemBase {
         accelXFilter.update(accel.getXComponent(), 0.0d);
         accelYFilter.update(accel.getYComponent(), 0.0d);
 
-        VelocityState compState = getCompState(shooterX, shooterY, velocityX, velocityY, accelXFilter.getState(), accelYFilter.getState());
+        VelocityState compState = getCompState(shooterX, shooterY, velocityX, velocityY, accelXFilter.getState(), accelYFilter.getState(), angularVelocity);
 
         if (!tracking) {
             compState.distance = 99.0f;
@@ -326,5 +337,50 @@ Shooter extends SubsystemBase {
 
     public Double getGate() {
         return robot.gateServo.get();
+    }
+
+    public static class AlphaBetaFilter implements NoiseFilter {
+        private double x, v;
+        private boolean initialized = false;
+        private long lastTime;
+
+        @Override
+        public void update(double updateData, double updateProjection) {
+            long currentTime = System.currentTimeMillis();
+            if (!initialized) {
+                x = updateData;
+                v = 0;
+                lastTime = currentTime;
+                initialized = true;
+                return;
+            }
+            double dt = (currentTime - lastTime) / 1000.0;
+            if (dt <= 0) return;
+
+            // Predict
+            double x_pred = x + v * dt;
+
+            // Innovation
+            double r = updateData - x_pred;
+
+            // Update
+            x = x_pred + ALPHA * r;
+            v = v + (BETA / dt) * r;
+
+            lastTime = currentTime;
+        }
+
+        @Override
+        public double getState() {
+            return x;
+        }
+
+        @Override
+        public void reset(double startState, double startVariance, double startErrorVariance) {
+            x = startState;
+            v = 0;
+            initialized = true;
+            lastTime = System.currentTimeMillis();
+        }
     }
 }

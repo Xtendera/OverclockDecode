@@ -220,7 +220,7 @@ public class TeleOpFull extends CommandOpMode {
         double[] pos = kf.getPosition();
 //        follower.setPose(new Pose(pos[0], pos[1], follower.getHeading()));
         MConstants.correctedPos = new Pose(pos[0], pos[1], follower.getHeading());
-        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), follower.getAcceleration().copy());
+        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), follower.getAcceleration().copy(), 0.0d);
 
         if ((autoDrive || follower.isBusy()) && (!robot.thres(driver.getLeftX(), 0.0, 0.01) || !robot.thres(driver.getLeftY(), 0.0, 0.01))) {
             autoDrive = false;
@@ -259,9 +259,6 @@ public class TeleOpFull extends CommandOpMode {
         tele.addData("Shooter Velocity", robot.shooterMotor.getCorrectedVelocity());
         tele.addData("Target Shooter Velocity", robot.shooter.getTargetVel());
         tele.addLine();
-//        tele.addData("Shooter Right Current", robot.shooter.getCurrent1());
-//        tele.addData("Shooter Left Current", robot.shooter.getCurrent2());
-//        tele.addData("Turret Current", robot.shooter.getTurretCurrent());
         tele.addData("Intake Current", robot.intakeMotor.getCurrent(CurrentUnit.AMPS));
         tele.addLine();
         tele.addData("Turret Offset", robot.shooter.turretOffset);
