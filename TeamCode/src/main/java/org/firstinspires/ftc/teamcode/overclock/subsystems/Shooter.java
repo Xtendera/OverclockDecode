@@ -1,5 +1,6 @@
 package org.firstinspires.ftc.teamcode.overclock.subsystems;
 
+import com.pedropathing.control.LowPassFilter;
 import com.pedropathing.control.NoiseFilter;
 import com.pedropathing.control.PIDFController;
 import com.pedropathing.geometry.Pose;
@@ -31,8 +32,8 @@ Shooter extends SubsystemBase {
             MConstants.TURRET_KS
     );
     public double positionalOutput = 0.0d;
-    public final AlphaBetaFilter accelXFilter = new AlphaBetaFilter();
-    public final AlphaBetaFilter accelYFilter = new AlphaBetaFilter();
+    public final LowPassFilter accelXFilter = new LowPassFilter(MConstants.LOWPASS_ACCEL_A);
+    public final LowPassFilter accelYFilter = new LowPassFilter(MConstants.LOWPASS_ACCEL_A);
 
     public boolean isHolding = false;
     private boolean tracking = true;
@@ -154,7 +155,7 @@ Shooter extends SubsystemBase {
         state.xDiff = xDiff;
         state.yDiff = yDiff;
         state.distance = distance;
-        state.angularOffset = angularOffset;
+        state.angularOffset = 0;
         return state;
     }
 

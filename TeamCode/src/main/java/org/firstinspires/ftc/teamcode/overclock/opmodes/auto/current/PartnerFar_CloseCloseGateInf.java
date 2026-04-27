@@ -28,8 +28,6 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 public class PartnerFar_CloseCloseGateInf extends CommandOpMode { // dont do mid open and cycle twice
     public boolean isInit = false;
 
-    private boolean isDoneInf = false;
-
     private final Robot robot = Robot.getInstance();
     private Follower follower;
 
@@ -43,7 +41,7 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode { // dont do mid
         disable();
     }
 
-    private final Pose startPose = new Pose(126, 120, Math.toRadians(37));
+    private final Pose startPose = new Pose(109.5d, 131.5d, Math.toRadians(37));
 
     private final Pose shootPose = new Pose(90, 83, Math.toRadians(37));
     private final Pose shootLeavePose = new Pose(88, 112);
