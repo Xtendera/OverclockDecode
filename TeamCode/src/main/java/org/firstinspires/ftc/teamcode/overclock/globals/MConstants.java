@@ -86,18 +86,18 @@ public class MConstants {
                     Map.entry(48.0d, 994.8d),
                     Map.entry(55.7d, 1026.5d),
                     Map.entry(63.2d, 1026.2d),
-                    Map.entry(67.3d, 1069.1d),
-                    Map.entry(69.1d, 1068.5d),
-                    Map.entry(75.4d, 1072.6d),
-                    Map.entry(81.9d, 1133.2d),
-                    Map.entry(90.1d, 1166.4d),
-                    Map.entry(98.4d, 1207.7d),
+                    Map.entry(67.3d, 1059.1d),
+                    Map.entry(69.1d, 1058.5d),
+                    Map.entry(75.4d, 1058.6d),
+                    Map.entry(81.9d, 1123.2d),
+                    Map.entry(90.1d, 1156.4d),
+                    Map.entry(98.4d, 1197.7d),
                     Map.entry(109.4d, 1277.3d),
                     Map.entry(122.0d, 1316.9d),
                     Map.entry(133.3d, 1401.8d),
                     Map.entry(137.9d, 1472.0d),
-                    Map.entry(142.8d, 1491.9d),
-                    Map.entry(153.2d, 1540.4d)
+                    Map.entry(142.8d, 1481.9d),
+                    Map.entry(153.2d, 1530.4d)
             )
     );
 
