@@ -10,7 +10,6 @@ import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import org.firstinspires.ftc.teamcode.overclock.commands.ShooterVelocityCommand;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
-import org.firstinspires.ftc.teamcode.overclock.globals.Util;
 
 public class FuncCommands {
 
@@ -102,7 +101,7 @@ public class FuncCommands {
                         )
                 ),
 //                new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 2.5f),
-                new WaitUntilCommand(() -> Util.thres(robot.turretMotor.getCurrentPosition(), robot.shooter.getTurretTargetPos(), 8)),
+                new WaitUntilCommand(() -> Robot.getInstance().thres(robot.turretMotor.getCurrentPosition(), robot.shooter.getTurretTargetPos(), 8)),
                 startIntakeKicker(robot),
                 openGate(robot),
                 new WaitCommand(1000),

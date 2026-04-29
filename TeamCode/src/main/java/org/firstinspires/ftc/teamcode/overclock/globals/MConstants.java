@@ -76,8 +76,6 @@ public class MConstants {
     // Gate Constants
     public static final double GATE_OPEN = 0.72f;
 
-    // Conversion from RPM to TPS: (28 * RPM) / 60
-    // Conversion from TPS to RPM: (60 * TPS) / 28
     public static final double GATE_CLOSE = 1.0f;
     public static final double INTAKE_POWER = 1d;
     public static final double KICKER_POWER = 1d;
