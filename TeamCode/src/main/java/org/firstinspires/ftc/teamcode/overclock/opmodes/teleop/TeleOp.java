@@ -5,7 +5,6 @@ import com.bylazar.telemetry.PanelsTelemetry;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.Pose;
 import com.qualcomm.ftcrobotcontroller.BuildConfig;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
@@ -23,8 +22,8 @@ import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.LimeLight;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-@TeleOp(name = "TeleOpFull", group = "AAA")
-public class TeleOpFull extends CommandOpMode {
+@com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "TeleOpFull", group = "AAA")
+public class TeleOp extends CommandOpMode {
     private final JoinedTelemetry tele = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
     private final Robot robot = Robot.getInstance();
     private final Pose farAutoPose = new Pose(92, 12);
@@ -218,7 +217,7 @@ public class TeleOpFull extends CommandOpMode {
         double[] pos = kf.getPosition();
 //        follower.setPose(new Pose(pos[0], pos[1], follower.getHeading()));
         MConstants.correctedPos = new Pose(pos[0], pos[1], follower.getHeading());
-        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), follower.getAcceleration().copy(), 0.0d);
+        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), follower.getAcceleration().copy());
 
         if ((autoDrive || follower.isBusy()) && (!robot.thres(driver.getLeftX(), 0.0, 0.01) || !robot.thres(driver.getLeftY(), 0.0, 0.01))) {
             autoDrive = false;

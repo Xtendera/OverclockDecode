@@ -114,7 +114,7 @@ public class SolversAutoTemplate extends CommandOpMode {
         follower.update();
         CommandScheduler.getInstance().run();
 
-        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), false);
+        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
 
         // Feedback to Driver Hub for debugging
         telemetry.addData("x", follower.getPose().getX());

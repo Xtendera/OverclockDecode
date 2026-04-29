@@ -80,12 +80,11 @@ public class MConstants {
     public static final double INTAKE_POWER = 1d;
     public static final double KICKER_POWER = 1d;
     // Sensor Thresholds
-    public static final double INTAKE_SENSOR_THRES = 6.0f;
-    public static final double GATE_BLUE_THRES = 200;
-    public static final double MID_BLUE_THRES = 180;
+    public static final double INTAKE_SENSOR_THRESH = 6.0f;
+    public static final double GATE_BLUE_THRESH = 200;
+    public static final double MID_BLUE_THRESH = 180;
     public static OpModeType OP_MODE_TYPE;
     public static AllianceColor ALLIANCE_COLOR = AllianceColor.BLUE;
-    public static MotifPattern PATTERN = MotifPattern.PPG;
     // Current (raw) robot pose used to transfer autonomous and TeleOP information
     public static Pose robotPos;
     // Kalman-Filtered position when we fuse odometry and April Tag data
@@ -100,7 +99,7 @@ public class MConstants {
     public static double EJECTOR_IN = 0.5;
     public static double RAMP_DOWN_TICKS = 200.0d;
     // Turret Constants
-    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.007d, 0.00d, 0.0f, 0.0d);
+    public static PIDFCoefficients TURRET_COEFFICIENTS = new PIDFCoefficients(0.007d, 0.00d, 0.0f, 0.0d);
     public static double TURRET_KS = 0.0f;
     public static double TURRET_KV = 0.0f;
     public static double SHOOTER_BANG_THRESHOLD = 15;
@@ -116,13 +115,9 @@ public class MConstants {
         AUTO,
         TELEOP
     }
+
     public enum AllianceColor {
         RED,
         BLUE
-    }
-    public enum MotifPattern {
-        PPG,
-        PGP,
-        GPP
     }
 }

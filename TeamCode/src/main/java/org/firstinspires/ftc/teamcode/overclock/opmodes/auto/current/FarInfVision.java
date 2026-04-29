@@ -22,20 +22,20 @@ import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 import org.firstinspires.ftc.teamcode.overclock.globals.Drawing;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
-import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.FuncCommands;
+import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.SolverCommands;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.LimeLight;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @Autonomous(group = "AAA")
-public class FarFarIronClassic extends CommandOpMode {
+public class FarInfVision extends CommandOpMode {
     private final Robot robot = Robot.getInstance();
-    private final Pose start = new Pose(97, 12, Math.toRadians(45));
-    private final Pose loadParkPose = new Pose(133, 35, Math.toRadians(0));
+    private final Pose start = new Pose(103, 8, Math.toRadians(0));
+    private final Pose loadParkPose = new Pose(132, 35, Math.toRadians(0));
     private final Pose loadParkControlPoint1Pose = new Pose(99.0d, 23.0d);
     private final Pose loadParkControlPoint2Pose = new Pose(112.6d, 39.0d);
-    private final Pose loadHumanPose = new Pose(134, 11, Math.toRadians(0));
-    private final Pose loadHumanInfPose = new Pose(134, 36, Math.toRadians(0));
-    private final Pose shootPose = new Pose(100, 11, Math.toRadians(0));
+    private final Pose loadHumanPose = new Pose(132, 8, Math.toRadians(0));
+    private final Pose loadHumanInfPose = new Pose(132, 36, Math.toRadians(0));
+    private final Pose shootPose = new Pose(100, 8, Math.toRadians(0));
     private final Pose shoot2Pose = new Pose(95, 13, Math.toRadians(0));
     private final Pose endPose = new Pose(132, 12, Math.toRadians(90));
     public boolean isInit = false;
@@ -140,36 +140,25 @@ public class FarFarIronClassic extends CommandOpMode {
                     robot.shooter.setSetPose(robot.fromRed(start));
                 }),
                 new ParallelCommandGroup(
-                        FuncCommands.shootThreeRapidStart(follower, robot),
+                        SolverCommands.shootThreeRapidStart(follower, robot),
                         new SequentialCommandGroup(
                                 new InstantCommand(() -> robot.intake.forceIntakePower(1.0d)),
                                 new WaitCommand(600),
                                 new InstantCommand(() -> robot.intake.stopIntake())
                         )
                 ),
-                // COLLECTING PARK ROW
-//                new InstantCommand(() -> robot.shooter.setSetChain(shootPark)),
-                new InstantCommand(() -> robot.shooter.setSetChain(loadPark)),
-                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-//                new ParallelRaceGroup(
-                new FollowPathCommand(follower, loadPark),
-//                        new WaitUntilCommand(() -> robot.intake.isFull())
-//                ),
-                new InstantCommand(() -> robot.intake.stopIntake()),
-//                new ParallelCommandGroup(
-//                        new FollowPathCommand(follower, shootPark),
-//                        new SequentialCommandGroup(
-//                                new WaitCommand(200),
-//                                new InstantCommand(() -> robot.intake.stopIntake())
-//                        )
-//                ),
-                FuncCommands.shootThreeRapidU(follower, robot),
                 // COLLECTING HP ROW
                 new InstantCommand(() -> robot.shooter.setSetChain(loadHuman)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                 new FollowPathCommand(follower, loadHuman).withTimeout(2000),
                 new InstantCommand(() -> robot.intake.stopIntake()),
-                FuncCommands.shootThreeRapidU(follower, robot),
+                SolverCommands.shootThreeRapidU(follower, robot),
+                // COLLECTING PARK ROW
+                new InstantCommand(() -> robot.shooter.setSetChain(loadPark)),
+                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
+                new FollowPathCommand(follower, loadPark),
+                new InstantCommand(() -> robot.intake.stopIntake()),
+                SolverCommands.shootThreeRapidU(follower, robot),
                 new InstantCommand(() -> robot.shooter.setSetChain(shootGate)),
                 new RepeatCommand(
                         new SequentialCommandGroup(
@@ -191,11 +180,11 @@ public class FarFarIronClassic extends CommandOpMode {
                                                 new InstantCommand(() -> robot.intake.stopIntake())
                                         )
                                 ),
-                                FuncCommands.shootThreeRapidU(follower, robot)
+                                SolverCommands.shootThreeRapidU(follower, robot)
                         ),
-                        () -> opmodeTimer.getElapsedTimeSeconds() >= 29.5d //make 29 for leave in last 1s
+                        () -> opmodeTimer.getElapsedTimeSeconds() >= 29.0d //make 29 for leave in last 1s
                 ),
-                FuncCommands.closeGate(robot),
+                SolverCommands.closeGate(robot),
                 new FollowPathCommand(follower, follower.pathBuilder()
                         .addPath(new BezierLine(follower.getPose(), robot.fromRed(endPose)))
                         .setLinearHeadingInterpolation(follower.getHeading(), robot.fromRed(endPose).getHeading())
@@ -269,7 +258,7 @@ public class FarFarIronClassic extends CommandOpMode {
             MConstants.robotPos = currPose;
         }
 
-        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), false);
+        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
 
         // Feedback to Driver Hub for debugging
         telemetry.addData("x", follower.getPose().getX());

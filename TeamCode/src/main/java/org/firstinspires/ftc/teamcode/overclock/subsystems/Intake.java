@@ -45,7 +45,7 @@ public class Intake extends SubsystemBase {
 //            sense3Cache = colorsFlipper[2] >= SENSOR_FLIPPER_GREEN_THRES || colorsFlipper[3] >= SENSOR_FLIPPER_BLUE_THRES;
 //            double distanceFlipper = robot.sensorFlipper.distance(DistanceUnit.INCH);
 //            sense3Cache = distanceFlipper < MConstants.GATE_SENSOR_THRES;
-            sense3Cache = colorsFlipper[3] > MConstants.GATE_BLUE_THRES;
+            sense3Cache = colorsFlipper[3] > MConstants.GATE_BLUE_THRESH;
 
             if (sense3Cache) {
                 int[] colorsMid = robot.sensorMid.getARGB();
@@ -53,12 +53,12 @@ public class Intake extends SubsystemBase {
 
 //                double distanceMid = robot.sensorMid.distance(DistanceUnit.INCH);
 //                sense2Cache = distanceMid < MConstants.MID_SENSOR_THRES;
-                sense2Cache = colorsMid[3] > MConstants.MID_BLUE_THRES;
+                sense2Cache = colorsMid[3] > MConstants.MID_BLUE_THRESH;
             }
 
             if (sense3Cache && sense2Cache) {
                 double distance = robot.sensorIntake.getDistance(DistanceUnit.INCH);
-                sense1Cache = distance < MConstants.INTAKE_SENSOR_THRES;
+                sense1Cache = distance < MConstants.INTAKE_SENSOR_THRESH;
             }
 
             robot.pixel.update();

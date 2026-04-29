@@ -21,18 +21,18 @@ import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
-import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.FuncCommands;
+import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.SolverCommands;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @Autonomous
-public class ICE_CloseGateHP21 extends CommandOpMode {
+public class ICE21 extends CommandOpMode {
     private final Robot robot = Robot.getInstance();
     private final Pose startPose = new Pose(130, 110, Math.toRadians(270));
     private final Pose shootPreloadPose = new Pose(87, 82, Math.toRadians(312));
     private final Pose loadMidPose = new Pose(128, 59);
     private final Pose loadMidControl1Pose = new Pose(103, 59.5);
     private final Pose shootMidPose = new Pose(89, 78);
-    private final Pose loadGatePose = new Pose(136.5, 56f, Math.toRadians(38));
+    private final Pose loadGatePose = new Pose(129f, 58f, Math.toRadians(31));
     private final Pose loadGateControl1Pose = new Pose(117, 59.5);
     private final Pose shootGatePose = new Pose(89, 78);
     private final Pose shootGateControl1Pose = new Pose(110, 65);
@@ -136,7 +136,7 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
                 // SHOOT PRELOAD
                 new ParallelCommandGroup(
                         new FollowPathCommand(follower, shootPreload),
-                        FuncCommands.shootThreeRapid(follower, robot)
+                        SolverCommands.shootThreeRapid(follower, robot)
                 ),
 
                 // LOAD + SHOOT MID
@@ -144,7 +144,7 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                 new FollowPathCommand(follower, loadMid),
                 new InstantCommand(() -> robot.intake.stopIntake()),
-                FuncCommands.shootThreeRapidU(follower, robot),
+                SolverCommands.shootThreeRapidU(follower, robot),
 
                 // LOAD + SHOOT GATE
                 new InstantCommand(() -> robot.shooter.setSetChain(shootGate)),
@@ -158,14 +158,14 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
                 ),
                 new InstantCommand(() -> robot.intake.stopIntake()),
                 new FollowPathCommand(follower, shootGate),
-                FuncCommands.shootThreeRapidU(follower, robot),
+                SolverCommands.shootThreeRapidU(follower, robot),
 
                 // LOAD + SHOOT FRONT
                 new InstantCommand(() -> robot.shooter.setSetChain(loadFront)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                 new FollowPathCommand(follower, loadFront),
                 new InstantCommand(() -> robot.intake.stopIntake()),
-                FuncCommands.shootThreeRapidU(follower, robot),
+                SolverCommands.shootThreeRapidU(follower, robot),
 
                 // LOAD + SHOOT GATE 2
                 new InstantCommand(() -> robot.shooter.setSetChain(shootGate)),
@@ -179,7 +179,7 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
                 ),
                 new InstantCommand(() -> robot.intake.stopIntake()),
                 new FollowPathCommand(follower, shootGate),
-                FuncCommands.shootThreeRapidU(follower, robot),
+                SolverCommands.shootThreeRapidU(follower, robot),
 
                 new RepeatCommand(
                         new SequentialCommandGroup(
@@ -188,21 +188,18 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
                                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                                 new FollowPathCommand(follower, loadBack),
                                 new InstantCommand(() -> robot.intake.stopIntake()),
-//                                new FollowPathCommand(follower, shootBack),
-                                FuncCommands.shootThreeRapidU(follower, robot),
+                                SolverCommands.shootThreeRapidU(follower, robot),
 
                                 // LOAD + SHOOT HP
                                 new InstantCommand(() -> robot.shooter.setSetChain(loadHp)),
-//                                new InstantCommand(() -> robot.shooter.enableAutomatic()),
                                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                                 new FollowPathCommand(follower, loadHp),
                                 new InstantCommand(() -> robot.intake.stopIntake()),
-//                                new FollowPathCommand(follower, shootHp),
-                                FuncCommands.shootThreeRapidU(follower, robot)
+                                SolverCommands.shootThreeRapidU(follower, robot)
                         ),
                         () -> opmodeTimer.getElapsedTimeSeconds() >= 299.0d
                 ),
-                FuncCommands.closeGate(robot),
+                SolverCommands.closeGate(robot),
                 new InstantCommand(() -> follower.breakFollowing()),
                 new FollowPathCommand(follower, follower.pathBuilder()
                         .addPath(new BezierLine(follower.getPose(), robot.fromRed(endPose)))
@@ -264,7 +261,7 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
         follower.update();
         CommandScheduler.getInstance().run();
 
-        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), false);
+        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
 
         // Feedback to Driver Hub for debugging
         telemetry.addData("x", follower.getPose().getX());
