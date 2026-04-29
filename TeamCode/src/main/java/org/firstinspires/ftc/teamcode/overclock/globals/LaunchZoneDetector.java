@@ -1,16 +1,25 @@
 package org.firstinspires.ftc.teamcode.overclock.globals;
 
 public class LaunchZoneDetector {
-    private final double robotWidth;
-    private final double robotHeight;
-
     // Define the two launch zones as triangles
     private static final double[][] ZONE_1 = {{143, 141.5}, {72, 72}, {0, 142.5}};
     private static final double[][] ZONE_2 = {{48, 0}, {72, 24}, {96, 0}};
-
+    private final double robotWidth;
+    private final double robotHeight;
     private double robotX = 0.0f;
     private double robotY = 0.0f;
     private double heading = 0.0f;
+
+    /**
+     * Creates a LaunchZoneDetector for a robot with given dimensions.
+     *
+     * @param width  Robot width (parallel with X-axis when heading = 0)
+     * @param height Robot height (parallel with Y-axis when heading = 0)
+     */
+    public LaunchZoneDetector(double width, double height) {
+        this.robotWidth = width;
+        this.robotHeight = height;
+    }
 
     public void update(double robotX, double robotY, double heading) {
         this.robotX = robotX;
@@ -19,19 +28,10 @@ public class LaunchZoneDetector {
     }
 
     /**
-     * Creates a LaunchZoneDetector for a robot with given dimensions.
-     * @param width Robot width (parallel with X-axis when heading = 0)
-     * @param height Robot height (parallel with Y-axis when heading = 0)
-     */
-    public LaunchZoneDetector(double width, double height) {
-        this.robotWidth = width;
-        this.robotHeight = height;
-    }
-
-    /**
      * Checks if the robot is in either launch zone.
-     * @param robotX X coordinate of robot center
-     * @param robotY Y coordinate of robot center
+     *
+     * @param robotX  X coordinate of robot center
+     * @param robotY  Y coordinate of robot center
      * @param heading Robot heading in radians (0 = pointing left/negative X)
      * @return true if robot intersects with either launch zone
      */

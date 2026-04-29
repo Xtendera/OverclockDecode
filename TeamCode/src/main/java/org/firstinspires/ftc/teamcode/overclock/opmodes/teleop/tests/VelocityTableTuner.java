@@ -1,10 +1,11 @@
 package org.firstinspires.ftc.teamcode.overclock.opmodes.teleop.tests;
 
+import android.os.Environment;
+
 import com.bylazar.gamepad.GamepadManager;
 import com.bylazar.gamepad.PanelsGamepad;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.Pose;
-import com.pedropathing.math.Vector;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
@@ -17,35 +18,27 @@ import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Map;
 
-import android.os.Environment;
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
-
 @TeleOp(name = "Turret LUT Tuner", group = "Tests")
 public class VelocityTableTuner extends CommandOpMode {
+    private static final String BASE_FOLDER_NAME = "FIRST";
     private final GamepadManager g1 = PanelsGamepad.INSTANCE.getFirstManager();
     private final GamepadManager g2 = PanelsGamepad.INSTANCE.getSecondManager();
-
-    private Gamepad ga1;
-    private Gamepad ga2;
-
     private final Robot robot = Robot.getInstance();
-
-    private Follower follower;
-
-    private GamepadEx driver;
-    private GamepadEx operator;
-
     private final ArrayList<Map.Entry<Double, Double>> velPairs = new ArrayList<>();
     private final ArrayList<Map.Entry<Double, Double>> hoodPairs = new ArrayList<>();
-
-    private static final String BASE_FOLDER_NAME = "FIRST";
+    private Gamepad ga1;
+    private Gamepad ga2;
+    private Follower follower;
+    private GamepadEx driver;
+    private GamepadEx operator;
 
     @Override
     public void initialize() {
@@ -165,16 +158,15 @@ public class VelocityTableTuner extends CommandOpMode {
         double shooterY = robotY + 1.7135 * Math.sin(heading) + (-2.252) * Math.cos(heading);
 
 
-
         Shooter.VelocityState compState = robot.shooter.getCompState(shooterX, shooterY, 0, 0, 0.0d, 0.0d, 0.0d);
 
         robot.shooter.updateTurret(rPose, compState);
 
 //        robot.shooter.updateShooterPower();
 
-        if(driver.getButton(GamepadKeys.Button.RIGHT_BUMPER)) {
+        if (driver.getButton(GamepadKeys.Button.RIGHT_BUMPER)) {
             robot.hoodServo.set(robot.hoodServo.get() + 0.001d);
-        } else if(driver.getButton(GamepadKeys.Button.LEFT_BUMPER)) {
+        } else if (driver.getButton(GamepadKeys.Button.LEFT_BUMPER)) {
             robot.hoodServo.set(robot.hoodServo.get() - 0.001d);
         }
 

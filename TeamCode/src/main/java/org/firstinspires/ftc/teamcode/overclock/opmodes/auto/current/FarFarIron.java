@@ -10,7 +10,6 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
-import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
 import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
@@ -28,37 +27,30 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @Autonomous(group = "AAA")
 public class FarFarIron extends CommandOpMode {
-    public boolean isInit = false;
     private final Robot robot = Robot.getInstance();
-    private Follower follower;
-
+    private final Pose start = new Pose(97, 12, Math.toRadians(45));
+    private final Pose loadParkPose = new Pose(132, 35, Math.toRadians(0));
+    private final Pose loadParkControlPoint1Pose = new Pose(99.0d, 23.0d);
+    private final Pose loadParkControlPoint2Pose = new Pose(112.6d, 39.0d);
+    private final Pose loadHumanPose = new Pose(134, 11, Math.toRadians(0));
+    private final Pose loadHumanBackPose = new Pose(128, 11, Math.toRadians(0));
+    private final Pose loadGatePose = new Pose(136d, 33d);
+    private final Pose loadGateControlPoint1Pose = new Pose(135.2, 2.3);
+    private final Pose loadGateControlPoint2Pose = new Pose(134.6, 15.1);
+    private final Pose shootPose = new Pose(100, 12, Math.toRadians(0));
+    private final Pose shoot2Pose = new Pose(95, 14, Math.toRadians(0));
+    private final Pose endPose = new Pose(132, 12, Math.toRadians(90));
+    public boolean isInit = false;
     SequentialCommandGroup autoSequence;
-
+    private Follower follower;
     private Timer opmodeTimer;
+    private PathChain loadPark, shootPark, loadHuman, shootHuman, loadGate, shootGate;
 
     // VERY IMPORTANT: If this is not set, bad things will happen
     @Override
     public void initialize() {
         disable();
     }
-
-    private final Pose start = new Pose(97,12, Math.toRadians(45));
-    private final Pose loadParkPose = new Pose(132, 35, Math.toRadians(0));
-    private final Pose loadParkControlPoint1Pose = new Pose(99.0d, 23.0d);
-    private final Pose loadParkControlPoint2Pose = new Pose(112.6d, 39.0d);
-
-    private final Pose loadHumanPose = new Pose(134, 11, Math.toRadians(0));
-    private final Pose loadHumanBackPose = new Pose(128, 11, Math.toRadians(0));
-
-    private final Pose loadGatePose = new Pose(136d, 33d);
-    private final Pose loadGateControlPoint1Pose = new Pose(135.2, 2.3);
-    private final Pose loadGateControlPoint2Pose = new Pose(134.6, 15.1);
-
-    private final Pose shootPose = new Pose(100, 12, Math.toRadians(0));
-    private final Pose shoot2Pose = new Pose(95, 14, Math.toRadians(0));
-    private final Pose endPose = new Pose(132, 12, Math.toRadians(90));
-
-    private PathChain loadPark, shootPark, loadHuman, shootHuman, loadGate, shootGate;
 
     public void buildPaths() {
         loadPark = follower.pathBuilder()
@@ -192,7 +184,7 @@ public class FarFarIron extends CommandOpMode {
                                 ),
                                 FuncCommands.shootThreeRapid(follower, robot)
                         ),
-                        () -> opmodeTimer.getElapsedTimeSeconds() >= 29.0d //make 29 for leave in last 1s
+                        () -> opmodeTimer.getElapsedTimeSeconds() >= 29.5d //make 29 for leave in last 1s
                 ),
                 FuncCommands.closeGate(robot),
                 new FollowPathCommand(follower, follower.pathBuilder()

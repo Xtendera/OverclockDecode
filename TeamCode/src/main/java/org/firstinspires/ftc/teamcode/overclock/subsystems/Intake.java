@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.overclock.subsystems;
 
 import com.seattlesolvers.solverslib.command.SubsystemBase;
-import com.seattlesolvers.solverslib.hardware.motors.Motor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
@@ -9,15 +8,14 @@ import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 
 public class Intake extends SubsystemBase {
     private final Robot robot = Robot.getInstance();
-
-    public void setIntakeMotorPower(Double power) {
-        robot.intakeMotor.set(power);
-    }
-
     private long nextUpdateTime = 0;
     private boolean sense1Cache = false;
     private boolean sense2Cache = false;
     private boolean sense3Cache = false;
+
+    public void setIntakeMotorPower(Double power) {
+        robot.intakeMotor.set(power);
+    }
 
     public boolean isSense1() {
         return sense1Cache;

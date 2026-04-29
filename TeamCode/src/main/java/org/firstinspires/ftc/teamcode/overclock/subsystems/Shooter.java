@@ -18,37 +18,32 @@ import java.util.Map;
 
 public class
 Shooter extends SubsystemBase {
+    // Hysteresis overlap to prevent turret flip-flopping at ±180°.
+    // The turret can extend ~5° past 180° on either side before flipping.
+    private static final double TURRET_OVERLAP_RAD = Math.toRadians(15.0);
     public static double ALPHA = 0.7;
     public static double BETA = 0.02;
-
+    public final PIDFController turretController = new PIDFController(MConstants.TURRET_COEFF);
+    public final LowPassFilter accelXFilter = new LowPassFilter(MConstants.LOWPASS_ACCEL_A);
+    public final LowPassFilter accelYFilter = new LowPassFilter(MConstants.LOWPASS_ACCEL_A);
     private final Robot robot = Robot.getInstance();
     private final InterpLUT velocityLut = new InterpLUT();
     private final InterpLUT hoodLut = new InterpLUT();
     private final InterpLUT timeLut = new InterpLUT();
-    public final PIDFController turretController = new PIDFController(MConstants.TURRET_COEFF);
+    public double positionalOutput = 0.0d;
+    public boolean isHolding = false;
+    public double turretSet = 0.0f;
+    public double turretOffset = 0.0f;
+    public double targetShooterVelocity = 0.0d;
     FeedforwardTurretController turretFF = new FeedforwardTurretController(
             turretController,
             MConstants.TURRET_KV,
             MConstants.TURRET_KS
     );
-    public double positionalOutput = 0.0d;
-    public final LowPassFilter accelXFilter = new LowPassFilter(MConstants.LOWPASS_ACCEL_A);
-    public final LowPassFilter accelYFilter = new LowPassFilter(MConstants.LOWPASS_ACCEL_A);
-
-    public boolean isHolding = false;
+    boolean runUpdate = true;
     private boolean tracking = true;
     private boolean automaticTracking = false;
-
-    // Hysteresis overlap to prevent turret flip-flopping at ±180°.
-    // The turret can extend ~5° past 180° on either side before flipping.
-    private static final double TURRET_OVERLAP_RAD = Math.toRadians(15.0);
     private double prevTurretError = 0.0;
-
-    public double turretSet = 0.0f;
-    public double turretOffset = 0.0f;
-
-    public double targetShooterVelocity = 0.0d;
-
     private Pose setPose = new Pose();
 
     public Shooter() {
@@ -83,7 +78,7 @@ Shooter extends SubsystemBase {
     }
 
     public void setSetChain(PathChain chain) {
-        setSetPose(new Pose (chain.endPoint().getX(), chain.endPoint().getY(), chain.getFinalHeadingGoal()));
+        setSetPose(new Pose(chain.endPoint().getX(), chain.endPoint().getY(), chain.getFinalHeadingGoal()));
     }
 
     public double getTurretCurrent() {
@@ -121,13 +116,8 @@ Shooter extends SubsystemBase {
 
     }
 
-
     private double getClampedTime(double distance) {
         return timeLut.get(Math.max(MConstants.timeTable.get(0).getKey() + 0.001d, Math.min(MConstants.timeTable.get(MConstants.timeTable.size() - 1).getKey() - 0.001d, distance)));
-    }
-
-    public static class VelocityState {
-        double xDiff, yDiff, distance, angularOffset;
     }
 
     // Gets the velocity-compensated distance based on iterative time compensation
@@ -194,7 +184,7 @@ Shooter extends SubsystemBase {
 
         if (tracking) {
 //            if (!Util.thres((int) (turretError * MConstants.TURRET_KP), robot.turretMotor.motorEx.getTargetPosition(), 5.0f)){
-                turretSet = (int) (turretError * MConstants.TURRET_KP);
+            turretSet = (int) (turretError * MConstants.TURRET_KP);
 //            }
         } else {
             turretSet = 0;
@@ -256,10 +246,8 @@ Shooter extends SubsystemBase {
         robot.shooterMotor2.set(getShooterPower());
     }
 
-    boolean runUpdate = true;
-
     public void update(Pose rPose, double velocityX, double velocityY, Vector accel) {
-        update(rPose, velocityX, velocityY, accel,0.0d, true);
+        update(rPose, velocityX, velocityY, accel, 0.0d, true);
     }
 
     public void update(Pose rPose, double velocityX, double velocityY, Vector accel, double angularVelocity) {
@@ -322,14 +310,10 @@ Shooter extends SubsystemBase {
     public double getCurrVel() {
         return robot.shooterMotor.getCorrectedVelocity();
     }
+
     public void setPower(Double power) {
         robot.shooterMotor.set(power);
         robot.shooterMotor2.set(power);
-    }
-
-    public void setGate(Double pos) {
-        isHolding = false;
-        robot.gateServo.set(pos);
     }
 
     public void setKicker(Double speed) {
@@ -338,6 +322,15 @@ Shooter extends SubsystemBase {
 
     public Double getGate() {
         return robot.gateServo.get();
+    }
+
+    public void setGate(Double pos) {
+        isHolding = false;
+        robot.gateServo.set(pos);
+    }
+
+    public static class VelocityState {
+        double xDiff, yDiff, distance, angularOffset;
     }
 
     public static class AlphaBetaFilter implements NoiseFilter {

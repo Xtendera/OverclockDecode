@@ -26,14 +26,22 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @Autonomous(group = "AAA")
 public class PartnerFar_CloseCloseGateInf extends CommandOpMode { // dont do mid open and cycle twice
-    public boolean isInit = false;
-
     private final Robot robot = Robot.getInstance();
-    private Follower follower;
-
+    private final Pose startPose = new Pose(126, 120, Math.toRadians(37));
+    private final Pose shootPose = new Pose(90, 83, Math.toRadians(37));
+    private final Pose shootLeavePose = new Pose(88, 112);
+    private final Pose loadMidControl1Pose = new Pose(109, 62);
+    private final Pose loadMidPose = new Pose(132, 59);
+    private final Pose loadGateControl1Pose = new Pose(117, 59.5);
+    private final Pose loadGatePose = new Pose(136.5, 56f, Math.toRadians(38));
+    private final Pose loadGoalPose = new Pose(125, 83);
+    public boolean isInit = false;
     int repCount = 0;
-
+    SequentialCommandGroup autoSequence;
+    private final boolean isDoneInf = false;
+    private Follower follower;
     private Timer opmodeTimer;
+    private PathChain shootPreload, loadMid, shootMid, loadGate, shootGate, loadGoal, shootGoal;
 
     // VERY IMPORTANT: If this is not set, bad things will happen
     @Override
@@ -41,21 +49,6 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode { // dont do mid
         disable();
     }
 
-    private final Pose startPose = new Pose(109.5d, 131.5d, Math.toRadians(37));
-
-    private final Pose shootPose = new Pose(90, 83, Math.toRadians(37));
-    private final Pose shootLeavePose = new Pose(88, 112);
-
-    private final Pose loadMidControl1Pose = new Pose(109, 62);
-    private final Pose loadMidPose = new Pose(132, 59);
-
-    private final Pose openGateControl1Pose = new Pose(97, 63.6);
-    private final Pose openGatePose = new Pose(129, 58.5f, Math.toRadians(20));
-    private final Pose loadGatePose = new Pose(132, 56, Math.toRadians(55));
-
-    private final Pose loadGoalPose = new Pose(125, 83);
-
-    private PathChain shootPreload, loadMid, shootMid, openGate, loadGate, shootGate, loadGoal, shootGoal;
     public void buildPaths() {
         shootPreload = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(startPose), robot.fromRed(shootPose)))
@@ -73,18 +66,18 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode { // dont do mid
                 .setReversed()
                 .build();
 
-        openGate = follower.pathBuilder()
-                .addPath(new BezierCurve(robot.fromRed(shootPose), robot.fromRed(openGateControl1Pose), robot.fromRed(openGatePose)))
-                .setLinearHeadingInterpolation(Math.toRadians(robot.degreesFromRed(-31.0d)), robot.fromRed(openGatePose).getHeading())
-                .build();
+//        openGate = follower.pathBuilder()
+//                .addPath(new BezierCurve(robot.fromRed(shootPose), robot.fromRed(openGateControl1Pose), robot.fromRed(openGatePose)))
+//                .setLinearHeadingInterpolation(Math.toRadians(robot.degreesFromRed(-31.0d)), robot.fromRed(openGatePose).getHeading())
+//                .build();
 
         loadGate = follower.pathBuilder()
-                .addPath(new BezierLine(robot.fromRed(openGatePose), robot.fromRed(loadGatePose)))
-                .setLinearHeadingInterpolation(robot.fromRed(openGatePose).getHeading(), robot.fromRed(loadGatePose).getHeading())
+                .addPath(new BezierCurve(robot.fromRed(shootPose), robot.fromRed(loadGateControl1Pose), robot.fromRed(loadGatePose)))
+                .setLinearHeadingInterpolation(robot.fromRed(shootPose).getHeading(), robot.fromRed(loadGatePose).getHeading())
                 .build();
 
         shootGate = follower.pathBuilder()
-                .addPath(new BezierCurve(robot.fromRed(loadGatePose), robot.fromRed(openGateControl1Pose), robot.fromRed(shootPose)))
+                .addPath(new BezierCurve(robot.fromRed(loadGatePose), robot.fromRed(loadGateControl1Pose), robot.fromRed(shootPose)))
                 .setLinearHeadingInterpolation(robot.fromRed(loadGatePose).getHeading(), robot.fromRed(shootPose).getHeading())
                 .build();
 
@@ -99,8 +92,6 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode { // dont do mid
                 .setReversed()
                 .build();
     }
-
-    SequentialCommandGroup autoSequence;
 
     public void initialize_selected() {
         MConstants.OP_MODE_TYPE = MConstants.OpModeType.AUTO;
@@ -165,8 +156,6 @@ public class PartnerFar_CloseCloseGateInf extends CommandOpMode { // dont do mid
                         new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                         new ParallelRaceGroup(
                                 new SequentialCommandGroup(
-                                        new FollowPathCommand(follower, openGate),
-                                        new WaitCommand(100),
                                         new FollowPathCommand(follower, loadGate).withTimeout(2500),
                                         new ParallelRaceGroup(
                                                 new WaitCommand(500),

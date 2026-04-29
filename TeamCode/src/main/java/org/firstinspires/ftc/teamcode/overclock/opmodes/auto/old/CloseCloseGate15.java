@@ -25,34 +25,25 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 //@Autonomous()
 public class CloseCloseGate15 extends CommandOpMode {
-    public boolean isInit = false;
     private final Robot robot = Robot.getInstance();
-    private Follower follower;
-
-    private Timer opmodeTimer;
-
     private final Pose startPose = new Pose(126, 120, Math.toRadians(37));
     private final Pose shootPreloadPose = new Pose(89, 80, Math.toRadians(0));
-
     private final Pose loadMidControl1Pose = new Pose(80, 54);
     private final Pose loadMidPose = new Pose(127, 57, Math.toRadians(0));
-
     private final Pose shootMidControl1Pose = new Pose(92, 60);
-
     private final Pose shootPose = new Pose(92, 83, Math.toRadians(0));
     private final Pose shootNoLinePose = new Pose(87, 117, Math.toRadians(0));
-
     private final Pose gatePose = new Pose(130, 59.5, Math.toRadians(37));
     private final Pose gateControl1Pose = new Pose(108, 56);
-
     private final Pose gateLoadPose = new Pose(134, 50, Math.toRadians(75));
     private final Pose gateStrafePose = new Pose(134, 53, Math.toRadians(75));
-
     private final Pose goalLoadPose = new Pose(124, 85, Math.toRadians(0));
-
     private final Pose parkLoadControl1Pose = new Pose(78, 31.8);
     private final Pose parkLoadPose = new Pose(130, 37.5, Math.toRadians(0));
-
+    public boolean isInit = false;
+    SequentialCommandGroup autoSequence;
+    private Follower follower;
+    private Timer opmodeTimer;
     private PathChain shootPreload, loadMid, shootMid, openGate, loadGate, strafeGate, shootGate, loadGoal, shootGoal, loadPark, shootPark;
 
     public void buildPaths() {
@@ -115,8 +106,6 @@ public class CloseCloseGate15 extends CommandOpMode {
     public void initialize() {
         disable();
     }
-
-    SequentialCommandGroup autoSequence;
 
     public void initialize_selected() {
         robot.init(hardwareMap);

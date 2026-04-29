@@ -26,36 +26,25 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 //@Autonomous()
 public class FarPushGate15 extends CommandOpMode {
-    public boolean isInit = false;
     private final Robot robot = Robot.getInstance();
-    private Follower follower;
-
     private final Pose startPose = new Pose(80, 9, Math.toRadians(90));
     private final Pose strafePose = new Pose(95, 9, Math.toRadians(90));
-
-
     private final Pose shootPreloadPose = new Pose(89, 80, Math.toRadians(0));
-
     private final Pose loadMidControl1Pose = new Pose(86.8d, 58.7d);
     private final Pose loadMidPose = new Pose(127, 57, Math.toRadians(0));
-
     private final Pose shootMidControl1Pose = new Pose(92, 60);
-
     private final Pose shootPose = new Pose(92, 83, Math.toRadians(0));
-
     private final Pose shootLeavePose = new Pose(87, 108);
-
     private final Pose openGateControl1Pose = new Pose(97, 63.6);
     private final Pose openGatePose = new Pose(127, 60.0f, Math.toRadians(20));
     private final Pose loadGatePose = new Pose(129, 55, Math.toRadians(55));
-
     private final Pose goalLoadPose = new Pose(124, 85, Math.toRadians(0));
-
     private final Pose parkLoadControl1Pose = new Pose(78, 31.8);
     private final Pose parkLoadPose = new Pose(133, 37.5, Math.toRadians(0));
-
     private final Pose leavePose = new Pose(104, 64, Math.toRadians(90));
-
+    public boolean isInit = false;
+    SequentialCommandGroup autoSequence;
+    private Follower follower;
     private PathChain strafe, shootPreload, loadMid, shootMid, openGate, loadGate, shootGate, loadGoal, shootGoal, loadPark, shootPark;
 
     public void buildPaths() {
@@ -117,8 +106,6 @@ public class FarPushGate15 extends CommandOpMode {
         disable();
     }
 
-    SequentialCommandGroup autoSequence;
-
     public void initialize_selected() {
         MConstants.OP_MODE_TYPE = MConstants.OpModeType.AUTO;
         robot.init(hardwareMap);
@@ -147,8 +134,8 @@ public class FarPushGate15 extends CommandOpMode {
                     robot.shooter.setSetChain(strafe);
                 }),
                 new ParallelCommandGroup(
-                    new FollowPathCommand(follower, strafe),
-                    FuncCommands.shootThreeRapid(follower, robot)
+                        new FollowPathCommand(follower, strafe),
+                        FuncCommands.shootThreeRapid(follower, robot)
                 ),
                 // -------- LOAD AND SHOOT MID --------
                 new InstantCommand(() -> robot.shooter.setSetChain(shootMid)),

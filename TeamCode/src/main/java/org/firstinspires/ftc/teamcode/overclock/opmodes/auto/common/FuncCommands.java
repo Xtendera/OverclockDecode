@@ -3,8 +3,6 @@ package org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common;
 import com.pedropathing.follower.Follower;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
-import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
-import com.seattlesolvers.solverslib.command.RepeatCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
@@ -85,13 +83,12 @@ public class FuncCommands {
         return new SequentialCommandGroup( //startIntakeKicker
                 new ShooterVelocityCommand(robot.shooter),
 //                new WaitUntilCommand(() -> follower.getVelocity().getMagnitude() <= 2.5f),
-                new WaitUntilCommand(() -> Util.thres(robot.turretMotor.getCurrentPosition(), robot.shooter.getTurretTargetPos(), 8)),
                 startIntakeKicker(robot),
                 openGate(robot),
                 new WaitCommand(750),
                 stopShooter(robot),
                 closeGate(robot)
-                );
+        );
     }
 
     public static SequentialCommandGroup shootThreeRapidStart(Follower follower, Robot robot) {

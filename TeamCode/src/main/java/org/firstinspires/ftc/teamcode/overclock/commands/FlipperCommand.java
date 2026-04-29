@@ -2,8 +2,6 @@ package org.firstinspires.ftc.teamcode.overclock.commands;
 
 import com.seattlesolvers.solverslib.command.CommandBase;
 
-import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
-import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Shooter;
 

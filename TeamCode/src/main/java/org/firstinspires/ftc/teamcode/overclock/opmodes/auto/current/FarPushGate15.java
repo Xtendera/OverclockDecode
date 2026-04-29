@@ -26,11 +26,24 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @Autonomous()
 public class FarPushGate15 extends CommandOpMode {
-    public boolean isInit = false;
     private final Robot robot = Robot.getInstance();
+    private final Pose startPose = new Pose(80, 9, Math.toRadians(90));
+    private final Pose strafePose = new Pose(95, 9, Math.toRadians(90));
+    private final Pose shootPose = new Pose(90, 83, Math.toRadians(37));
+    private final Pose shootLeavePose = new Pose(87, 111);
+    private final Pose loadMidControl1Pose = new Pose(85d, 62d);
+    private final Pose loadMidPose = new Pose(132, 59);
+    private final Pose openGateControl1Pose = new Pose(97, 63.6);
+    private final Pose openGatePose = new Pose(132, 59.5, Math.toRadians(37));
+    private final Pose loadGatePose = new Pose(132.5, 56, Math.toRadians(55));
+    private final Pose loadGoalPose = new Pose(125, 83);
+    private final Pose loadParkControl1Pose = new Pose(92, 31);
+    private final Pose loadParkPose = new Pose(131, 35.5);
+    public boolean isInit = false;
+    SequentialCommandGroup autoSequence;
     private Follower follower;
-
     private Timer opmodeTimer;
+    private PathChain shootPreload, loadMid, shootMid, openGate, loadGate, shootGate, loadGoal, shootGoal, loadPark, shootPark;
 
     // VERY IMPORTANT: If this is not set, bad things will happen
     @Override
@@ -38,23 +51,6 @@ public class FarPushGate15 extends CommandOpMode {
         disable();
     }
 
-    private final Pose startPose = new Pose(80, 9, Math.toRadians(90));
-    private final Pose strafePose = new Pose(95, 9, Math.toRadians(90));
-    private final Pose shootPose = new Pose(90, 83, Math.toRadians(37));
-    private final Pose shootLeavePose = new Pose(87, 111);
-
-    private final Pose loadMidControl1Pose = new Pose(85d, 62d);
-    private final Pose loadMidPose = new Pose(132, 59);
-
-    private final Pose openGateControl1Pose = new Pose(97, 63.6);
-    private final Pose openGatePose = new Pose(132, 59.5, Math.toRadians(37));
-    private final Pose loadGatePose = new Pose(132.5, 56, Math.toRadians(55));
-
-    private final Pose loadGoalPose = new Pose(125, 83);
-    private final Pose loadParkControl1Pose = new Pose(92, 31);
-    private final Pose loadParkPose = new Pose(131, 35.5);
-
-    private PathChain shootPreload, loadMid, shootMid, openGate, loadGate, shootGate, loadGoal, shootGoal, loadPark, shootPark;
     public void buildPaths() {
         shootPreload = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(startPose), robot.fromRed(strafePose)))
@@ -109,8 +105,6 @@ public class FarPushGate15 extends CommandOpMode {
                 .setReversed()
                 .build();
     }
-
-    SequentialCommandGroup autoSequence;
 
     public void initialize_selected() {
         MConstants.OP_MODE_TYPE = MConstants.OpModeType.AUTO;
@@ -167,8 +161,8 @@ public class FarPushGate15 extends CommandOpMode {
                                 new WaitCommand(100),
                                 new FollowPathCommand(follower, loadGate),
                                 new ParallelRaceGroup(
-                                    new WaitCommand(500),
-                                    new WaitUntilCommand(() -> robot.intake.isFull())
+                                        new WaitCommand(500),
+                                        new WaitUntilCommand(() -> robot.intake.isFull())
                                 ),
                                 new FollowPathCommand(follower, shootGate)
                         ),

@@ -19,53 +19,42 @@ import org.firstinspires.ftc.teamcode.overclock.subsystems.Shooter;
 
 public class Robot extends com.seattlesolvers.solverslib.command.Robot {
     private static final Robot instance = new Robot();
-    public static Robot getInstance() {
-        return instance;
-    }
-
-    public LaunchZoneDetector detector = new LaunchZoneDetector(18.0d,16.0d);
-
+    public LaunchZoneDetector detector = new LaunchZoneDetector(18.0d, 16.0d);
     // Drivetrain motors
     public MotorEx FRmotor;
     public MotorEx FLmotor;
     public MotorEx BLmotor;
     public MotorEx BRmotor;
-
     // Shooter
     public MotorEx shooterMotor;
     public MotorEx shooterMotor2;
     public Shooter shooter;
-
     // Hood
     public ServoEx hoodServo;
-
     // Intake
     public MotorEx intakeMotor;
-
     // Turret Motor
     public MotorEx turretMotor;
-
     public Intake intake;
-
     public ServoEx ejector;
-
     // Ball Sensors
     public SensorRevTOFDistance sensorIntake;
     public SensorRevColorV3 sensorMid;
     public SensorRevColorV3 sensorFlipper;
-
     // LED Controllers
     public AdafruitNeoPixel pixelController;
     public Pixel pixel;
-
     // LimeLight and Swivel Servo
     public Limelight3A ll;
     public ServoEx swivel;
     public LimeLight limelight;
-
     // Gate and Kicker
     public CRServoEx kickerServo;
     public ServoEx gateServo;
+
+    public static Robot getInstance() {
+        return instance;
+    }
 
     public void init(HardwareMap hwMap) {
 

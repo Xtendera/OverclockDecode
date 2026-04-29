@@ -75,17 +75,14 @@ public class PositionKalmanFilter {
     // rebuild it when switching measurement noise. We cache the current
     // state and covariance to carry them across rebuilds.
 
-    private KalmanFilter filter;
-
     // Matrices that stay constant
     private final RealMatrix A;  // state transition (identity)
     private final RealMatrix Q;  // process noise covariance
     private final RealMatrix H;  // measurement matrix (identity)
-
     // Measurement noise covariance for each source
     private final RealMatrix R_odometry;
     private final RealMatrix R_tag;
-
+    private KalmanFilter filter;
     // The "active" measurement noise (whichever was used to build the current filter)
     private RealMatrix activeR;
 
@@ -104,39 +101,39 @@ public class PositionKalmanFilter {
                                 double tagNoise) {
 
         // State transition: identity (position doesn't change on its own)
-        A = new Array2DRowRealMatrix(new double[][] {
-            { 1, 0 },
-            { 0, 1 }
+        A = new Array2DRowRealMatrix(new double[][]{
+                {1, 0},
+                {0, 1}
         });
 
         // Process noise covariance
-        Q = new Array2DRowRealMatrix(new double[][] {
-            { processNoise, 0 },
-            { 0, processNoise }
+        Q = new Array2DRowRealMatrix(new double[][]{
+                {processNoise, 0},
+                {0, processNoise}
         });
 
         // Measurement matrix: we directly observe [x, y]
-        H = new Array2DRowRealMatrix(new double[][] {
-            { 1, 0 },
-            { 0, 1 }
+        H = new Array2DRowRealMatrix(new double[][]{
+                {1, 0},
+                {0, 1}
         });
 
         // Measurement noise covariances
-        R_odometry = new Array2DRowRealMatrix(new double[][] {
-            { odometryNoise, 0 },
-            { 0, odometryNoise }
+        R_odometry = new Array2DRowRealMatrix(new double[][]{
+                {odometryNoise, 0},
+                {0, odometryNoise}
         });
 
-        R_tag = new Array2DRowRealMatrix(new double[][] {
-            { tagNoise, 0 },
-            { 0, tagNoise }
+        R_tag = new Array2DRowRealMatrix(new double[][]{
+                {tagNoise, 0},
+                {0, tagNoise}
         });
 
         // Initial state and covariance
-        RealVector x0 = new ArrayRealVector(new double[] { initialX, initialY });
-        RealMatrix P0 = new Array2DRowRealMatrix(new double[][] {
-            { 1, 0 },
-            { 0, 1 }
+        RealVector x0 = new ArrayRealVector(new double[]{initialX, initialY});
+        RealMatrix P0 = new Array2DRowRealMatrix(new double[][]{
+                {1, 0},
+                {0, 1}
         });
 
         // Build the first filter instance with odometry noise as default
@@ -171,7 +168,7 @@ public class PositionKalmanFilter {
      */
     public void updateOdometry(double x, double y) {
         ensureMeasurementModel(R_odometry);
-        filter.correct(new double[] { x, y });
+        filter.correct(new double[]{x, y});
     }
 
     /**
@@ -182,7 +179,7 @@ public class PositionKalmanFilter {
      */
     public void updateAprilTag(double x, double y) {
         ensureMeasurementModel(R_tag);
-        filter.correct(new double[] { x, y });
+        filter.correct(new double[]{x, y});
     }
 
     /**

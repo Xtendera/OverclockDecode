@@ -11,10 +11,9 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @Autonomous
 public class NoTurretInit extends CommandOpMode {
-    public boolean isInit = false;
     private final Robot robot = Robot.getInstance();
-
     private final Pose startPose = new Pose(80, 9, Math.toRadians(90));
+    public boolean isInit = false;
 
     public void initialize_selected() {
         robot.init(hardwareMap);

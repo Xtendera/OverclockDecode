@@ -26,10 +26,28 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @Autonomous
 public class ICE_CloseGateHP21 extends CommandOpMode {
-    public boolean isInit = false;
     private final Robot robot = Robot.getInstance();
+    private final Pose startPose = new Pose(130, 110, Math.toRadians(270));
+    private final Pose shootPreloadPose = new Pose(87, 82, Math.toRadians(312));
+    private final Pose loadMidPose = new Pose(128, 59);
+    private final Pose loadMidControl1Pose = new Pose(103, 59.5);
+    private final Pose shootMidPose = new Pose(89, 78);
+    private final Pose loadGatePose = new Pose(136.5, 56f, Math.toRadians(38));
+    private final Pose loadGateControl1Pose = new Pose(117, 59.5);
+    private final Pose shootGatePose = new Pose(89, 78);
+    private final Pose shootGateControl1Pose = new Pose(110, 65);
+    private final Pose loadFrontPose = new Pose(124, 82.5d);
+    private final Pose shootFrontPose = new Pose(89, 78);
+    private final Pose loadBackPose = new Pose(126, 35.5);
+    private final Pose loadBackControl1Pose = new Pose(96, 37);
+    private final Pose shootBackPose = new Pose(90, 14);
+    private final Pose loadHpPose = new Pose(134, 7);
+    private final Pose shootHpPose = new Pose(90, 10);
+    private final Pose endPose = new Pose(100, 25, Math.toRadians(45));
+    public boolean isInit = false;
+    PathChain shootPreload, loadMid, loadGate, shootGate, loadFront, loadBack, loadHp;
+    SequentialCommandGroup autoSequence;
     private Follower follower;
-
     private Timer opmodeTimer;
 
     // VERY IMPORTANT: If this is not set, bad things will happen
@@ -38,35 +56,6 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
         disable();
     }
 
-    private final Pose startPose = new Pose(130, 110, Math.toRadians(270));
-
-    private final Pose shootPreloadPose = new Pose(87, 82, Math.toRadians(312));
-
-    private final Pose loadMidPose = new Pose(128, 59);
-    private final Pose loadMidControl1Pose = new Pose(103, 59.5);
-
-    private final Pose shootMidPose = new Pose(89, 78);
-
-    private final Pose loadGatePose = new Pose(136.5, 56f, Math.toRadians(38));
-    private final Pose loadGateControl1Pose = new Pose(117, 59.5);
-    private final Pose shootGatePose = new Pose(89, 78);
-    private final Pose shootGateControl1Pose = new Pose(110, 65);
-
-    private final Pose loadFrontPose = new Pose(124, 82.5d);
-    private final Pose shootFrontPose = new Pose(89, 78);
-
-    private final Pose loadBackPose = new Pose(126, 35.5);
-    private final Pose loadBackControl1Pose = new Pose(96, 37);
-    private final Pose shootBackPose = new Pose(90, 14);
-
-    private final Pose loadHpPose = new Pose(134, 7);
-    private final Pose shootHpPose = new Pose(90, 10);
-
-    private final Pose endPose = new Pose(100, 25, Math.toRadians(45));
-
-
-
-    PathChain shootPreload, loadMid, loadGate, shootGate, loadFront,  loadBack, loadHp;
     public void buildPaths() {
         shootPreload = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(startPose), robot.fromRed(shootPreloadPose)))
@@ -115,8 +104,6 @@ public class ICE_CloseGateHP21 extends CommandOpMode {
                 .setReversed()
                 .build();
     }
-
-    SequentialCommandGroup autoSequence;
 
     public void initialize_selected() {
         robot.init(hardwareMap);

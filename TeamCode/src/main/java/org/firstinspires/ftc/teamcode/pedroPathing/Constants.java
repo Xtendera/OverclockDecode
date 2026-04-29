@@ -19,8 +19,7 @@ public class Constants {
             .mass(15.19534d)
             .headingPIDFCoefficients(new PIDFCoefficients(1, 0, 0.09, 0.014))
             .predictiveBrakingCoefficients(new PredictiveBrakingCoefficients(0.1d, 0.05595464037391174d, 0.0016933509745641557d))
-            .centripetalScaling(0.0d)
-            ;
+            .centripetalScaling(0.0d);
 
     public static PathConstraints pathConstraints = new PathConstraints(0.94, 100, 1f, 1f);
     public static MecanumConstants driveConstants = new MecanumConstants()

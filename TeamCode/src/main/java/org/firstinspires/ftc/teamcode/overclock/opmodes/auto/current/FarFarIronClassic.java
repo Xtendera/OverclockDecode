@@ -20,7 +20,6 @@ import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.teamcode.overclock.globals.Drawing;
-import org.firstinspires.ftc.teamcode.overclock.globals.LaunchZoneDetector;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.FuncCommands;
@@ -29,33 +28,30 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @Autonomous(group = "AAA")
 public class FarFarIronClassic extends CommandOpMode {
-    public boolean isInit = false;
     private final Robot robot = Robot.getInstance();
-    private Follower follower;
-
+    private final Pose start = new Pose(97, 12, Math.toRadians(45));
+    private final Pose loadParkPose = new Pose(133, 35, Math.toRadians(0));
+    private final Pose loadParkControlPoint1Pose = new Pose(99.0d, 23.0d);
+    private final Pose loadParkControlPoint2Pose = new Pose(112.6d, 39.0d);
+    private final Pose loadHumanPose = new Pose(134, 11, Math.toRadians(0));
+    private final Pose loadHumanInfPose = new Pose(134, 36, Math.toRadians(0));
+    private final Pose shootPose = new Pose(100, 11, Math.toRadians(0));
+    private final Pose shoot2Pose = new Pose(95, 13, Math.toRadians(0));
+    private final Pose endPose = new Pose(132, 12, Math.toRadians(90));
+    public boolean isInit = false;
+    public PathChain currInf;
     SequentialCommandGroup autoSequence;
-
+    //    int infState = 0;
+    boolean infState = true;
+    private Follower follower;
     private Timer opmodeTimer;
+    private PathChain loadPark, loadHuman, loadGate, loadGate2, shootGate, shootGate2;
 
     // VERY IMPORTANT: If this is not set, bad things will happen
     @Override
     public void initialize() {
         disable();
     }
-
-    private final Pose start = new Pose(97,12, Math.toRadians(45));
-    private final Pose loadParkPose = new Pose(133, 35, Math.toRadians(0));
-    private final Pose loadParkControlPoint1Pose = new Pose(99.0d, 23.0d);
-    private final Pose loadParkControlPoint2Pose = new Pose(112.6d, 39.0d);
-
-    private final Pose loadHumanPose = new Pose(134, 11, Math.toRadians(0));
-    private final Pose loadHumanInfPose = new Pose(134, 36, Math.toRadians(0));
-
-    private final Pose shootPose = new Pose(100, 11, Math.toRadians(0));
-    private final Pose shoot2Pose = new Pose(95, 13, Math.toRadians(0));
-    private final Pose endPose = new Pose(132, 12, Math.toRadians(90));
-
-    private PathChain loadPark, loadHuman, loadGate, loadGate2, shootGate, shootGate2;
 
     public void buildPaths() {
         loadPark = follower.pathBuilder()
@@ -97,10 +93,6 @@ public class FarFarIronClassic extends CommandOpMode {
 
         currInf = loadGate;
     }
-
-    public PathChain currInf;
-//    int infState = 0;
-    boolean infState = true;
 
     public void swapInfPath() {
         infState = !infState;
@@ -175,32 +167,19 @@ public class FarFarIronClassic extends CommandOpMode {
                 // COLLECTING HP ROW
                 new InstantCommand(() -> robot.shooter.setSetChain(loadHuman)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-//                new ParallelRaceGroup(
-                        new FollowPathCommand(follower, loadHuman).withTimeout(2000),
-//                        new WaitUntilCommand(() -> robot.intake.isFull())
-//                ),
+                new FollowPathCommand(follower, loadHuman).withTimeout(2000),
                 new InstantCommand(() -> robot.intake.stopIntake()),
-//                new ParallelCommandGroup(
-//                        new FollowPathCommand(follower, shootHuman),
-//                        new SequentialCommandGroup(
-//                                new WaitCommand(200),
-//                                new InstantCommand(() -> robot.intake.stopIntake())
-//                        )
-//                ),
                 FuncCommands.shootThreeRapidU(follower, robot),
                 new InstantCommand(() -> robot.shooter.setSetChain(shootGate)),
                 new RepeatCommand(
                         new SequentialCommandGroup(
                                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-//                                new ParallelRaceGroup(
-                                        new InstantCommand(this::swapInfPath),
-                                        new ConditionalCommand(
-                                                new FollowPathCommand(follower, loadGate2),
-                                                new FollowPathCommand(follower, loadGate),
-                                                () -> infState
-                                        ),
-//                                        new WaitUntilCommand(() -> robot.intake.isFull())
-//                                ),
+                                new InstantCommand(this::swapInfPath),
+                                new ConditionalCommand(
+                                        new FollowPathCommand(follower, loadGate2),
+                                        new FollowPathCommand(follower, loadGate),
+                                        () -> infState
+                                ),
                                 new ParallelCommandGroup(
                                         new ConditionalCommand(
                                                 new FollowPathCommand(follower, shootGate2),
@@ -212,10 +191,9 @@ public class FarFarIronClassic extends CommandOpMode {
                                                 new InstantCommand(() -> robot.intake.stopIntake())
                                         )
                                 ),
-//                                new InstantCommand(() -> robot.intake.stopIntake()),
                                 FuncCommands.shootThreeRapidU(follower, robot)
                         ),
-                        () -> opmodeTimer.getElapsedTimeSeconds() >= 29.0d //make 29 for leave in last 1s
+                        () -> opmodeTimer.getElapsedTimeSeconds() >= 29.5d //make 29 for leave in last 1s
                 ),
                 FuncCommands.closeGate(robot),
                 new FollowPathCommand(follower, follower.pathBuilder()

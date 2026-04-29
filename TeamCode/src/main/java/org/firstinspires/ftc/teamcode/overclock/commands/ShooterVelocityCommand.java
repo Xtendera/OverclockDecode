@@ -9,14 +9,13 @@ import org.firstinspires.ftc.teamcode.overclock.subsystems.Shooter;
 public class ShooterVelocityCommand extends CommandBase {
     private final Shooter shooter;
 
-    @Override
-    public boolean isFinished() {
-        return Util.thres(shooter.getCurrVel(), shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD);
-    }
-
-
     public ShooterVelocityCommand(Shooter shooter) {
         this.shooter = shooter;
         addRequirements(shooter);
+    }
+
+    @Override
+    public boolean isFinished() {
+        return Util.thres(shooter.getCurrVel(), shooter.getTargetVel(), MConstants.SHOOTER_TPS_THRESHOLD);
     }
 }

@@ -15,6 +15,7 @@ import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
+
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.PositionKalmanFilter;
@@ -25,24 +26,17 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 @TeleOp(name = "TeleOpFull", group = "AAA")
 public class TeleOpFull extends CommandOpMode {
     private final JoinedTelemetry tele = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
-
-    private PositionKalmanFilter kf;
-
-    private long lastFlip = 0;
-
-    private boolean isShooting = false;
-
-    private boolean slowMode = false;
-
-    private boolean autoDrive = false;
-
     private final Robot robot = Robot.getInstance();
-
-    private Follower follower;
-
-    private GamepadEx driver;
-
     private final Pose farAutoPose = new Pose(92, 12);
+    private PositionKalmanFilter kf;
+    private long lastFlip = 0;
+    private boolean isShooting = false;
+    private boolean slowMode = false;
+    private boolean autoDrive = false;
+    private boolean sortMode = false;
+    private boolean greenSelected = false;
+    private Follower follower;
+    private GamepadEx driver;
 
     @Override
     public void initialize() {
@@ -95,6 +89,10 @@ public class TeleOpFull extends CommandOpMode {
         operator.getGamepadButton(GamepadKeys.Button.DPAD_RIGHT).whileActiveContinuous(
                 () -> robot.shooter.turretOffset += 1.0f
         );
+
+        operator.getGamepadButton(GamepadKeys.Button.A).whenPressed(() -> sortMode = !sortMode);
+        operator.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(() -> greenSelected = true);
+        operator.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(() -> greenSelected = false);
 
         // Add command triggers here
 
@@ -189,7 +187,7 @@ public class TeleOpFull extends CommandOpMode {
                     robot.intake.forceIntakePower(MConstants.INTAKE_POWER);
                 }
         ).whenInactive(() ->
-            robot.intake.forceIntakePower(0.0)
+                robot.intake.forceIntakePower(0.0)
         );
     }
 

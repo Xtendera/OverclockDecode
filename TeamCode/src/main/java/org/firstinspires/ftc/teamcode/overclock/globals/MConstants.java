@@ -12,74 +12,14 @@ import java.util.Map;
 @Configurable
 public class MConstants {
 
-    // These Enums and variables give information about the current environment
-    public enum OpModeType {
-        AUTO,
-        TELEOP
-    }
-    public enum AllianceColor {
-        RED,
-        BLUE
-    }
-
-    public enum MotifPattern {
-        PPG,
-        PGP,
-        GPP
-    }
-
-    public static OpModeType OP_MODE_TYPE;
-    public static AllianceColor ALLIANCE_COLOR = AllianceColor.BLUE;
-    public static MotifPattern PATTERN = MotifPattern.PPG;
-
-    // Current (raw) robot pose used to transfer autonomous and TeleOP information
-    public static Pose robotPos;
-
-    // Kalman-Filtered position when we fuse odometry and April Tag data
-    public static Pose correctedPos;
-
-    // Specifies if we should reset our LED sensor cache
-    public static boolean resetCache = false;
-
-    // Conversion from RPM to TPS: (28 * RPM) / 60
-    // Conversion from TPS to RPM: (60 * TPS) / 28
-
-    // LimeLight Swivel Constants
-    public static double SWIVEL_FIELD = 0.48f;
-    public static double SWIVEL_TAG = 0.62f;
-
-    // Ejector Constants
-    public static double EJECTOR_OUT = 0.0;
-    public static double EJECTOR_IN = 0.5;
-
-
-
     // Turret
-    public static final double TURRET_KP =  1702.68449197861/(2 * Math.PI);
-    public static double RAMP_DOWN_TICKS = 200.0d;
-
-
+    public static final double TURRET_KP = 1702.68449197861 / (2 * Math.PI);
     // Goal position for the red side
     public static final Pose RED_GOAL_POS = new Pose(138, 137);
-
-    // Returns current goal pose based on side
-    public static Pose goalPose() {
-        return Robot.getInstance().fromRed(RED_GOAL_POS);
-    }
-
     // Shooter offset from the center of the robot
     public static final Pose SHOOTER_OFFSET = new Pose(1.7135d, 2.252d);
-
-    // Turret Constants
-    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.007d, 0.00d, 0.0f, 0.0d);
-    public static double TURRET_KS = 0.0f;
-    public static double TURRET_KV = 0.0f;
-
     // Shooter Bang-Bang Threshold
     public static final double SHOOTER_TPS_THRESHOLD = 60;
-    public static double SHOOTER_BANG_THRESHOLD = 15;
-    public static double SHOOTER_BANG_NEG_THRESHOLD = 120;
-
     // Velocity, hood, and time look-up tables for the shooter
     public static final ArrayList<Map.Entry<Double, Double>> velTable = new ArrayList<>(
             List.of(
@@ -100,7 +40,6 @@ public class MConstants {
                     Map.entry(153.2d, 1530.4d)
             )
     );
-
     public static final ArrayList<Map.Entry<Double, Double>> hoodTable = new ArrayList<>(
             List.of(
                     Map.entry(48.0d, 0.8611d),
@@ -116,12 +55,11 @@ public class MConstants {
                     Map.entry(122.0d, 0.7189d),
                     Map.entry(133.3d, 0.6978d),
                     Map.entry(137.9d, 0.6806d),
-                    Map.entry(142.8d, 0.6806d),
-                    Map.entry(153.2d, 0.6850d)
+                    Map.entry(142.8d, 0.6706d),
+                    Map.entry(153.2d, 0.6750d)
 
             )
     );
-
     public static final ArrayList<Map.Entry<Double, Double>> timeTable = new ArrayList<>(
             java.util.Arrays.asList(
                     new java.util.AbstractMap.SimpleEntry<>(60.418d, 0.52d),
@@ -133,19 +71,60 @@ public class MConstants {
                     new java.util.AbstractMap.SimpleEntry<>(143.94d, 0.875d)
             )
     );
-
     // SOTM Acceleration Filter Constant
     public static final double LOWPASS_ACCEL_A = 0.01f;
-
     // Gate Constants
     public static final double GATE_OPEN = 0.72f;
-    public static final double GATE_CLOSE = 1.0f;
 
+    // Conversion from RPM to TPS: (28 * RPM) / 60
+    // Conversion from TPS to RPM: (60 * TPS) / 28
+    public static final double GATE_CLOSE = 1.0f;
     public static final double INTAKE_POWER = 1d;
     public static final double KICKER_POWER = 1d;
-
     // Sensor Thresholds
     public static final double INTAKE_SENSOR_THRES = 6.0f;
     public static final double GATE_BLUE_THRES = 200;
     public static final double MID_BLUE_THRES = 180;
+    public static OpModeType OP_MODE_TYPE;
+    public static AllianceColor ALLIANCE_COLOR = AllianceColor.BLUE;
+    public static MotifPattern PATTERN = MotifPattern.PPG;
+    // Current (raw) robot pose used to transfer autonomous and TeleOP information
+    public static Pose robotPos;
+    // Kalman-Filtered position when we fuse odometry and April Tag data
+    public static Pose correctedPos;
+    // Specifies if we should reset our LED sensor cache
+    public static boolean resetCache = false;
+    // LimeLight Swivel Constants
+    public static double SWIVEL_FIELD = 0.48f;
+    public static double SWIVEL_TAG = 0.62f;
+    // Ejector Constants
+    public static double EJECTOR_OUT = 0.0;
+    public static double EJECTOR_IN = 0.5;
+    public static double RAMP_DOWN_TICKS = 200.0d;
+    // Turret Constants
+    public static PIDFCoefficients TURRET_COEFF = new PIDFCoefficients(0.007d, 0.00d, 0.0f, 0.0d);
+    public static double TURRET_KS = 0.0f;
+    public static double TURRET_KV = 0.0f;
+    public static double SHOOTER_BANG_THRESHOLD = 15;
+    public static double SHOOTER_BANG_NEG_THRESHOLD = 120;
+
+    // Returns current goal pose based on side
+    public static Pose goalPose() {
+        return Robot.getInstance().fromRed(RED_GOAL_POS);
+    }
+
+    // These Enums and variables give information about the current environment
+    public enum OpModeType {
+        AUTO,
+        TELEOP
+    }
+    public enum AllianceColor {
+        RED,
+        BLUE
+    }
+    public enum MotifPattern {
+        PPG,
+        PGP,
+        GPP
+    }
 }
