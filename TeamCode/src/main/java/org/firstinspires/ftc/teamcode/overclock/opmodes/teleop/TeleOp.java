@@ -230,6 +230,7 @@ public class TeleOp extends CommandOpMode {
         robot.shooter.sorting = sortMode;
         robot.shooter.isGreen = greenSelected;
         robot.pixel.sortMode = sortMode;
+        robot.pixel.isGreen = greenSelected;
         robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), follower.getAcceleration().copy());
 
         if ((autoDrive || follower.isBusy()) && (!robot.thres(driver.getLeftX(), 0.0, 0.01) || !robot.thres(driver.getLeftY(), 0.0, 0.01))) {

@@ -216,8 +216,8 @@ Shooter extends SubsystemBase {
 
     public void updateShooterPower() {
 
-        robot.shooterMotor.set(getShooterPower());
-        robot.shooterMotor2.set(getShooterPower());
+//        robot.shooterMotor.set(getShooterPower());
+//        robot.shooterMotor2.set(getShooterPower());
     }
 
     public void update(Pose rPose, double velocityX, double velocityY, Vector accel) {
