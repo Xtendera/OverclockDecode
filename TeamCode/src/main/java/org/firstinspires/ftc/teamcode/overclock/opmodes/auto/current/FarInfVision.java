@@ -125,9 +125,10 @@ public class FarInfVision extends CommandOpMode {
         robot.shooter.setGate(MConstants.GATE_CLOSE);
         robot.shooter.setKicker(0.0d);
 
-//        robot.shooter.enableAutomatic();
 
         robot.intake.stopIntake();
+
+//        robot.tipperServo.set(MConstants.TIPPER_CLOSED);
 
         opmodeTimer = new Timer();
 

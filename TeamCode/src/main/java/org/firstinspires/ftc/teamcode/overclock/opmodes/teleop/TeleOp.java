@@ -22,7 +22,7 @@ import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.LimeLight;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-@com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "TeleOpFull", group = "AAA")
+@com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "TeleOp", group = "AAA")
 public class TeleOp extends CommandOpMode {
     private final JoinedTelemetry tele = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
     private final Robot robot = Robot.getInstance();
@@ -107,6 +107,10 @@ public class TeleOp extends CommandOpMode {
                 () -> robot.shooter.toggleTracking()
         );
 
+//        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
+//                () -> robot.tipperServo.set(MConstants.TIPPER_OPEN)
+//        );
+
         driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
                 () -> follower.setPose(robot.fromRed(new Pose(33, 8, Math.toRadians(0)))));
 
@@ -125,12 +129,17 @@ public class TeleOp extends CommandOpMode {
                         gamepad1.rumble(200);
                         return;
                     }
+                    if (!sortMode) {
+                        isShooting = true;
+                        robot.shooter.setGate(MConstants.GATE_OPEN);
 
-                    isShooting = true;
+                        robot.shooter.setKicker(MConstants.KICKER_POWER);
+                        robot.intake.forceIntakePower(MConstants.INTAKE_POWER);
+                        return;
+                    }
+
                     robot.shooter.setGate(MConstants.GATE_OPEN);
-
                     robot.shooter.setKicker(MConstants.KICKER_POWER);
-                    robot.intake.forceIntakePower(MConstants.INTAKE_POWER);
                 })
         ).whenInactive(() -> {
             isShooting = false;
@@ -217,6 +226,10 @@ public class TeleOp extends CommandOpMode {
         double[] pos = kf.getPosition();
 //        follower.setPose(new Pose(pos[0], pos[1], follower.getHeading()));
         MConstants.correctedPos = new Pose(pos[0], pos[1], follower.getHeading());
+
+        robot.shooter.sorting = sortMode;
+        robot.shooter.isGreen = greenSelected;
+        robot.pixel.sortMode = sortMode;
         robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), follower.getAcceleration().copy());
 
         if ((autoDrive || follower.isBusy()) && (!robot.thres(driver.getLeftX(), 0.0, 0.01) || !robot.thres(driver.getLeftY(), 0.0, 0.01))) {
@@ -230,8 +243,6 @@ public class TeleOp extends CommandOpMode {
         if (!autoDrive) {
             fieldCentricDrive();
         }
-
-//        robot.limelight.update();
 
         tele.clear();
         tele.addData("Position Output", robot.shooter.positionalOutput);

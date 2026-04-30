@@ -34,9 +34,9 @@ public class FarInfCurve extends CommandOpMode {
     private final Pose loadParkControlPoint2Pose = new Pose(112.6d, 39.0d);
     private final Pose loadHumanPose = new Pose(134, 11, Math.toRadians(0));
     private final Pose loadHumanBackPose = new Pose(128, 11, Math.toRadians(0));
-    private final Pose loadGatePose = new Pose(136d, 33d);
-    private final Pose loadGateControlPoint1Pose = new Pose(135.2, 2.3);
-    private final Pose loadGateControlPoint2Pose = new Pose(134.6, 15.1);
+    private final Pose loadGatePose = new Pose(132d, 33d);
+    private final Pose loadGateControlPoint1Pose = new Pose(131.2, 1.4);
+    private final Pose loadGateControlPoint2Pose = new Pose(131, 15.6);
     private final Pose shootPose = new Pose(100, 12, Math.toRadians(0));
     private final Pose shoot2Pose = new Pose(95, 14, Math.toRadians(0));
     private final Pose endPose = new Pose(132, 12, Math.toRadians(90));
@@ -109,7 +109,13 @@ public class FarInfCurve extends CommandOpMode {
 
         robot.intake.stopIntake();
 
+//        robot.tipperServo.set(MConstants.TIPPER_CLOSED);
+
         opmodeTimer = new Timer();
+
+        robot.ll.pipelineSwitch(2);
+
+        robot.ll.captureSnapshot("farCurveInit");
 
         autoSequence = new SequentialCommandGroup(
                 new InstantCommand(() -> {
@@ -120,7 +126,7 @@ public class FarInfCurve extends CommandOpMode {
                     robot.shooter.setSetPose(robot.fromRed(start));
                 }),
                 new ParallelCommandGroup(
-                        SolverCommands.shootThreeRapidStart(follower, robot),
+                        SolverCommands.shootThreeRapid(robot),
                         new SequentialCommandGroup(
                                 new InstantCommand(() -> robot.intake.forceIntakePower(1.0d)),
                                 new WaitCommand(600),
@@ -134,7 +140,6 @@ public class FarInfCurve extends CommandOpMode {
                         new FollowPathCommand(follower, loadPark),
                         new WaitUntilCommand(() -> robot.intake.isFull())
                 ),
-//                new InstantCommand(() -> robot.intake.stopIntake()),
                 new ParallelCommandGroup(
                         new FollowPathCommand(follower, shootPark),
                         new SequentialCommandGroup(
@@ -142,7 +147,7 @@ public class FarInfCurve extends CommandOpMode {
                                 new InstantCommand(() -> robot.intake.stopIntake())
                         )
                 ),
-                SolverCommands.shootThreeRapid(follower, robot),
+                SolverCommands.shootThreeRapidU(follower, robot),
                 // COLLECTING HP ROW
                 new InstantCommand(() -> robot.shooter.setSetChain(shootHuman)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
@@ -160,14 +165,14 @@ public class FarInfCurve extends CommandOpMode {
                                 new InstantCommand(() -> robot.intake.stopIntake())
                         )
                 ),
-                SolverCommands.shootThreeRapid(follower, robot),
+                SolverCommands.shootThreeRapidU(follower, robot),
                 new InstantCommand(() -> robot.shooter.setSetChain(shootGate)),
                 new RepeatCommand(
                         new SequentialCommandGroup(
                                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                                 new ParallelRaceGroup(
                                         new SequentialCommandGroup(
-                                                new FollowPathCommand(follower, loadGate),
+                                                new FollowPathCommand(follower, loadGate).withTimeout(2500),
                                                 new WaitCommand(350)
                                         ),
                                         new WaitUntilCommand(() -> robot.intake.isFull())
@@ -182,7 +187,7 @@ public class FarInfCurve extends CommandOpMode {
                                                 new InstantCommand(() -> robot.intake.stopIntake())
                                         )
                                 ),
-                                SolverCommands.shootThreeRapid(follower, robot)
+                                SolverCommands.shootThreeRapidU(follower, robot)
                         ),
                         () -> opmodeTimer.getElapsedTimeSeconds() >= 29.5d //make 29 for leave in last 1s
                 ),
@@ -227,13 +232,6 @@ public class FarInfCurve extends CommandOpMode {
         }
         telemetry.update();
     }
-
-//    @Override
-//    public void end() {
-//        if (!Robot.isDisabled) {
-//            MConstants.robotPos = follower.getPose().copy();
-//        }
-//    }
 
     @Override
     public void run() {

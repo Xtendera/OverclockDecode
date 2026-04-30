@@ -122,6 +122,8 @@ public class ICE21 extends CommandOpMode {
         robot.shooter.setKicker(0.0d);
         robot.intake.forceIntakePower(0.0d);
 
+//        robot.tipperServo.set(MConstants.TIPPER_CLOSED);
+
         opmodeTimer = new Timer();
 
         // MAIN AUTO SEQUENCE!!!!!!!
@@ -136,7 +138,7 @@ public class ICE21 extends CommandOpMode {
                 // SHOOT PRELOAD
                 new ParallelCommandGroup(
                         new FollowPathCommand(follower, shootPreload),
-                        SolverCommands.shootThreeRapid(follower, robot)
+                        SolverCommands.shootThreeRapid(robot)
                 ),
 
                 // LOAD + SHOOT MID

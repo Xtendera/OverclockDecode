@@ -16,11 +16,9 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 abstract public class IvyOpMode extends OpMode {
     private final Robot robot = Robot.getInstance();
-    private boolean isInit = false;
-
     public Pose startPose = new Pose();
-
     public Follower follower;
+    private boolean isInit = false;
 
     public void buildPaths() {
 

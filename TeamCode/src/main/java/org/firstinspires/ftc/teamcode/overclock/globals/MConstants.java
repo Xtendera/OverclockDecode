@@ -37,7 +37,8 @@ public class MConstants {
                     Map.entry(133.3d, 1401.8d),
                     Map.entry(137.9d, 1472.0d),
                     Map.entry(142.8d, 1481.9d),
-                    Map.entry(153.2d, 1530.4d)
+                    Map.entry(153.2d, 1530.4d),
+                    Map.entry(163.2d, 1550.4d)
             )
     );
     public static final ArrayList<Map.Entry<Double, Double>> hoodTable = new ArrayList<>(
@@ -53,10 +54,11 @@ public class MConstants {
                     Map.entry(98.4d, 0.7517d),
                     Map.entry(109.4d, 0.7189d),
                     Map.entry(122.0d, 0.7189d),
-                    Map.entry(133.3d, 0.6978d),
-                    Map.entry(137.9d, 0.6806d),
-                    Map.entry(142.8d, 0.6706d),
-                    Map.entry(153.2d, 0.6750d)
+                    Map.entry(133.3d, 0.6778d),
+                    Map.entry(137.9d, 0.6606d),
+                    Map.entry(142.8d, 0.6606d),
+                    Map.entry(153.2d, 0.6450d),
+                    Map.entry(163.2d, 0.6550d)
 
             )
     );
@@ -104,6 +106,10 @@ public class MConstants {
     public static double TURRET_KV = 0.0f;
     public static double SHOOTER_BANG_THRESHOLD = 15;
     public static double SHOOTER_BANG_NEG_THRESHOLD = 120;
+
+    // TIPPER
+    public static double TIPPER_CLOSED = 0.0f;
+    public static double TIPPER_OPEN = 0.0f;
 
     // Returns current goal pose based on side
     public static Pose goalPose() {

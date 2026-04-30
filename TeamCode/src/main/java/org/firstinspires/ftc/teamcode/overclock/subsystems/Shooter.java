@@ -27,6 +27,8 @@ Shooter extends SubsystemBase {
     private final InterpLUT velocityLut = new InterpLUT();
     private final InterpLUT hoodLut = new InterpLUT();
     private final InterpLUT timeLut = new InterpLUT();
+    public boolean sorting = false;
+    public boolean isGreen = false;
     public double positionalOutput = 0.0d;
     public boolean isHolding = false;
     public double turretSet = 0.0f;
@@ -267,8 +269,25 @@ Shooter extends SubsystemBase {
         targetShooterVelocity = velocityLut.get(clampedDistance);
 
         updateShooterPower();
-        robot.hoodServo.set(hoodLut.get(clampedDistance));
 
+        if (sorting) {
+            if (isGreen) {
+                if (robot.intake.getSense3()[2] <= ((robot.intake.getSense3()[1] + robot.intake.getSense3()[3]) / 2)) {
+                    // Floof ball
+                    robot.hoodServo.set(0.8611);
+                    return;
+                }
+            } else {
+                if (((robot.intake.getSense3()[1] + robot.intake.getSense3()[3]) / 2) <= robot.intake.getSense3()[2]) {
+                    // Floof ball
+                    robot.hoodServo.set(0.8611);
+                    return;
+                }
+            }
+        }
+
+        // Set normal hood from LUT
+        robot.hoodServo.set(hoodLut.get(clampedDistance));
     }
 
     public double getTargetVel() {

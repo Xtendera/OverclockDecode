@@ -122,7 +122,7 @@ public class PartnerCloseITKANInf extends CommandOpMode { // dont do mid open an
                 new ParallelCommandGroup(
                         new FollowPathCommand(follower, shootPreloadAndLoadMid),
                         new SequentialCommandGroup(
-                                SolverCommands.shootThreeRapid(follower, robot),
+                                SolverCommands.shootThreeRapid(robot),
                                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER))
                         )
                 ),

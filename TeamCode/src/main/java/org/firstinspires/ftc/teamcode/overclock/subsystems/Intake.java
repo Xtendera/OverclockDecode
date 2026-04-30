@@ -13,6 +13,8 @@ public class Intake extends SubsystemBase {
     private boolean sense2Cache = false;
     private boolean sense3Cache = false;
 
+    private int[] sense3Val;
+
     public void setIntakeMotorPower(Double power) {
         robot.intakeMotor.set(power);
     }
@@ -27,6 +29,10 @@ public class Intake extends SubsystemBase {
 
     public boolean isSense3() {
         return sense3Cache;
+    }
+
+    public int[] getSense3() {
+        return sense3Val;
     }
 
     @Override
@@ -46,6 +52,8 @@ public class Intake extends SubsystemBase {
 //            double distanceFlipper = robot.sensorFlipper.distance(DistanceUnit.INCH);
 //            sense3Cache = distanceFlipper < MConstants.GATE_SENSOR_THRES;
             sense3Cache = colorsFlipper[3] > MConstants.GATE_BLUE_THRESH;
+
+            sense3Val = colorsFlipper;
 
             if (sense3Cache) {
                 int[] colorsMid = robot.sensorMid.getARGB();

@@ -51,6 +51,7 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
     // Gate and Kicker
     public CRServoEx kickerServo;
     public ServoEx gateServo;
+//    public ServoEx tipperServo;
 
     public static Robot getInstance() {
         return instance;
@@ -113,7 +114,10 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         gateServo = new ServoEx(hwMap, "gate");
 
         hoodServo = new ServoEx(hwMap, "hood");
+
         hoodServo.setInverted(true);
+
+//        tipperServo = new ServoEx(hwMap, "tipper");
     }
 
     public Pose fromRed(Pose pose) {

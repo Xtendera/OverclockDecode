@@ -116,6 +116,8 @@ public class FarInfZigZag extends CommandOpMode {
 
         robot.intake.stopIntake();
 
+//        robot.tipperServo.set(MConstants.TIPPER_CLOSED);
+
         opmodeTimer = new Timer();
 
         autoSequence = new SequentialCommandGroup(

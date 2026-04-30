@@ -1,11 +1,14 @@
 package org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common;
 
 import com.pedropathing.follower.Follower;
+import com.pedropathing.paths.PathChain;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
+import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
+import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.teamcode.overclock.commands.ShooterVelocityCommand;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
@@ -54,7 +57,7 @@ public class SolverCommands {
         );
     }
 
-    public static SequentialCommandGroup shootThreeRapid(Follower follower, Robot robot) {
+    public static SequentialCommandGroup shootThreeRapid(Robot robot) {
         return new SequentialCommandGroup(
                 new ShooterVelocityCommand(robot.shooter),
                 startIntakeKicker(robot),
@@ -62,6 +65,13 @@ public class SolverCommands {
                 new WaitCommand(750),
                 stopShooter(robot),
                 closeGate(robot)
+        );
+    }
+
+    public static ParallelRaceGroup raceFollow(Follower follower, PathChain chain, Robot robot) {
+        return new ParallelRaceGroup(
+                new FollowPathCommand(follower, chain),
+                new WaitUntilCommand(() -> robot.intake.isFull())
         );
     }
 

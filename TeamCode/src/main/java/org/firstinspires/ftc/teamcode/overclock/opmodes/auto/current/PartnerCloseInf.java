@@ -33,7 +33,7 @@ public class PartnerCloseInf extends CommandOpMode { // dont do mid open and cyc
     private final Pose loadMidControl1Pose = new Pose(109, 62);
     private final Pose loadMidPose = new Pose(132, 59);
     private final Pose loadGateControl1Pose = new Pose(117, 59.5);
-    private final Pose loadGatePose = new Pose(129f, 58f, Math.toRadians(31));
+    private final Pose loadGatePose = new Pose(132.5f, 58f, Math.toRadians(31));
     private final Pose loadGoalPose = new Pose(125, 83);
     private final boolean isDoneInf = false;
     public boolean isInit = false;
@@ -41,7 +41,7 @@ public class PartnerCloseInf extends CommandOpMode { // dont do mid open and cyc
     SequentialCommandGroup autoSequence;
     private Follower follower;
     private Timer opmodeTimer;
-    private PathChain shootPreload, loadMid, shootMid, loadGate, shootGate, loadGoal, shootGoal;
+    private PathChain shootPreload, loadAndShootMid, loadGate, shootGate, loadAndShootGoal;
 
     // VERY IMPORTANT: If this is not set, bad things will happen
     @Override
@@ -55,12 +55,9 @@ public class PartnerCloseInf extends CommandOpMode { // dont do mid open and cyc
                 .setLinearHeadingInterpolation(robot.fromRed(startPose).getHeading(), robot.fromRed(shootPose).getHeading())
                 .build();
 
-        loadMid = follower.pathBuilder()
+        loadAndShootMid = follower.pathBuilder()
                 .addPath(new BezierCurve(robot.fromRed(shootPose), robot.fromRed(loadMidControl1Pose), robot.fromRed(loadMidPose)))
                 .setTangentHeadingInterpolation()
-                .build();
-
-        shootMid = follower.pathBuilder()
                 .addPath(new BezierCurve(robot.fromRed(loadMidPose), robot.fromRed(loadMidControl1Pose), robot.fromRed(shootPose)))
                 .setTangentHeadingInterpolation()
                 .setReversed()
@@ -78,15 +75,13 @@ public class PartnerCloseInf extends CommandOpMode { // dont do mid open and cyc
 
         shootGate = follower.pathBuilder()
                 .addPath(new BezierCurve(robot.fromRed(loadGatePose), robot.fromRed(loadGateControl1Pose), robot.fromRed(shootPose)))
-                .setLinearHeadingInterpolation(robot.fromRed(loadGatePose).getHeading(), robot.fromRed(shootPose).getHeading())
+                .setTangentHeadingInterpolation()
+                .setReversed()
                 .build();
 
-        loadGoal = follower.pathBuilder()
+        loadAndShootGoal = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(shootPose), robot.fromRed(loadGoalPose)))
                 .setTangentHeadingInterpolation()
-                .build();
-
-        shootGoal = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(loadGoalPose), robot.fromRed(shootLeavePose)))
                 .setTangentHeadingInterpolation()
                 .setReversed()
@@ -126,29 +121,16 @@ public class PartnerCloseInf extends CommandOpMode { // dont do mid open and cyc
                         new ParallelCommandGroup(
                                 new FollowPathCommand(follower, shootPreload),
                                 new SequentialCommandGroup(
-                                        new WaitCommand(200),
+                                        new WaitCommand(450),
                                         new InstantCommand(() -> robot.intake.stopIntake())
                                 )
                         ),
-                        SolverCommands.shootThreeRapid(follower, robot)
+                        SolverCommands.shootThreeRapid(robot)
                 ),
                 // -------- LOAD AND SHOOT MID --------
-                new InstantCommand(() -> robot.shooter.setSetChain(shootMid)),
+                new InstantCommand(() -> robot.shooter.setSetChain(loadAndShootMid)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-                new ParallelRaceGroup(
-                        new FollowPathCommand(follower, loadMid),
-                        new WaitUntilCommand(() -> robot.intake.isFull())
-                ),
-//                new FollowPathCommand(follower, openGateMid),
-//                new InstantCommand(() -> robot.intake.stopIntake()),
-
-                new ParallelCommandGroup(
-                        new FollowPathCommand(follower, shootMid),
-                        new SequentialCommandGroup(
-                                new WaitCommand(200),
-                                new InstantCommand(() -> robot.intake.stopIntake())
-                        )
-                ),
+                new FollowPathCommand(follower, loadAndShootMid),
                 SolverCommands.shootThreeRapidU(follower, robot),
                 // -------- LOAD AND SHOOT GATE --------
                 new InstantCommand(() -> robot.shooter.setSetChain(shootGate)),
@@ -158,7 +140,7 @@ public class PartnerCloseInf extends CommandOpMode { // dont do mid open and cyc
                                 new SequentialCommandGroup(
                                         new FollowPathCommand(follower, loadGate).withTimeout(2500),
                                         new ParallelRaceGroup(
-                                                new WaitCommand(500),
+                                                new WaitCommand(1000),
                                                 new WaitUntilCommand(() -> robot.intake.isFull())
                                         ),
                                         new ParallelCommandGroup(
@@ -182,24 +164,12 @@ public class PartnerCloseInf extends CommandOpMode { // dont do mid open and cyc
                         SolverCommands.shootThreeRapidU(follower, robot),
                         new InstantCommand(() -> repCount++)
 
-                )).interruptOn(() -> repCount == 3),
+                )).interruptOn(() -> repCount == 4),
                 // -------- LOAD AND SHOOT GOAL --------
-                new InstantCommand(() -> robot.shooter.setSetChain(shootGoal)),
+                new InstantCommand(() -> robot.shooter.setSetChain(loadAndShootGoal)),
 //                new InstantCommand(() -> robot.shooter.enableAutomatic()),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-                new ParallelRaceGroup(
-                        new FollowPathCommand(follower, loadGoal),
-                        new WaitUntilCommand(() -> robot.intake.isFull())
-                ),
-//                new InstantCommand(() -> robot.intake.stopIntake()),
-
-                new ParallelCommandGroup(
-                        new FollowPathCommand(follower, shootGoal),
-                        new SequentialCommandGroup(
-                                new WaitCommand(200),
-                                new InstantCommand(() -> robot.intake.stopIntake())
-                        )
-                ),
+                new FollowPathCommand(follower, loadAndShootGoal),
                 SolverCommands.shootThreeRapidU(follower, robot)
         );
     }

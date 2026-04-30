@@ -25,6 +25,7 @@ public class NoTurretInit extends CommandOpMode {
         robot.shooter.setGate(MConstants.GATE_CLOSE);
         robot.shooter.setKicker(0.0d);
         robot.intake.forceIntakePower(0.0d);
+//        robot.tipperServo.set(MConstants.TIPPER_CLOSED);
     }
 
     @Override
