@@ -18,6 +18,8 @@ import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
+import com.seattlesolvers.solverslib.pedroCommand.TurnCommand;
+import com.seattlesolvers.solverslib.pedroCommand.TurnToCommand;
 
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
@@ -27,8 +29,8 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 @Autonomous
 public class ICE21 extends CommandOpMode {
     private final Robot robot = Robot.getInstance();
-    private final Pose startPose = new Pose(130, 110, Math.toRadians(270));
-    private final Pose shootPreloadPose = new Pose(87, 82, Math.toRadians(312));
+    private final Pose startPose = new Pose(127, 108.5, Math.toRadians(270));
+    private final Pose shootPreloadPose = new Pose(89.5, 78);
     private final Pose loadMidPose = new Pose(128, 59);
     private final Pose loadMidControl1Pose = new Pose(103, 59.5);
     private final Pose shootMidPose = new Pose(89, 78);
@@ -59,7 +61,7 @@ public class ICE21 extends CommandOpMode {
     public void buildPaths() {
         shootPreload = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(startPose), robot.fromRed(shootPreloadPose)))
-                .setLinearHeadingInterpolation(robot.fromRed(startPose).getHeading(), robot.fromRed(shootPreloadPose).getHeading())
+                .setTangentHeadingInterpolation()
                 .build();
 
         loadMid = follower.pathBuilder()
@@ -77,7 +79,8 @@ public class ICE21 extends CommandOpMode {
 
         shootGate = follower.pathBuilder()
                 .addPath(new BezierCurve(robot.fromRed(loadGatePose), robot.fromRed(shootGateControl1Pose), robot.fromRed(shootGatePose)))
-                .setConstantHeadingInterpolation(robot.fromRed(loadGatePose).getHeading())
+                .setTangentHeadingInterpolation()
+                .setReversed()
                 .build();
 
         loadFront = follower.pathBuilder()
@@ -132,14 +135,13 @@ public class ICE21 extends CommandOpMode {
                     robot.shooter.setGate(MConstants.GATE_CLOSE);
                     robot.shooter.setKicker(0.0d);
                     robot.intake.stopIntake();
-                    robot.shooter.setSetChain(shootPreload);
+                    robot.shooter.setSetPose(new Pose(shootPreload.endPose().getX(), shootPreload.endPose().getY(), Math.toRadians(robot.degreesFromRed(306.0d))));
                 }),
 
                 // SHOOT PRELOAD
-                new ParallelCommandGroup(
-                        new FollowPathCommand(follower, shootPreload),
-                        SolverCommands.shootThreeRapid(robot)
-                ),
+                new FollowPathCommand(follower, shootPreload),
+                new TurnToCommand(follower, Math.toRadians(306)),
+                SolverCommands.shootThreeRapid(robot),
 
                 // LOAD + SHOOT MID
                 new InstantCommand(() -> robot.shooter.setSetChain(loadMid)),

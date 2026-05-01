@@ -105,7 +105,7 @@ public class FarInfCurve extends CommandOpMode {
         robot.shooter.setGate(MConstants.GATE_CLOSE);
         robot.shooter.setKicker(0.0d);
 
-        robot.shooter.enableAutomatic();
+//        robot.shooter.enableAutomatic();
 
         robot.intake.stopIntake();
 

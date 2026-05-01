@@ -32,13 +32,13 @@ public class FarPush15 extends CommandOpMode {
     private final Pose shootPose = new Pose(90, 83, Math.toRadians(37));
     private final Pose shootLeavePose = new Pose(87, 111);
     private final Pose loadMidControl1Pose = new Pose(85d, 62d);
-    private final Pose loadMidPose = new Pose(132, 59);
+    private final Pose loadMidPose = new Pose(131, 57);
     private final Pose openGateControl1Pose = new Pose(97, 63.6);
-    private final Pose openGatePose = new Pose(132, 59.5, Math.toRadians(37));
+    private final Pose openGatePose = new Pose(132.5, 62.0, Math.toRadians(40));
     private final Pose loadGatePose = new Pose(132.5, 56, Math.toRadians(55));
     private final Pose loadGoalPose = new Pose(125, 83);
-    private final Pose loadParkControl1Pose = new Pose(92, 31);
-    private final Pose loadParkPose = new Pose(131, 35.5);
+    private final Pose loadParkControl1Pose = new Pose(90, 35);
+    private final Pose loadParkPose = new Pose(131, 41.5);
     public boolean isInit = false;
     SequentialCommandGroup autoSequence;
     private Follower follower;
@@ -155,6 +155,31 @@ public class FarPush15 extends CommandOpMode {
                 new FollowPathCommand(follower, shootMid),
                 SolverCommands.shootThreeRapidU(follower, robot),
                 // -------- LOAD AND SHOOT GATE --------
+                new InstantCommand(() -> robot.shooter.setSetChain(shootGate)),
+                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
+                new ParallelRaceGroup(
+                        new SequentialCommandGroup(
+                                new FollowPathCommand(follower, openGate),
+                                new WaitCommand(100),
+                                new FollowPathCommand(follower, loadGate),
+                                new ParallelRaceGroup(
+                                        new WaitCommand(500),
+                                        new WaitUntilCommand(() -> robot.intake.isFull())
+                                ),
+                                new FollowPathCommand(follower, shootGate)
+                        ),
+                        new RepeatCommand(
+                                new InstantCommand(() -> {
+                                    if (robot.intake.isFull()) {
+                                        robot.intake.stopIntake();
+                                    }
+                                })
+                        )
+                ),
+                new InstantCommand(() -> robot.intake.stopIntake()),
+
+                SolverCommands.shootThreeRapidU(follower, robot),
+                // -------- LOAD AND SHOOT GATE 2 --------
                 new InstantCommand(() -> robot.shooter.setSetChain(shootGate)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                 new ParallelRaceGroup(

@@ -21,15 +21,26 @@ import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.SolverCommands;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-@Autonomous
+//@Autonomous
 public class FarPush18 extends CommandOpMode {
     private final Robot robot = Robot.getInstance();
     private final Pose startPose = new Pose(80, 9, Math.toRadians(90));
+    private final Pose strafePose = new Pose(95, 9, Math.toRadians(90));
+    private final Pose loadMidPose = new Pose(128, 59);
+    private final Pose loadMidControl1Pose = new Pose(100, 58);
+    private final Pose shootMidPose = new Pose(89, 75);
+    private final Pose openGatePose = new Pose(129, 59, Math.toRadians(37));
+    private final Pose loadGatePose = new Pose(129, 56, Math.toRadians(55));
+    private final Pose shootGatePose = new Pose(89, 75);
+    private final Pose loadBackPose = new Pose(126, 35);
+    private final Pose loadBackControl1Pose = new Pose(94, 35.7);
+    private final Pose shootBackPose = new Pose(94, 82.5);
+    private final Pose loadFrontPose = new Pose(124, 82.5);
+    private final Pose shootFrontPose = new Pose(87, 105);
 
     public PathChain Strafe;
     public PathChain LoadShootMid;
     public PathChain LoadShootGate;
-    public PathChain LoadShootGate2;
     public PathChain LoadShootBack;
     public PathChain LoadShootFront;
 
@@ -49,26 +60,26 @@ public class FarPush18 extends CommandOpMode {
         Strafe = follower.pathBuilder()
                 .addPath(
                         new BezierLine(
-                                new Pose(80.000, 9.000),
-                                new Pose(95.000, 9.000)
+                                robot.fromRed(startPose),
+                                robot.fromRed(strafePose)
                         )
                 )
-                .setConstantHeadingInterpolation(Math.toRadians(90))
+                .setConstantHeadingInterpolation(Math.toRadians(robot.fromRed(strafePose).getHeading()))
                 .build();
 
         LoadShootMid = follower.pathBuilder()
                 .addPath(
                         new BezierCurve(
-                                new Pose(95.000, 9.000),
-                                new Pose(100.000, 58.800),
-                                new Pose(128.000, 59.000)
+                                robot.fromRed(strafePose),
+                                robot.fromRed(loadMidControl1Pose),
+                                robot.fromRed(loadMidPose)
                         )
                 )
                 .setTangentHeadingInterpolation()
                 .addPath(
                         new BezierLine(
-                                new Pose(128.000, 59.000),
-                                new Pose(89.000, 75.000)
+                                robot.fromRed(loadMidPose),
+                                robot.fromRed(shootMidPose)
                         )
                 )
                 .setTangentHeadingInterpolation()
@@ -78,47 +89,22 @@ public class FarPush18 extends CommandOpMode {
         LoadShootGate = follower.pathBuilder()
                 .addPath(
                         new BezierLine(
-                                new Pose(89.000, 75.000),
-                                new Pose(129.000, 59.500)
+                                robot.fromRed(shootMidPose),
+                                robot.fromRed(openGatePose)
                         )
                 )
-                .setLinearHeadingInterpolation(Math.toRadians(-22), Math.toRadians(37))
+                .setLinearHeadingInterpolation(Math.toRadians(-22), robot.fromRed(openGatePose).getHeading())
                 .addPath(
                         new BezierLine(
-                                new Pose(129.000, 59.500),
-                                new Pose(129.000, 56.000)
+                                robot.fromRed(openGatePose),
+                                robot.fromRed(loadGatePose)
                         )
                 )
-                .setLinearHeadingInterpolation(Math.toRadians(37), Math.toRadians(55))
+                .setLinearHeadingInterpolation(robot.fromRed(openGatePose).getHeading(), robot.fromRed(loadGatePose).getHeading())
                 .addPath(
                         new BezierLine(
-                                new Pose(129.000, 56.000),
-                                new Pose(89.000, 75.000)
-                        )
-                )
-                .setTangentHeadingInterpolation()
-                .setReversed()
-                .build();
-
-        LoadShootGate2 = follower.pathBuilder()
-                .addPath(
-                        new BezierLine(
-                                new Pose(89.000, 75.000),
-                                new Pose(129.000, 59.500)
-                        )
-                )
-                .setLinearHeadingInterpolation(Math.toRadians(-25), Math.toRadians(37))
-                .addPath(
-                        new BezierLine(
-                                new Pose(129.000, 59.500),
-                                new Pose(129.000, 56.000)
-                        )
-                )
-                .setLinearHeadingInterpolation(Math.toRadians(37), Math.toRadians(55))
-                .addPath(
-                        new BezierLine(
-                                new Pose(129.000, 56.000),
-                                new Pose(89.000, 75.000)
+                                robot.fromRed(loadGatePose),
+                                robot.fromRed(shootGatePose)
                         )
                 )
                 .setTangentHeadingInterpolation()
@@ -128,16 +114,16 @@ public class FarPush18 extends CommandOpMode {
         LoadShootBack = follower.pathBuilder()
                 .addPath(
                         new BezierCurve(
-                                new Pose(89.000, 75.000),
-                                new Pose(94.000, 35.700),
-                                new Pose(126.000, 35.500)
+                                robot.fromRed(shootGatePose),
+                                robot.fromRed(loadBackControl1Pose),
+                                robot.fromRed(loadBackPose)
                         )
                 )
                 .setTangentHeadingInterpolation()
                 .addPath(
                         new BezierLine(
-                                new Pose(126.000, 35.500),
-                                new Pose(94.000, 82.500)
+                                robot.fromRed(loadBackPose),
+                                robot.fromRed(shootBackPose)
                         )
                 )
                 .setTangentHeadingInterpolation()
@@ -147,15 +133,15 @@ public class FarPush18 extends CommandOpMode {
         LoadShootFront = follower.pathBuilder()
                 .addPath(
                         new BezierLine(
-                                new Pose(94.000, 82.500),
-                                new Pose(124.000, 82.500)
+                                robot.fromRed(shootBackPose),
+                                robot.fromRed(loadFrontPose)
                         )
                 )
                 .setTangentHeadingInterpolation()
                 .addPath(
                         new BezierLine(
-                                new Pose(124.000, 82.500),
-                                new Pose(87.500, 105.000)
+                                robot.fromRed(loadFrontPose),
+                                robot.fromRed(shootFrontPose)
                         )
                 )
                 .setTangentHeadingInterpolation()
@@ -208,30 +194,30 @@ public class FarPush18 extends CommandOpMode {
                 // LOAD + SHOOT MID
                 new InstantCommand(() -> robot.shooter.setSetChain(LoadShootMid)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-                SolverCommands.raceFollow(follower, LoadShootMid, robot),
+                new FollowPathCommand(follower, LoadShootMid),
                 SolverCommands.shootThreeRapidU(follower, robot),
 
                 // LOAD + SHOOT GATE
                 new InstantCommand(() -> robot.shooter.setSetChain(LoadShootGate)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-                SolverCommands.raceFollow(follower, LoadShootGate, robot),
+                new FollowPathCommand(follower, LoadShootGate),
                 SolverCommands.shootThreeRapidU(follower, robot),
 
                 // LOAD + SHOOT GATE 2
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-                SolverCommands.raceFollow(follower, LoadShootGate2, robot),
+                new FollowPathCommand(follower, LoadShootGate),
                 SolverCommands.shootThreeRapidU(follower, robot),
 
                 // LOAD + SHOOT BACK
                 new InstantCommand(() -> robot.shooter.setSetChain(LoadShootBack)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-                SolverCommands.raceFollow(follower, LoadShootBack, robot),
+                new FollowPathCommand(follower, LoadShootBack),
                 SolverCommands.shootThreeRapidU(follower, robot),
 
                 // LOAD + SHOOT BACK
                 new InstantCommand(() -> robot.shooter.setSetChain(LoadShootFront)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-                SolverCommands.raceFollow(follower, LoadShootFront, robot),
+                new FollowPathCommand(follower, LoadShootFront),
                 SolverCommands.shootThreeRapidU(follower, robot)
         );
     }

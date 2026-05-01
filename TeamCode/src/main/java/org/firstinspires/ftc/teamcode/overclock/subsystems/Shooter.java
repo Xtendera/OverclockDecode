@@ -196,7 +196,7 @@ Shooter extends SubsystemBase {
         double pidOutput = turretFF.update(currentPos, target);
 
         double speedCap = Math.abs(target - currentPos) / MConstants.RAMP_DOWN_TICKS;
-        speedCap = Math.max(speedCap, 0.008d);  // Don't cap below min
+        speedCap = Math.max(speedCap, 0.09d);  // Don't cap below min
         speedCap = Math.min(speedCap, 1.0d);
 
         robot.turretMotor.motorEx.setPower(Math.max(-speedCap, Math.min(speedCap, pidOutput)));
@@ -215,9 +215,8 @@ Shooter extends SubsystemBase {
     }
 
     public void updateShooterPower() {
-
-//        robot.shooterMotor.set(getShooterPower());
-//        robot.shooterMotor2.set(getShooterPower());
+        robot.shooterMotor.set(getShooterPower());
+        robot.shooterMotor2.set(getShooterPower());
     }
 
     public void update(Pose rPose, double velocityX, double velocityY, Vector accel) {

@@ -15,7 +15,8 @@ public class MConstants {
     // Turret
     public static final double TURRET_KP = 1702.68449197861 / (2 * Math.PI);
     // Goal position for the red side
-    public static final Pose RED_GOAL_POS = new Pose(138, 137);
+    public static final Pose RED_GOAL_POS = new Pose(137.5, 137);
+    public static final Pose BLUE_GOAL_POS = new Pose(138, 137);
     // Shooter offset from the center of the robot
     public static final Pose SHOOTER_OFFSET = new Pose(1.7135d, 2.252d);
     // Shooter Bang-Bang Threshold
@@ -37,8 +38,8 @@ public class MConstants {
                     Map.entry(133.3d, 1401.8d),
                     Map.entry(137.9d, 1472.0d),
                     Map.entry(142.8d, 1481.9d),
-                    Map.entry(153.2d, 1530.4d),
-                    Map.entry(163.2d, 1550.4d)
+                    Map.entry(153.2d, 1520.4d),
+                    Map.entry(163.2d, 1540.4d)
             )
     );
     public static final ArrayList<Map.Entry<Double, Double>> hoodTable = new ArrayList<>(
@@ -57,8 +58,8 @@ public class MConstants {
                     Map.entry(133.3d, 0.6778d),
                     Map.entry(137.9d, 0.6606d),
                     Map.entry(142.8d, 0.6606d),
-                    Map.entry(153.2d, 0.6450d),
-                    Map.entry(163.2d, 0.6550d)
+                    Map.entry(153.2d, 0.6650d),
+                    Map.entry(163.2d, 0.6750d)
 
             )
     );

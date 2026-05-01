@@ -37,6 +37,11 @@ public class TeleOp extends CommandOpMode {
     private Follower follower;
     private GamepadEx driver;
 
+    //Caleb Additions v
+    private double prevXPower = 0.0;
+    private double prevYPower = 0.0;
+    //Caleb Additions ^
+
     @Override
     public void initialize() {
         MConstants.OP_MODE_TYPE = MConstants.OpModeType.TELEOP;
@@ -304,7 +309,46 @@ public class TeleOp extends CommandOpMode {
         double rotX = x * Math.cos(-botHeading) - y * Math.sin(-botHeading);
         double rotY = x * Math.sin(-botHeading) + y * Math.cos(-botHeading);
 
+
+
         rotX = rotX * 1.1;  // Counteract imperfect strafing
+
+
+
+        //Caleb additions v
+        //Rot X and Y are the robot's relative movements
+        //Make sure that x and y can't decrease too rapidly
+        double maxChange = 200; // Maximum change per loop iteration
+
+        if(prevXPower > 0 && rotX < prevXPower){
+            //Going forward and trying to slow down, limit deceleration
+            //If the current power is a smaller change than the max change, allow it, otherwise limit it to the max change
+            rotX = Math.max(rotX, prevXPower - maxChange);
+        }
+        else if(prevXPower < 0 && rotX > prevXPower){
+            //Going backward and trying to slow down, limit deceleration
+            //If the current power is a smaller change than the max change, allow it, otherwise limit it to the max change
+            rotX = Math.min(rotX, prevXPower + maxChange);
+        }
+
+        if(prevYPower > 0 && rotY < prevYPower){
+            //Going forward and trying to slow down, limit deceleration
+            //If the current power is a smaller change than the max change, allow it, otherwise limit it to the max change
+            rotY = Math.max(rotY, prevYPower - maxChange);
+        }
+        else if(prevYPower < 0 && rotY > prevYPower){
+            //Going backward and trying to slow down, limit deceleration
+            //If the current power is a smaller change than the max change, allow it, otherwise limit it to the max change
+            rotY = Math.min(rotY, prevYPower + maxChange);
+        }
+
+        //rotX = prevXPower + Math.max(-maxChange, Math.min(rotX - prevXPower, maxChange));
+        //rotY = prevYPower + Math.max(-maxChange, Math.min(rotY - prevYPower, maxChange));
+        prevXPower = rotX;
+        prevYPower = rotY;
+        //Caleb additions ^
+
+
 
         // Denominator is the largest motor power (absolute value) or 1
         // This ensures all the powers maintain the same ratio,

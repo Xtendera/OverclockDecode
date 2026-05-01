@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.overclock.opmodes.auto.current;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.BezierCurve;
 import com.pedropathing.geometry.BezierLine;
+import com.pedropathing.geometry.BezierPoint;
 import com.pedropathing.geometry.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.PathChain;
@@ -32,15 +33,19 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 @Autonomous(group = "AAA")
 public class FarInfVision extends CommandOpMode {
+
+    double DYNAMIC_SHOOT_HEADING = 7;
+
     private final Robot robot = Robot.getInstance();
     private final Pose start = new Pose(103, 8, Math.toRadians(0));
     private final Pose loadParkPose = new Pose(132, 35, Math.toRadians(0));
     private final Pose loadParkControlPoint1Pose = new Pose(99.0d, 23.0d);
     private final Pose loadParkControlPoint2Pose = new Pose(112.6d, 39.0d);
     private final Pose loadHumanPose = new Pose(132, 8, Math.toRadians(0));
+    private final Pose loadHumanBackPose = new Pose(132, 11, Math.toRadians(0));
     private final Pose loadHumanInfPose = new Pose(132, 36, Math.toRadians(0));
     private final Pose shootPose = new Pose(100, 8, Math.toRadians(0));
-    private final Pose shoot2Pose = new Pose(85, 14.5, Math.toRadians(10));
+    private final Pose shoot2Pose = new Pose(85, 14.5, Math.toRadians(DYNAMIC_SHOOT_HEADING));
     private final Pose endPose = new Pose(132, 12, Math.toRadians(90));
     public boolean isInit = false;
     SequentialCommandGroup autoSequence;
@@ -58,8 +63,16 @@ public class FarInfVision extends CommandOpMode {
 
     public void buildPaths() {
         loadHuman = follower.pathBuilder()
+                // FORWARD
                 .addPath(new BezierLine(robot.fromRed(start), robot.fromRed(loadHumanPose)))
                 .setLinearHeadingInterpolation(robot.fromRed(start).getHeading(), robot.fromRed(loadHumanPose).getHeading())
+                // BACKWARD
+                .addPath(new BezierLine(robot.fromRed(loadHumanPose), robot.fromRed(loadHumanBackPose)))
+                .setLinearHeadingInterpolation(robot.fromRed(loadHumanPose).getHeading(), robot.fromRed(loadHumanBackPose).getHeading())
+                // FORWARD
+                .addPath(new BezierLine(robot.fromRed(loadHumanBackPose), robot.fromRed(loadHumanPose)))
+                .setLinearHeadingInterpolation(robot.fromRed(loadHumanBackPose).getHeading(), robot.fromRed(loadHumanPose).getHeading())
+                // SHOOT
                 .addPath(new BezierLine(robot.fromRed(loadHumanPose), robot.fromRed(shootPose)))
                 .setLinearHeadingInterpolation(robot.fromRed(loadHumanPose).getHeading(), robot.fromRed(shootPose).getHeading())
                 .build();
@@ -108,7 +121,7 @@ public class FarInfVision extends CommandOpMode {
     }
 
     public PathChain getVisionPathChain() {
-        double visionY = 24.0d;
+        double visionY = 8.1d;
         if (biggestBlobSize != 0.0d) {
             visionY = Math.max(getVisionY(biggestBlobX), 8.1d);
         }
@@ -119,8 +132,7 @@ public class FarInfVision extends CommandOpMode {
                 .addPath(new BezierLine(robot.fromRed(shoot2Pose), visionPose))
                 .setLinearHeadingInterpolation(robot.fromRed(shoot2Pose).getHeading(), visionPose.getHeading())
                 .addPath(new BezierLine(visionPose, robot.fromRed(shoot2Pose)))
-                .setTangentHeadingInterpolation()
-                .setReversed()
+                .setLinearHeadingInterpolation(visionPose.getHeading(), robot.fromRed(shoot2Pose).getHeading())
                 .build();
     }
 
@@ -172,7 +184,7 @@ public class FarInfVision extends CommandOpMode {
                 // COLLECTING HP ROW
                 new InstantCommand(() -> robot.shooter.setSetChain(loadHuman)),
                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-                new FollowPathCommand(follower, loadHuman).withTimeout(2000),
+                new FollowPathCommand(follower, loadHuman).withTimeout(4000),
                 new InstantCommand(() -> robot.intake.stopIntake()),
                 SolverCommands.shootThreeRapidU(follower, robot),
                 // COLLECTING PARK ROW
@@ -192,9 +204,7 @@ public class FarInfVision extends CommandOpMode {
                         new SequentialCommandGroup(
                                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                                 new InstantCommand(() -> follower.followPath(getVisionPathChain())),
-                                new WaitUntilCommand(() -> !follower.isBusy()).withTimeout(2000),
-                                new InstantCommand(() -> follower.turnTo(Math.toRadians(robot.degreesFromRed(10.0)))),
-                                new WaitUntilCommand(() -> !follower.isBusy()).withTimeout(500),
+                                new WaitUntilCommand(() -> !follower.isBusy()),
                                 new InstantCommand(this::resetVisionBlob),
                                 new InstantCommand(() -> robot.ll.captureSnapshot("farInfVisionBall")),
                                 new ParallelRaceGroup(
@@ -204,7 +214,7 @@ public class FarInfVision extends CommandOpMode {
                                         )
                                 )
                         ),
-                        () -> opmodeTimer.getElapsedTimeSeconds() >= 29.5d
+                        () -> opmodeTimer.getElapsedTimeSeconds() >= 29.0d
                 ),
                 SolverCommands.closeGate(robot),
                 new FollowPathCommand(follower, follower.pathBuilder()
