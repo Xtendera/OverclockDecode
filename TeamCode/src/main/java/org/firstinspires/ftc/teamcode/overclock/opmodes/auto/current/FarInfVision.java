@@ -34,18 +34,17 @@ import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 @Autonomous(group = "AAA")
 public class FarInfVision extends CommandOpMode {
 
-    double DYNAMIC_SHOOT_HEADING = 7;
+    double DYNAMIC_SHOOT_HEADING = 6;
 
     private final Robot robot = Robot.getInstance();
     private final Pose start = new Pose(103, 8, Math.toRadians(0));
-    private final Pose loadParkPose = new Pose(132, 35, Math.toRadians(0));
-    private final Pose loadParkControlPoint1Pose = new Pose(99.0d, 23.0d);
-    private final Pose loadParkControlPoint2Pose = new Pose(112.6d, 39.0d);
+    private final Pose loadParkPose = new Pose(129, 35, Math.toRadians(0));
+    private final Pose loadParkControlPoint1Pose = new Pose(90.9d, 37.6d);
     private final Pose loadHumanPose = new Pose(132, 8, Math.toRadians(0));
     private final Pose loadHumanBackPose = new Pose(132, 11, Math.toRadians(0));
     private final Pose loadHumanInfPose = new Pose(132, 36, Math.toRadians(0));
     private final Pose shootPose = new Pose(100, 8, Math.toRadians(0));
-    private final Pose shoot2Pose = new Pose(85, 14.5, Math.toRadians(DYNAMIC_SHOOT_HEADING));
+    private final Pose shoot2Pose = new Pose(85, 22.5, Math.toRadians(DYNAMIC_SHOOT_HEADING));
     private final Pose endPose = new Pose(132, 12, Math.toRadians(90));
     public boolean isInit = false;
     SequentialCommandGroup autoSequence;
@@ -78,7 +77,7 @@ public class FarInfVision extends CommandOpMode {
                 .build();
 
         loadPark = follower.pathBuilder()
-                .addPath(new BezierCurve(robot.fromRed(shootPose), robot.fromRed(loadParkControlPoint1Pose), robot.fromRed(loadParkControlPoint2Pose), robot.fromRed(loadParkPose)))
+                .addPath(new BezierCurve(robot.fromRed(shootPose), robot.fromRed(loadParkControlPoint1Pose), robot.fromRed(loadParkPose)))
                 .setLinearHeadingInterpolation(robot.fromRed(shootPose).getHeading(), robot.fromRed(loadParkPose).getHeading())
                 .addPath(new BezierLine(robot.fromRed(loadParkPose), robot.fromRed(shoot2Pose)))
                 .setLinearHeadingInterpolation(robot.fromRed(loadParkPose).getHeading(), robot.fromRed(shoot2Pose).getHeading())
@@ -99,7 +98,7 @@ public class FarInfVision extends CommandOpMode {
             interp = 1.0 - interp;
         }
 
-        return interp * viewWidthIn;
+        return (interp * viewWidthIn) + 3.0d;
     }
 
     public void resetVisionBlob() {
@@ -121,9 +120,9 @@ public class FarInfVision extends CommandOpMode {
     }
 
     public PathChain getVisionPathChain() {
-        double visionY = 8.1d;
+        double visionY = 8.0d;
         if (biggestBlobSize != 0.0d) {
-            visionY = Math.max(getVisionY(biggestBlobX), 8.1d);
+            visionY = Math.max(getVisionY(biggestBlobX), 8.0d);
         }
 
         Pose visionPose = robot.fromRed(new Pose(132, visionY, Math.toRadians(0)));
@@ -217,11 +216,11 @@ public class FarInfVision extends CommandOpMode {
                         () -> opmodeTimer.getElapsedTimeSeconds() >= 29.0d
                 ),
                 SolverCommands.closeGate(robot),
-                new FollowPathCommand(follower, follower.pathBuilder()
+                new InstantCommand(() -> follower.breakFollowing()),
+                new InstantCommand(() -> follower.followPath(follower.pathBuilder()
                         .addPath(new BezierLine(follower.getPose(), robot.fromRed(endPose)))
                         .setLinearHeadingInterpolation(follower.getHeading(), robot.fromRed(endPose).getHeading())
-                        .build())
-
+                        .build()))
         );
     }
 

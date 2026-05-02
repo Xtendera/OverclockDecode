@@ -1,0 +1,247 @@
+package org.firstinspires.ftc.teamcode.overclock.opmodes.auto.current;
+
+import com.pedropathing.follower.Follower;
+import com.pedropathing.geometry.BezierCurve;
+import com.pedropathing.geometry.BezierLine;
+import com.pedropathing.geometry.Pose;
+import com.pedropathing.paths.PathChain;
+import com.pedropathing.util.Timer;
+import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.seattlesolvers.solverslib.command.CommandOpMode;
+import com.seattlesolvers.solverslib.command.CommandScheduler;
+import com.seattlesolvers.solverslib.command.InstantCommand;
+import com.seattlesolvers.solverslib.command.ParallelCommandGroup;
+import com.seattlesolvers.solverslib.command.ParallelRaceGroup;
+import com.seattlesolvers.solverslib.command.RepeatCommand;
+import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
+import com.seattlesolvers.solverslib.command.WaitCommand;
+import com.seattlesolvers.solverslib.command.WaitUntilCommand;
+import com.seattlesolvers.solverslib.hardware.motors.Motor;
+import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
+
+import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
+import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
+import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.SolverCommands;
+import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
+
+@Autonomous(group = "AAA")
+public class FarInfCurveNoSpike extends CommandOpMode {
+    private final Robot robot = Robot.getInstance();
+    private final Pose start = new Pose(103, 8, Math.toRadians(0));
+    private final Pose loadParkPose = new Pose(132, 35, Math.toRadians(0));
+    private final Pose loadParkControlPoint1Pose = new Pose(99.0d, 23.0d);
+    private final Pose loadParkControlPoint2Pose = new Pose(112.6d, 39.0d);
+    private final Pose loadHumanPose = new Pose(134, 11, Math.toRadians(0));
+    private final Pose loadHumanBackPose = new Pose(128, 11, Math.toRadians(0));
+    private final Pose loadGatePose = new Pose(132d, 33d);
+    private final Pose loadGateControlPoint1Pose = new Pose(131.2, 1.4);
+    private final Pose loadGateControlPoint2Pose = new Pose(131, 15.6);
+    private final Pose shootPose = new Pose(100, 12, Math.toRadians(0));
+    private final Pose shoot2Pose = new Pose(95, 14, Math.toRadians(0));
+    private final Pose endPose = new Pose(132, 12, Math.toRadians(90));
+    public boolean isInit = false;
+    SequentialCommandGroup autoSequence;
+    private Follower follower;
+    private Timer opmodeTimer;
+    private PathChain loadHuman, shootHuman, loadGate, shootGate;
+
+    // VERY IMPORTANT: If this is not set, bad things will happen
+    @Override
+    public void initialize() {
+        disable();
+    }
+
+    public void buildPaths() {
+//        loadPark = follower.pathBuilder()
+//                .addPath(new BezierCurve(robot.fromRed(start), robot.fromRed(loadParkControlPoint1Pose), robot.fromRed(loadParkControlPoint2Pose), robot.fromRed(loadParkPose)))
+//                .setLinearHeadingInterpolation(robot.fromRed(start).getHeading(), robot.fromRed(loadParkPose).getHeading())
+//                .build();
+//        shootPark = follower.pathBuilder()
+//                .addPath(new BezierLine(robot.fromRed(loadParkPose), robot.fromRed(shootPose)))
+//                .setLinearHeadingInterpolation(robot.fromRed(loadParkPose).getHeading(), robot.fromRed(shootPose).getHeading())
+//                .build();
+        loadHuman = follower.pathBuilder()
+                // FORWARD
+                .addPath(new BezierLine(robot.fromRed(start), robot.fromRed(loadHumanPose)))
+                .setLinearHeadingInterpolation(robot.fromRed(start).getHeading(), robot.fromRed(loadHumanPose).getHeading())
+                // BACKWARD
+                .addPath(new BezierLine(robot.fromRed(loadHumanPose), robot.fromRed(loadHumanBackPose)))
+                .setLinearHeadingInterpolation(robot.fromRed(loadHumanPose).getHeading(), robot.fromRed(loadHumanBackPose).getHeading())
+                // FORWARD
+                .addPath(new BezierLine(robot.fromRed(loadHumanBackPose), robot.fromRed(loadHumanPose)))
+                .setLinearHeadingInterpolation(robot.fromRed(loadHumanBackPose).getHeading(), robot.fromRed(loadHumanPose).getHeading())
+                .build();
+        shootHuman = follower.pathBuilder()
+                .addPath(new BezierLine(robot.fromRed(loadHumanPose), robot.fromRed(shoot2Pose)))
+                .setLinearHeadingInterpolation(robot.fromRed(loadHumanPose).getHeading(), robot.fromRed(shoot2Pose).getHeading())
+                .build();
+        loadGate = follower.pathBuilder()
+                .addPath(new BezierCurve(robot.fromRed(shoot2Pose), robot.fromRed(loadGateControlPoint1Pose), robot.fromRed(loadGateControlPoint2Pose), robot.fromRed(loadGatePose)))
+                .setTangentHeadingInterpolation()
+                .build();
+        shootGate = follower.pathBuilder()
+                .addPath(new BezierLine(robot.fromRed(loadGatePose), robot.fromRed(shoot2Pose)))
+                .setTangentHeadingInterpolation()
+                .setReversed()
+                .build();
+    }
+
+    public void initialize_selected() {
+        MConstants.OP_MODE_TYPE = MConstants.OpModeType.AUTO;
+        robot.init(hardwareMap);
+
+        robot.turretMotor.motorEx.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+
+        robot.turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        robot.turretMotor.setRunMode(Motor.RunMode.RawPower);
+        robot.turretMotor.resetEncoder();
+
+        follower = Constants.createFollower(hardwareMap);
+        buildPaths();
+        follower.setStartingPose(robot.fromRed(start));
+        MConstants.robotPos = robot.fromRed(start);
+
+        robot.shooter.setGate(MConstants.GATE_CLOSE);
+        robot.shooter.setKicker(0.0d);
+
+//        robot.shooter.enableAutomatic();
+
+        robot.intake.stopIntake();
+
+//        robot.tipperServo.set(MConstants.TIPPER_CLOSED);
+
+        opmodeTimer = new Timer();
+
+        robot.ll.pipelineSwitch(2);
+
+        robot.ll.captureSnapshot("farCurveInit");
+
+        autoSequence = new SequentialCommandGroup(
+                new InstantCommand(() -> {
+                    robot.shooter.setGate(MConstants.GATE_CLOSE);
+                    robot.shooter.setKicker(0.0d);
+                    robot.intake.stopIntake();
+
+                    robot.shooter.setSetPose(robot.fromRed(start));
+                }),
+                new ParallelCommandGroup(
+                        SolverCommands.shootThreeRapid(robot),
+                        new SequentialCommandGroup(
+                                new InstantCommand(() -> robot.intake.forceIntakePower(1.0d)),
+                                new WaitCommand(600),
+                                new InstantCommand(() -> robot.intake.stopIntake())
+                        )
+                ),
+                // COLLECTING HP ROW
+                new InstantCommand(() -> robot.shooter.setSetChain(shootHuman)),
+                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
+                new ParallelRaceGroup(
+                        new FollowPathCommand(follower, loadHuman).withTimeout(2000),
+                        new WaitUntilCommand(() -> robot.intake.isFull())
+                ),
+//                new InstantCommand(() -> robot.intake.forceIntakePower(-0.4d)),
+//                new WaitCommand(25),
+//                new InstantCommand(() -> robot.intake.stopIntake()),
+                new ParallelCommandGroup(
+                        new FollowPathCommand(follower, shootHuman),
+                        new SequentialCommandGroup(
+                                new WaitCommand(200),
+                                new InstantCommand(() -> robot.intake.stopIntake())
+                        )
+                ),
+                SolverCommands.shootThreeRapidU(follower, robot),
+                new InstantCommand(() -> robot.shooter.setSetChain(shootGate)),
+                new RepeatCommand(
+                        new SequentialCommandGroup(
+                                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
+                                new ParallelRaceGroup(
+                                        new SequentialCommandGroup(
+                                                new FollowPathCommand(follower, loadGate).withTimeout(2500),
+                                                new WaitCommand(350)
+                                        ),
+                                        new WaitUntilCommand(() -> robot.intake.isFull())
+                                ),
+//                                new InstantCommand(() -> robot.intake.forceIntakePower(-0.4d)),
+//                                new WaitCommand(25),
+//                                new InstantCommand(() -> robot.intake.stopIntake()),
+                                new ParallelCommandGroup(
+                                        new FollowPathCommand(follower, shootGate),
+                                        new SequentialCommandGroup(
+                                                new WaitCommand(200),
+                                                new InstantCommand(() -> robot.intake.stopIntake())
+                                        )
+                                ),
+                                SolverCommands.shootThreeRapidU(follower, robot)
+                        ),
+                        () -> opmodeTimer.getElapsedTimeSeconds() >= 29.0d //make 29 for leave in last 1s
+                ),
+                SolverCommands.closeGate(robot),
+                new InstantCommand(() -> follower.breakFollowing()),
+                new InstantCommand(() -> follower.followPath(follower.pathBuilder()
+                        .addPath(new BezierLine(follower.getPose(), robot.fromRed(endPose)))
+                        .setLinearHeadingInterpolation(follower.getHeading(), robot.fromRed(endPose).getHeading())
+                        .build()))
+        );
+    }
+
+    @Override
+    public void initialize_loop() {
+        if (isInit) {
+            telemetry.addData("Turret Position", robot.turretMotor.getCurrentPosition());
+            telemetry.addData("Constants Pos", MConstants.robotPos);
+            telemetry.update();
+            return;
+        }
+        telemetry.addLine("Select Your Alliance! (Press A to2 Confirm)");
+        telemetry.addLine("==============");
+        if (gamepad1.dpad_up) {
+            MConstants.ALLIANCE_COLOR = MConstants.AllianceColor.RED;
+            MConstants.robotPos = robot.fromRed(start);
+        } else if (gamepad1.dpad_down) {
+            MConstants.ALLIANCE_COLOR = MConstants.AllianceColor.BLUE;
+            MConstants.robotPos = robot.fromRed(start);
+        } else if (gamepad1.a) {
+            telemetry.addData("Alliance", MConstants.ALLIANCE_COLOR);
+            telemetry.update();
+            isInit = true;
+            initialize_selected();
+            return;
+        }
+
+        if (MConstants.ALLIANCE_COLOR == MConstants.AllianceColor.RED) {
+            telemetry.addLine("> Red");
+            telemetry.addLine("Blue");
+        } else if (MConstants.ALLIANCE_COLOR == MConstants.AllianceColor.BLUE) {
+            telemetry.addLine("Red");
+            telemetry.addLine("> Blue");
+        }
+        telemetry.update();
+    }
+
+    @Override
+    public void run() {
+        super.run();
+        if (Robot.isDisabled) {
+            Robot.enable();
+            schedule(autoSequence);
+            opmodeTimer.resetTimer();
+        }
+
+        // These loop the movements of the robot, these must be called continuously in order to work
+        follower.update();
+        CommandScheduler.getInstance().run();
+        Pose currPose = follower.getPose().copy();
+        if (!robot.thres(currPose.getX(), 0, 0.5) && !robot.thres(currPose.getY(), 0, 0.5)) {
+            MConstants.robotPos = currPose;
+        }
+
+        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent());
+
+        // Feedback to Driver Hub for debugging
+        telemetry.addData("x", follower.getPose().getX());
+        telemetry.addData("y", follower.getPose().getY());
+        telemetry.addData("heading", follower.getPose().getHeading());
+        telemetry.update();
+    }
+}

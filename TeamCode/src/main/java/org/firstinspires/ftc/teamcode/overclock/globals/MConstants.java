@@ -16,7 +16,7 @@ public class MConstants {
     public static final double TURRET_KP = 1702.68449197861 / (2 * Math.PI);
     // Goal position for the red side
     public static final Pose RED_GOAL_POS = new Pose(137.5, 137);
-    public static final Pose BLUE_GOAL_POS = new Pose(138, 137);
+    public static final Pose BLUE_GOAL_POS = new Pose(4.2f, 137);
     // Shooter offset from the center of the robot
     public static final Pose SHOOTER_OFFSET = new Pose(1.7135d, 2.252d);
     // Shooter Bang-Bang Threshold
@@ -70,12 +70,20 @@ public class MConstants {
                     new java.util.AbstractMap.SimpleEntry<>(85.34d, 0.74d),
                     new java.util.AbstractMap.SimpleEntry<>(86.529d, 0.64d),
                     new java.util.AbstractMap.SimpleEntry<>(101.752d, 0.75d),
-                    new java.util.AbstractMap.SimpleEntry<>(122.233d, 0.77d),
-                    new java.util.AbstractMap.SimpleEntry<>(143.94d, 0.875d)
+                    new java.util.AbstractMap.SimpleEntry<>(126.57d, 0.72d),
+                    new java.util.AbstractMap.SimpleEntry<>(137.02d, 0.71d),
+                    new java.util.AbstractMap.SimpleEntry<>(147.76d, 0.728d),
+                    new java.util.AbstractMap.SimpleEntry<>(159.31d, 0.752d)
+//                    new java.util.AbstractMap.SimpleEntry<>(122.233d, 0.77d),
+//                    new java.util.AbstractMap.SimpleEntry<>(143.94d, 0.735d) //.875
             )
     );
     // SOTM Acceleration Filter Constant
     public static final double LOWPASS_ACCEL_A = 0.01f;
+
+    // SOTM Angular Velocity Filter Constant
+    public static final double LOWPASS_ANGULAR_VEL = 0.02f;
+
     // Gate Constants
     public static final double GATE_OPEN = 0.72f;
 
@@ -114,7 +122,11 @@ public class MConstants {
 
     // Returns current goal pose based on side
     public static Pose goalPose() {
-        return Robot.getInstance().fromRed(RED_GOAL_POS);
+        if (ALLIANCE_COLOR == AllianceColor.RED) {
+            return RED_GOAL_POS;
+        } else {
+            return BLUE_GOAL_POS;
+        }
     }
 
     // These Enums and variables give information about the current environment

@@ -23,6 +23,7 @@ Shooter extends SubsystemBase {
     public final PIDFController turretController = new PIDFController(MConstants.TURRET_COEFFICIENTS);
     public final LowPassFilter accelXFilter = new LowPassFilter(MConstants.LOWPASS_ACCEL_A);
     public final LowPassFilter accelYFilter = new LowPassFilter(MConstants.LOWPASS_ACCEL_A);
+    public final LowPassFilter angularVelFilter = new LowPassFilter(MConstants.LOWPASS_ANGULAR_VEL);
     private final Robot robot = Robot.getInstance();
     private final InterpLUT velocityLut = new InterpLUT();
     private final InterpLUT hoodLut = new InterpLUT();
@@ -120,15 +121,18 @@ Shooter extends SubsystemBase {
     }
 
     // Gets the velocity-compensated distance based on iterative time compensation
-    public VelocityState getCompState(double shooterX, double shooterY, double velocityX, double velocityY, double accelX, double accelY) {
+    public VelocityState getCompState(double shooterX, double shooterY, double velocityX, double velocityY, double accelX, double accelY, double angularVelocity) {
         double newShooterX = shooterX;
         double newShooterY = shooterY;
+        double angularOffset = 0.0d;
 
         for (int i = 0; i < 5; i++) {
             double xDiff = MConstants.goalPose().getX() - newShooterX;
             double yDiff = MConstants.goalPose().getY() - newShooterY;
             double currDistance = Math.hypot(xDiff, yDiff);
             double currTime = getClampedTime(currDistance);
+
+            angularOffset = angularVelocity * currTime;
 
             newShooterX = shooterX + (currTime * velocityX) + (0.5 * accelX * Math.pow(currTime, 2));
             newShooterY = shooterY + (currTime * velocityY) + (0.5 * accelY * Math.pow(currTime, 2));
@@ -141,7 +145,7 @@ Shooter extends SubsystemBase {
         state.xDiff = xDiff;
         state.yDiff = yDiff;
         state.distance = distance;
-        state.angularOffset = 0;
+        state.angularOffset = -angularOffset;
         return state;
     }
 
@@ -220,14 +224,14 @@ Shooter extends SubsystemBase {
     }
 
     public void update(Pose rPose, double velocityX, double velocityY, Vector accel) {
-        update(rPose, velocityX, velocityY, accel, true);
+        update(rPose, velocityX, velocityY, accel, 0.0d, true);
     }
 
     public void update(Pose rPose, double velocityX, double velocityY) {
-        update(rPose, velocityX, velocityY, new Vector(), true);
+        update(rPose, velocityX, velocityY, new Vector(), 0.0d, true);
     }
 
-    public void update(Pose rPose, double velocityX, double velocityY, Vector accel, boolean shootOnMove) {
+    public void update(Pose rPose, double velocityX, double velocityY, Vector accel, double angularVelocity, boolean shootOnMove) {
 
         if (!automaticTracking) {
             velocityX = 0;
@@ -249,12 +253,15 @@ Shooter extends SubsystemBase {
         if (!shootOnMove) {
             velocityX = 0;
             velocityY = 0;
+            angularVelocity = 0;
+
         }
 
         accelXFilter.update(accel.getXComponent(), 0.0d);
         accelYFilter.update(accel.getYComponent(), 0.0d);
+        angularVelFilter.update(angularVelocity, 0.0d);
 
-        VelocityState compState = getCompState(shooterX, shooterY, velocityX, velocityY, accelXFilter.getState(), accelYFilter.getState());
+        VelocityState compState = getCompState(shooterX, shooterY, velocityX, velocityY, accelXFilter.getState(), accelYFilter.getState(), 0.0d);
 
         if (!tracking) {
             compState.distance = 99.0f;
