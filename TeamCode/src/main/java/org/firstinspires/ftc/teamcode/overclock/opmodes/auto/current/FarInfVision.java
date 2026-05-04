@@ -24,6 +24,7 @@ import com.seattlesolvers.solverslib.command.WaitUntilCommand;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
+import org.firstinspires.ftc.teamcode.overclock.globals.BoundedList;
 import org.firstinspires.ftc.teamcode.overclock.globals.Drawing;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
@@ -37,7 +38,7 @@ public class FarInfVision extends CommandOpMode {
     double DYNAMIC_SHOOT_HEADING = 6;
 
     private final Robot robot = Robot.getInstance();
-    private final Pose start = new Pose(103, 8, Math.toRadians(0));
+    private final Pose start = new Pose(103.5, 8, Math.toRadians(0));
     private final Pose loadParkPose = new Pose(129, 35, Math.toRadians(0));
     private final Pose loadParkControlPoint1Pose = new Pose(90.9d, 37.6d);
     private final Pose loadHumanPose = new Pose(132, 8, Math.toRadians(0));
@@ -84,8 +85,14 @@ public class FarInfVision extends CommandOpMode {
                 .build();
     }
 
-    double biggestBlobSize = 0.0d;
-    double biggestBlobX = 0.0d;
+//    double biggestBlobSize = 0.0d;
+//    double biggestBlobX = 0.0d;
+
+    public static class Detection {
+        double blobSize, blobX;
+    }
+
+    BoundedList<Detection> blobs = new BoundedList<>(9);
 
     public double getVisionY(double blobX) {
         double viewWidth = 640;
@@ -102,8 +109,7 @@ public class FarInfVision extends CommandOpMode {
     }
 
     public void resetVisionBlob() {
-        biggestBlobSize = 0.0d;
-        biggestBlobX = 0.0d;
+        blobs = new BoundedList<>(9);
     }
 
     public void updateVisionBlob() {
@@ -112,20 +118,41 @@ public class FarInfVision extends CommandOpMode {
         double[] pyResult = result.getPythonOutput();
 
         if (pyResult[0] > 0) { // If there is a detected/valid blob
-            if (pyResult[3] >= biggestBlobSize) { // If the blob area is the same or larger, store it
-                biggestBlobSize = pyResult[3];
-                biggestBlobX = pyResult[1];
-            }
+            Detection det = new Detection();
+            det.blobSize = pyResult[3];
+            det.blobX = pyResult[1];
+            blobs.push(det);
         }
     }
 
     public PathChain getVisionPathChain() {
         double visionY = 8.0d;
+
+        double biggestBlobSize = 0.0d, biggestBlobX = 0.0d;
+
+        for (Detection blob:
+                blobs.getList()) {
+            if (blob.blobSize >= biggestBlobSize) {
+                biggestBlobSize = blob.blobSize;
+                biggestBlobX = blob.blobX;
+            }
+        }
+
         if (biggestBlobSize != 0.0d) {
             visionY = Math.max(getVisionY(biggestBlobX), 8.0d);
         }
 
         Pose visionPose = robot.fromRed(new Pose(132, visionY, Math.toRadians(0)));
+
+        if (visionY - 8.0d <= 4.0d) {
+            visionPose = robot.fromRed(new Pose(132, 8, Math.toRadians(0)));
+            return follower.pathBuilder()
+                    .addPath(new BezierCurve(robot.fromRed(shoot2Pose), robot.fromRed(new Pose(100.9, 8.1)), visionPose))
+                    .setTangentHeadingInterpolation()
+                    .addPath(new BezierLine(visionPose, robot.fromRed(shoot2Pose)))
+                    .setLinearHeadingInterpolation(visionPose.getHeading(), robot.fromRed(shoot2Pose).getHeading())
+                    .build();
+        }
 
         return follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(shoot2Pose), visionPose))
@@ -199,6 +226,7 @@ public class FarInfVision extends CommandOpMode {
                                 new InstantCommand(this::updateVisionBlob)
                         )
                 ),
+                new InstantCommand(() -> robot.shooter.setSetPose(shoot2Pose)),
                 new RepeatCommand(
                         new SequentialCommandGroup(
                                 new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),

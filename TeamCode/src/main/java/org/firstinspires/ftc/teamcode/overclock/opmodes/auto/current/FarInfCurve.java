@@ -34,7 +34,7 @@ public class FarInfCurve extends CommandOpMode {
     private final Pose loadParkControlPoint2Pose = new Pose(112.6d, 39.0d);
     private final Pose loadHumanPose = new Pose(134, 11, Math.toRadians(0));
     private final Pose loadHumanBackPose = new Pose(128, 11, Math.toRadians(0));
-    private final Pose loadGatePose = new Pose(132d, 33d);
+    private final Pose loadGatePose = new Pose(132d, 38d);
     private final Pose loadGateControlPoint1Pose = new Pose(131.2, 1.4);
     private final Pose loadGateControlPoint2Pose = new Pose(131, 15.6);
     private final Pose shootPose = new Pose(100, 12, Math.toRadians(0));
@@ -65,12 +65,12 @@ public class FarInfCurve extends CommandOpMode {
                 // FORWARD
                 .addPath(new BezierLine(robot.fromRed(shootPose), robot.fromRed(loadHumanPose)))
                 .setLinearHeadingInterpolation(robot.fromRed(shootPose).getHeading(), robot.fromRed(loadHumanPose).getHeading())
-                // BACKWARD
-                .addPath(new BezierLine(robot.fromRed(loadHumanPose), robot.fromRed(loadHumanBackPose)))
-                .setLinearHeadingInterpolation(robot.fromRed(loadHumanPose).getHeading(), robot.fromRed(loadHumanBackPose).getHeading())
-                // FORWARD
-                .addPath(new BezierLine(robot.fromRed(loadHumanBackPose), robot.fromRed(loadHumanPose)))
-                .setLinearHeadingInterpolation(robot.fromRed(loadHumanBackPose).getHeading(), robot.fromRed(loadHumanPose).getHeading())
+//                // BACKWARD
+//                .addPath(new BezierLine(robot.fromRed(loadHumanPose), robot.fromRed(loadHumanBackPose)))
+//                .setLinearHeadingInterpolation(robot.fromRed(loadHumanPose).getHeading(), robot.fromRed(loadHumanBackPose).getHeading())
+//                // FORWARD
+//                .addPath(new BezierLine(robot.fromRed(loadHumanBackPose), robot.fromRed(loadHumanPose)))
+//                .setLinearHeadingInterpolation(robot.fromRed(loadHumanBackPose).getHeading(), robot.fromRed(loadHumanPose).getHeading())
                 .build();
         shootHuman = follower.pathBuilder()
                 .addPath(new BezierLine(robot.fromRed(loadHumanPose), robot.fromRed(shoot2Pose)))
