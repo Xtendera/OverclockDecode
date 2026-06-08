@@ -1,71 +1,46 @@
 package org.firstinspires.ftc.teamcode.overclock.opmodes.teleop;
 
-import android.util.Size;
-
-import com.bylazar.gamepad.GamepadManager;
-import com.bylazar.gamepad.PanelsGamepad;
 import com.bylazar.telemetry.JoinedTelemetry;
 import com.bylazar.telemetry.PanelsTelemetry;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.geometry.BezierLine;
 import com.pedropathing.geometry.Pose;
-import com.pedropathing.math.Vector;
-import com.pedropathing.paths.PathChain;
 import com.qualcomm.ftcrobotcontroller.BuildConfig;
-import com.qualcomm.hardware.limelightvision.LLResult;
-import com.qualcomm.hardware.limelightvision.LLResultTypes;
-import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.Gamepad;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
-import com.seattlesolvers.solverslib.command.ConditionalCommand;
 import com.seattlesolvers.solverslib.command.InstantCommand;
 import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 import com.seattlesolvers.solverslib.command.WaitCommand;
 import com.seattlesolvers.solverslib.command.button.Trigger;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
-import com.seattlesolvers.solverslib.pedroCommand.TurnCommand;
 
-import org.firstinspires.ftc.robotcore.external.hardware.camera.BuiltinCameraDirection;
-import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
-import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Position;
-import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
+import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.PositionKalmanFilter;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.LimeLight;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
-import org.firstinspires.ftc.vision.VisionPortal;
-import org.firstinspires.ftc.vision.apriltag.AprilTagDetection;
-import org.firstinspires.ftc.vision.apriltag.AprilTagProcessor;
 
-import java.util.List;
-
-@TeleOp(name = "TeleOpFull", group = "AAA")
-public class TeleOpFull extends CommandOpMode {
+@com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "TeleOp", group = "AAA")
+public class TeleOp extends CommandOpMode {
     private final JoinedTelemetry tele = new JoinedTelemetry(PanelsTelemetry.INSTANCE.getFtcTelemetry(), telemetry);
-    private final GamepadManager g1 = PanelsGamepad.INSTANCE.getFirstManager();
-    private final GamepadManager g2 = PanelsGamepad.INSTANCE.getSecondManager();
-
-    private PositionKalmanFilter kf;
-
-    private boolean isShooting = false;
-
-    private boolean slowMode = false;
-
-    private boolean autoDrive = false;
-
     private final Robot robot = Robot.getInstance();
-
+    private final Pose farAutoPose = new Pose(92, 12);
+    private PositionKalmanFilter kf;
+    private long lastFlip = 0;
+    private boolean isShooting = false;
+    private boolean slowMode = false;
+    private boolean autoDrive = false;
+    private boolean sortMode = false;
+    private boolean greenSelected = false;
     private Follower follower;
-
     private GamepadEx driver;
 
-    private final Pose farAutoPose = new Pose(92, 12);
+    //Caleb Additions v
+    private double prevXPower = 0.0;
+    private double prevYPower = 0.0;
+    //Caleb Additions ^
 
     @Override
     public void initialize() {
@@ -85,16 +60,10 @@ public class TeleOpFull extends CommandOpMode {
         com.seattlesolvers.solverslib.command.Robot.enable();
         follower = Constants.createFollower(hardwareMap);
 
-//        robot.swivel.set(MConstants.SWIVEL_TAG);
-
-        try {
-            MConstants.robotPos.getY();
-
-        } catch (Exception e) {
-            // pose is null
+        // Check if robotPos is null, replace with a default position
+        if (MConstants.robotPos == null) {
             MConstants.robotPos = robot.fromRed(new Pose(80, 9, Math.toRadians(90)));
         }
-
         robot.shooter.enableAutomatic();
 
         follower.setStartingPose(MConstants.robotPos);
@@ -125,6 +94,10 @@ public class TeleOpFull extends CommandOpMode {
                 () -> robot.shooter.turretOffset += 1.0f
         );
 
+        operator.getGamepadButton(GamepadKeys.Button.A).whenPressed(() -> sortMode = !sortMode);
+        operator.getGamepadButton(GamepadKeys.Button.LEFT_BUMPER).whenPressed(() -> greenSelected = true);
+        operator.getGamepadButton(GamepadKeys.Button.RIGHT_BUMPER).whenPressed(() -> greenSelected = false);
+
         // Add command triggers here
 
         driver.getGamepadButton(GamepadKeys.Button.OPTIONS).whenPressed(
@@ -135,22 +108,13 @@ public class TeleOpFull extends CommandOpMode {
 
         );
 
-        // Auto drive
-//        driver.getGamepadButton(GamepadKeys.Button.Y).whenPressed(
-//                () -> {
-//                    follower.followPath(
-//                            follower.pathBuilder()
-//                                    .addPath(new BezierLine(follower.getPose(), farAutoPose))
-//                                    .setConstantHeadingInterpolation(follower.getHeading())
-//                                    .build()
-//                    );
-//                    autoDrive = true;
-//                }
-//        );
-
         driver.getGamepadButton(GamepadKeys.Button.DPAD_UP).whenPressed(
                 () -> robot.shooter.toggleTracking()
         );
+
+//        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
+//                () -> robot.tipperServo.set(MConstants.TIPPER_OPEN)
+//        );
 
         driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
                 () -> follower.setPose(robot.fromRed(new Pose(33, 8, Math.toRadians(0)))));
@@ -170,16 +134,17 @@ public class TeleOpFull extends CommandOpMode {
                         gamepad1.rumble(200);
                         return;
                     }
+                    if (!sortMode) {
+                        isShooting = true;
+                        robot.shooter.setGate(MConstants.GATE_OPEN);
 
-                    isShooting = true;
-                    robot.shooter.setGate(MConstants.GATE_OPEN);
-                    if (robot.detector.isInFarZone(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading())) {
-                        robot.shooter.setKicker(MConstants.FAR_KICKER_POWER);
-                        robot.intake.forceIntakePower(MConstants.FAR_INTAKE_POWER);
-                    } else {
                         robot.shooter.setKicker(MConstants.KICKER_POWER);
                         robot.intake.forceIntakePower(MConstants.INTAKE_POWER);
+                        return;
                     }
+
+                    robot.shooter.setGate(MConstants.GATE_OPEN);
+                    robot.shooter.setKicker(MConstants.KICKER_POWER);
                 })
         ).whenInactive(() -> {
             isShooting = false;
@@ -193,13 +158,21 @@ public class TeleOpFull extends CommandOpMode {
         Trigger leftTrigger = new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.02f);
         leftTrigger.whileActiveContinuous(
                 () -> {
-                    robot.intake.setIntakePower(MConstants.INTAKE_POWER);
+                    if (robot.intakeMotor.getCurrent(CurrentUnit.AMPS) >= 6.0f) {
+                        robot.ejector.set(MConstants.EJECTOR_OUT);
+                        robot.intake.setIntakePower(0.0d);
+                        lastFlip = System.currentTimeMillis();
+                    } else if (System.currentTimeMillis() >= lastFlip + 200) {
+                        robot.ejector.set(MConstants.EJECTOR_IN);
+                        robot.intake.setIntakePower(MConstants.INTAKE_POWER);
+                    }
+
                     if (robot.intake.isFull()) {
                         gamepad1.rumble(200);
                     }
                 }
         ).whenInactive(
-                new ConditionalCommand(
+                new SequentialCommandGroup(
                         new SequentialCommandGroup(
                                 new InstantCommand(() -> robot.intake.forceIntakePower(-0.45)),
                                 new InstantCommand(() -> robot.ejector.set(MConstants.EJECTOR_OUT)),
@@ -207,8 +180,7 @@ public class TeleOpFull extends CommandOpMode {
                                 new InstantCommand(() -> robot.intake.stopIntake()),
                                 new InstantCommand(() -> robot.ejector.set(MConstants.EJECTOR_IN))
                         ),
-                        new InstantCommand(() -> robot.intake.stopIntake()),
-                        () -> robot.intake.isFull()
+                        new InstantCommand(() -> robot.intake.stopIntake())
                 )
         );
 
@@ -228,7 +200,7 @@ public class TeleOpFull extends CommandOpMode {
                     robot.intake.forceIntakePower(MConstants.INTAKE_POWER);
                 }
         ).whenInactive(() ->
-            robot.intake.forceIntakePower(0.0)
+                robot.intake.forceIntakePower(0.0)
         );
     }
 
@@ -241,10 +213,6 @@ public class TeleOpFull extends CommandOpMode {
         follower.update();
 
         Pose currPose = follower.getPose();
-
-//        if (robot.thres(currPose.getX(), 0, 0.5) || robot.thres(currPose.getY(), 0, 0.5)) {
-//           follower.setPose(new Pose(MConstants.robotPos.getX() + follower.getPose().getX(), MConstants.robotPos.getY() + follower.getPose().getY(), MConstants.robotPos.getHeading() + follower.getHeading()));
-//        }
 
         if (!robot.thres(currPose.getX(), 0, 0.5) && !robot.thres(currPose.getY(), 0, 0.5)) {
             MConstants.robotPos = currPose;
@@ -263,7 +231,12 @@ public class TeleOpFull extends CommandOpMode {
         double[] pos = kf.getPosition();
 //        follower.setPose(new Pose(pos[0], pos[1], follower.getHeading()));
         MConstants.correctedPos = new Pose(pos[0], pos[1], follower.getHeading());
-        robot.shooter.update(MConstants.correctedPos, follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), follower.getAcceleration().copy());
+
+        robot.shooter.sorting = sortMode;
+        robot.shooter.isGreen = greenSelected;
+        robot.pixel.sortMode = sortMode;
+        robot.pixel.isGreen = greenSelected;
+        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), follower.getAcceleration().copy(), follower.getAngularVelocity(), true);
 
         if ((autoDrive || follower.isBusy()) && (!robot.thres(driver.getLeftX(), 0.0, 0.01) || !robot.thres(driver.getLeftY(), 0.0, 0.01))) {
             autoDrive = false;
@@ -276,8 +249,6 @@ public class TeleOpFull extends CommandOpMode {
         if (!autoDrive) {
             fieldCentricDrive();
         }
-
-//        robot.limelight.update();
 
         tele.clear();
         tele.addData("Position Output", robot.shooter.positionalOutput);
@@ -302,9 +273,7 @@ public class TeleOpFull extends CommandOpMode {
         tele.addData("Shooter Velocity", robot.shooterMotor.getCorrectedVelocity());
         tele.addData("Target Shooter Velocity", robot.shooter.getTargetVel());
         tele.addLine();
-        tele.addData("Shooter Right Current", robot.shooter.getCurrent1());
-        tele.addData("Shooter Left Current", robot.shooter.getCurrent2());
-        tele.addData("Turret Current", robot.shooter.getTurretCurrent());
+        tele.addData("Intake Current", robot.intakeMotor.getCurrent(CurrentUnit.AMPS));
         tele.addLine();
         tele.addData("Turret Offset", robot.shooter.turretOffset);
         tele.addData("Turret Calculated Set", robot.shooter.turretController.getTargetPosition());
@@ -315,17 +284,6 @@ public class TeleOpFull extends CommandOpMode {
         tele.addData("Sensor 2 State", robot.intake.isSense2());
         tele.addData("Sensor 3 State", robot.intake.isSense3());
         tele.addLine();
-
-//        LLResult result = robot.ll.getLatestResult();
-//
-//            for (LLResultTypes.DetectorResult detection : result.getDetectorResults()) {
-//                String className = detection.getClassName(); // What was detected
-//                double x = detection.getTargetXPixels(); // Where it is (left-right)
-//                double y = detection.getTargetYPixels(); // Where it is (up-down)
-//                tele.addData(className, "at (" + x + ", " + y + ") pixels");
-//        }
-
-        tele.addData("Nothing is working", robot.limelight.currDetections);
 
         updateTelemetry(tele);
         super.run();
@@ -351,7 +309,46 @@ public class TeleOpFull extends CommandOpMode {
         double rotX = x * Math.cos(-botHeading) - y * Math.sin(-botHeading);
         double rotY = x * Math.sin(-botHeading) + y * Math.cos(-botHeading);
 
+
+
         rotX = rotX * 1.1;  // Counteract imperfect strafing
+
+
+
+        //Caleb additions v
+        //Rot X and Y are the robot's relative movements
+        //Make sure that x and y can't decrease too rapidly
+        double maxChange = 200; // Maximum change per loop iteration
+
+        if(prevXPower > 0 && rotX < prevXPower){
+            //Going forward and trying to slow down, limit deceleration
+            //If the current power is a smaller change than the max change, allow it, otherwise limit it to the max change
+            rotX = Math.max(rotX, prevXPower - maxChange);
+        }
+        else if(prevXPower < 0 && rotX > prevXPower){
+            //Going backward and trying to slow down, limit deceleration
+            //If the current power is a smaller change than the max change, allow it, otherwise limit it to the max change
+            rotX = Math.min(rotX, prevXPower + maxChange);
+        }
+
+        if(prevYPower > 0 && rotY < prevYPower){
+            //Going forward and trying to slow down, limit deceleration
+            //If the current power is a smaller change than the max change, allow it, otherwise limit it to the max change
+            rotY = Math.max(rotY, prevYPower - maxChange);
+        }
+        else if(prevYPower < 0 && rotY > prevYPower){
+            //Going backward and trying to slow down, limit deceleration
+            //If the current power is a smaller change than the max change, allow it, otherwise limit it to the max change
+            rotY = Math.min(rotY, prevYPower + maxChange);
+        }
+
+        //rotX = prevXPower + Math.max(-maxChange, Math.min(rotX - prevXPower, maxChange));
+        //rotY = prevYPower + Math.max(-maxChange, Math.min(rotY - prevYPower, maxChange));
+        prevXPower = rotX;
+        prevYPower = rotY;
+        //Caleb additions ^
+
+
 
         // Denominator is the largest motor power (absolute value) or 1
         // This ensures all the powers maintain the same ratio,

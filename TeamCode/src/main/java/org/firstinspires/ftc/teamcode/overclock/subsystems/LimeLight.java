@@ -1,8 +1,5 @@
 package org.firstinspires.ftc.teamcode.overclock.subsystems;
 
-import com.pedropathing.ftc.InvertedFTCCoordinates;
-import com.pedropathing.ftc.PoseConverter;
-import com.pedropathing.geometry.PedroCoordinates;
 import com.pedropathing.geometry.Pose;
 import com.qualcomm.hardware.limelightvision.LLResult;
 import com.qualcomm.hardware.limelightvision.LLResultTypes;
@@ -10,7 +7,6 @@ import com.seattlesolvers.solverslib.command.SubsystemBase;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
-import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
@@ -28,11 +24,6 @@ public class LimeLight extends SubsystemBase {
     public List<LLResultTypes.DetectorResult> currDetections;
 
     LLStates state = LLStates.FIELD;
-
-    public enum LLStates {
-        TAG,
-        FIELD
-    }
 
     public LLStates getState() {
         return state;
@@ -72,7 +63,7 @@ public class LimeLight extends SubsystemBase {
 //        }
     }
 
-     void updatePos(double heading) {
+    void updatePos(double heading) {
         robot.ll.updateRobotOrientation(Math.toDegrees(heading) + 90);
         LLResult result = robot.ll.getLatestResult();
         isTracking = false;
@@ -86,5 +77,10 @@ public class LimeLight extends SubsystemBase {
                 MT2Pose = new Pose(botpose.getPosition().toUnit(DistanceUnit.INCH).y + 72, (-botpose.getPosition().toUnit(DistanceUnit.INCH).x) + 72, botpose.getOrientation().getYaw(AngleUnit.RADIANS) - 0.5 * Math.PI);
             }
         }
+    }
+
+    public enum LLStates {
+        TAG,
+        FIELD
     }
 }

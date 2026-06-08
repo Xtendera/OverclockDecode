@@ -1,10 +1,7 @@
-package org.firstinspires.ftc.teamcode.overclock.opmodes.teleop.tests;
+package org.firstinspires.ftc.teamcode.overclock.opmodes.teleop.other;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
-import com.qualcomm.robotcore.hardware.ColorSensor;
-import com.qualcomm.robotcore.hardware.LightSensor;
-import com.qualcomm.robotcore.hardware.OpticalDistanceSensor;
 
 import org.firstinspires.ftc.teamcode.overclock.hardware.AdafruitNeoPixel;
 import org.firstinspires.ftc.teamcode.overclock.hardware.Color;

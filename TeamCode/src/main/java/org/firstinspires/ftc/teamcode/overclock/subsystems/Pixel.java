@@ -13,6 +13,9 @@ public class Pixel extends SubsystemBase {
 
     boolean prev1, prev2, prev3, prevLaunch = false;
 
+    public boolean sortMode = false;
+    public boolean isGreen = false;
+
     public void setColorAlliance() {
         Color pixelColor = Color.PINK;
         if (MConstants.ALLIANCE_COLOR == MConstants.AllianceColor.BLUE) {
@@ -26,6 +29,31 @@ public class Pixel extends SubsystemBase {
     }
 
     public void update() {
+
+        if (sortMode) {
+            robot.pixelController.clearLeds();
+
+            Color[] selectedColor = new Color[13];
+
+            if (isGreen) {
+                Arrays.fill(selectedColor, Color.GREEN);
+            } else {
+                Arrays.fill(selectedColor, Color.PURPLE);
+            }
+
+            Color[] sensorColor = new Color[7];
+            if (robot.intake.getSense3()[2] <= ((robot.intake.getSense3()[1] + robot.intake.getSense3()[3]) / 2)) {
+                Arrays.fill(sensorColor, Color.PURPLE);
+            } else {
+                Arrays.fill(sensorColor, Color.GREEN);
+            }
+
+            robot.pixelController.setLeds(0, sensorColor);
+            robot.pixelController.setLeds(7, selectedColor);
+            robot.pixelController.show();
+            return;
+        }
+
         if (prev1 == robot.intake.isSense1() && prev2 != robot.intake.isSense2() && prev3 != robot.intake.isSense3() && prevLaunch == robot.detector.isInLaunchZone()) {
             return;
         }

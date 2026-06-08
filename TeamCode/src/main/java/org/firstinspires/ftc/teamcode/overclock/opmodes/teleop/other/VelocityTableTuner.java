@@ -1,10 +1,12 @@
-package org.firstinspires.ftc.teamcode.overclock.opmodes.teleop.tests;
+package org.firstinspires.ftc.teamcode.overclock.opmodes.teleop.other;
+
+import android.annotation.SuppressLint;
+import android.os.Environment;
 
 import com.bylazar.gamepad.GamepadManager;
 import com.bylazar.gamepad.PanelsGamepad;
 import com.pedropathing.follower.Follower;
 import com.pedropathing.geometry.Pose;
-import com.pedropathing.math.Vector;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
@@ -17,6 +19,9 @@ import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Shooter;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -24,21 +29,17 @@ import java.util.Map;
 
 @TeleOp(name = "Turret LUT Tuner", group = "Tests")
 public class VelocityTableTuner extends CommandOpMode {
+    private static final String BASE_FOLDER_NAME = "FIRST";
     private final GamepadManager g1 = PanelsGamepad.INSTANCE.getFirstManager();
     private final GamepadManager g2 = PanelsGamepad.INSTANCE.getSecondManager();
-
-    private Gamepad ga1;
-    private Gamepad ga2;
-
     private final Robot robot = Robot.getInstance();
-
-    private Follower follower;
-
-    private GamepadEx driver;
-    private GamepadEx operator;
-
     private final ArrayList<Map.Entry<Double, Double>> velPairs = new ArrayList<>();
     private final ArrayList<Map.Entry<Double, Double>> hoodPairs = new ArrayList<>();
+    private Gamepad ga1;
+    private Gamepad ga2;
+    private Follower follower;
+    private GamepadEx driver;
+    private GamepadEx operator;
 
     @Override
     public void initialize() {
@@ -83,13 +84,9 @@ public class VelocityTableTuner extends CommandOpMode {
 //                        return;
 //                    }
                     robot.shooter.setGate(MConstants.GATE_OPEN);
-                    if (robot.detector.isInFarZone(follower.getPose().getX(), follower.getPose().getY(), follower.getPose().getHeading())) {
-                        robot.shooter.setKicker(MConstants.FAR_KICKER_POWER);
-                        robot.intake.forceIntakePower(MConstants.FAR_INTAKE_POWER);
-                    } else {
-                        robot.shooter.setKicker(MConstants.KICKER_POWER);
-                        robot.intake.forceIntakePower(MConstants.INTAKE_POWER);
-                    }
+
+                    robot.shooter.setKicker(MConstants.KICKER_POWER);
+                    robot.intake.forceIntakePower(MConstants.INTAKE_POWER);
                 })
         ).whenInactive(() -> {
             robot.shooter.setGate(MConstants.GATE_CLOSE);
@@ -124,6 +121,8 @@ public class VelocityTableTuner extends CommandOpMode {
             velPairs.sort(Comparator.comparingDouble(Map.Entry::getKey));
             hoodPairs.sort(Comparator.comparingDouble(Map.Entry::getKey));
         });
+
+        driver.getGamepadButton(GamepadKeys.Button.Y).whenPressed(this::saveToFile);
 
 //        Trigger leftTrigger = new Trigger(() -> driver.getTrigger(GamepadKeys.Trigger.LEFT_TRIGGER) > 0.02f);
 //        leftTrigger.whenActive(
@@ -160,16 +159,15 @@ public class VelocityTableTuner extends CommandOpMode {
         double shooterY = robotY + 1.7135 * Math.sin(heading) + (-2.252) * Math.cos(heading);
 
 
-
-        Shooter.VelocityState compState = robot.shooter.getCompState(shooterX, shooterY, 0, 0, 0.0d, 0.0d);
+        Shooter.VelocityState compState = robot.shooter.getCompState(shooterX, shooterY, 0, 0, 0.0d, 0.0d, 0.0d);
 
         robot.shooter.updateTurret(rPose, compState);
 
 //        robot.shooter.updateShooterPower();
 
-        if(driver.getButton(GamepadKeys.Button.RIGHT_BUMPER)) {
+        if (driver.getButton(GamepadKeys.Button.RIGHT_BUMPER)) {
             robot.hoodServo.set(robot.hoodServo.get() + 0.001d);
-        } else if(driver.getButton(GamepadKeys.Button.LEFT_BUMPER)) {
+        } else if (driver.getButton(GamepadKeys.Button.LEFT_BUMPER)) {
             robot.hoodServo.set(robot.hoodServo.get() - 0.001d);
         }
 
@@ -233,5 +231,27 @@ public class VelocityTableTuner extends CommandOpMode {
         robot.FRmotor.set(frontRightPower);
         robot.BRmotor.set(backRightPower);
 //        robot.turretMotor.set(0d);
+    }
+
+    @SuppressLint("DefaultLocale")
+    private void saveToFile() {
+        String directoryPath = Environment.getExternalStorageDirectory().getPath() + "/" + BASE_FOLDER_NAME;
+        File directory = new File(directoryPath);
+        if (!directory.exists()) {
+            //noinspection ResultOfMethodCallIgnored
+            directory.mkdir();
+        }
+        try (FileWriter writer = new FileWriter(new File(directory, "VelocityTable.txt"))) {
+            writer.write("velPairs:\n");
+            for (Map.Entry<Double, Double> e : velPairs) {
+                writer.write(String.format("Map.entry(%.1fd, %.1fd),\n", e.getKey(), e.getValue()));
+            }
+            writer.write("\nhoodPairs:\n");
+            for (Map.Entry<Double, Double> e : hoodPairs) {
+                writer.write(String.format("Map.entry(%.4fd, %.4fd),\n", e.getKey(), e.getValue()));
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 }

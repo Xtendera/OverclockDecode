@@ -12,7 +12,6 @@ import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 
 import org.firstinspires.ftc.teamcode.overclock.hardware.AdafruitNeoPixel;
-import org.firstinspires.ftc.teamcode.overclock.subsystems.Drive;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Intake;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.LimeLight;
 import org.firstinspires.ftc.teamcode.overclock.subsystems.Pixel;
@@ -20,51 +19,43 @@ import org.firstinspires.ftc.teamcode.overclock.subsystems.Shooter;
 
 public class Robot extends com.seattlesolvers.solverslib.command.Robot {
     private static final Robot instance = new Robot();
-    public static Robot getInstance() {
-        return instance;
-    }
-
-    public LaunchZoneDetector detector = new LaunchZoneDetector(18.0d,16.0d);
-
-    public Drive drive;
-
+    public LaunchZoneDetector detector = new LaunchZoneDetector(18.0d, 16.0d);
+    // Drivetrain motors
     public MotorEx FRmotor;
     public MotorEx FLmotor;
     public MotorEx BLmotor;
     public MotorEx BRmotor;
-
     // Shooter
     public MotorEx shooterMotor;
     public MotorEx shooterMotor2;
     public Shooter shooter;
-
+    // Hood
+    public ServoEx hoodServo;
     // Intake
     public MotorEx intakeMotor;
-    // turret motor
+    // Turret Motor
     public MotorEx turretMotor;
-
-//    public MotorEx indexMotor;
-//    public CRServo indexServo2;
     public Intake intake;
     public ServoEx ejector;
+    // Ball Sensors
     public SensorRevTOFDistance sensorIntake;
     public SensorRevColorV3 sensorMid;
     public SensorRevColorV3 sensorFlipper;
-
+    // LED Controllers
     public AdafruitNeoPixel pixelController;
     public Pixel pixel;
-
+    // LimeLight and Swivel Servo
     public Limelight3A ll;
     public ServoEx swivel;
-
     public LimeLight limelight;
-
-    // Flipper
+    // Gate and Kicker
     public CRServoEx kickerServo;
     public ServoEx gateServo;
+//    public ServoEx tipperServo;
 
-    // The hood
-    public ServoEx hoodServo;
+    public static Robot getInstance() {
+        return instance;
+    }
 
     public void init(HardwareMap hwMap) {
 
@@ -76,35 +67,17 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         turretMotor = new MotorEx(hwMap, "turret");
         turretMotor.setRunMode(Motor.RunMode.RawPower);
         turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-//        turretMotor.setRunMode(Motor.RunMode.PositionControl);
-//        turretMotor.motorEx.setMode(DcMotor.RunMode.RUN_TO_POSITION);
-//        turretMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
-//        turretMotor.setPositionCoefficient(0.05);
-//        double kP = turretMotor.getPositionCoefficient();
-
-
 
         FRmotor.setRunMode(Motor.RunMode.RawPower);
         FLmotor.setRunMode(Motor.RunMode.RawPower);
         BLmotor.setRunMode(Motor.RunMode.RawPower);
         BRmotor.setRunMode(Motor.RunMode.RawPower);
 
-        drive = new Drive();
-
-//        camera = hwMap.get(WebcamName.class, "Webcam 1");
-
-        shooterMotor = new MotorEx(hwMap, "shooter"); // .setCachingTolerance(0.01f);
-//        shooterMotor.setRunMode(Motor.RunMode.RawPower);
-//        shooterMotor.setRunMode(Motor.RunMode.RawPower);
-//        shooterMotor.setVeloCoefficients(0.01f, 0.00f, 0.0f);
-//        shooterMotor.setVeloCoefficients(0.00f, 0.00f, 0.0f);
-//        shooterMotor.setFeedforwardCoefficients(0.0079f, 0.0056f);
-//        shooterMotor.setFeedforwardCoefficients(0.035f, 0.42f, 40.93f);
+        shooterMotor = new MotorEx(hwMap, "shooter");
 
         shooterMotor2 = new MotorEx(hwMap, "shooter2");
         shooterMotor2.setInverted(true);
 
-        //shooterMotor.motorEx.setVelocityPIDFCoefficients(5.5f, 0.117f, 0.04f, 12.5f);
         shooter = new Shooter();
 
         intakeMotor = new MotorEx(hwMap, "intake").setCachingTolerance(0.01f);
@@ -141,7 +114,10 @@ public class Robot extends com.seattlesolvers.solverslib.command.Robot {
         gateServo = new ServoEx(hwMap, "gate");
 
         hoodServo = new ServoEx(hwMap, "hood");
+
         hoodServo.setInverted(true);
+
+//        tipperServo = new ServoEx(hwMap, "tipper");
     }
 
     public Pose fromRed(Pose pose) {

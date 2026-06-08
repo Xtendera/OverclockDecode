@@ -11,15 +11,15 @@ import com.seattlesolvers.solverslib.command.SequentialCommandGroup;
 
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
-import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.TeamSelection;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
 //@Autonomous
 public class SolversAutoTemplate extends CommandOpMode {
-    public boolean isInit = false;
     private final Robot robot = Robot.getInstance();
+    private final Pose startPose = new Pose(126, 120, Math.toRadians(37));
+    public boolean isInit = false;
+    SequentialCommandGroup autoSequence;
     private Follower follower;
-
     private Timer opmodeTimer;
 
     // VERY IMPORTANT: If this is not set, bad things will happen
@@ -28,13 +28,9 @@ public class SolversAutoTemplate extends CommandOpMode {
         disable();
     }
 
-    private final Pose startPose = new Pose(126, 120, Math.toRadians(37));
-
     public void buildPaths() {
 
     }
-
-    SequentialCommandGroup autoSequence;
 
     public void initialize_selected() {
         robot.init(hardwareMap);
@@ -118,7 +114,7 @@ public class SolversAutoTemplate extends CommandOpMode {
         follower.update();
         CommandScheduler.getInstance().run();
 
-        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), false);
+        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), follower.getAcceleration());
 
         // Feedback to Driver Hub for debugging
         telemetry.addData("x", follower.getPose().getX());

@@ -21,19 +21,28 @@ import com.seattlesolvers.solverslib.pedroCommand.FollowPathCommand;
 
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
 import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
-import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.FuncCommands;
+import org.firstinspires.ftc.teamcode.overclock.opmodes.auto.common.SolverCommands;
 import org.firstinspires.ftc.teamcode.pedroPathing.Constants;
 
-//@Autonomous(group = "AAA")
-public class PartnerFar_FrontCloseGateInf extends CommandOpMode {
-    public boolean isInit = false;
-
-    private boolean isDoneInf = false;
-
+@Autonomous(group = "AAA")
+public class PartnerCloseITKANInf extends CommandOpMode { // dont do mid open and cycle twice
     private final Robot robot = Robot.getInstance();
+    private final Pose startPose = new Pose(109.5d, 131.5d, Math.toRadians(270));
+    private final Pose shootPose = new Pose(90, 83, Math.toRadians(37));
+    private final Pose shootLeavePose = new Pose(88, 112);
+    private final Pose loadMidControl1Pose = new Pose(73.2, 51.9);
+    private final Pose loadMidControl2Pose = new Pose(107, 64);
+    private final Pose loadMidPose = new Pose(128, 59);
+    private final Pose openGateControl1Pose = new Pose(97, 63.6);
+    private final Pose openGatePose = new Pose(129, 58.5f, Math.toRadians(20));
+    private final Pose loadGatePose = new Pose(132, 56, Math.toRadians(55));
+    private final Pose loadGoalPose = new Pose(125, 83);
+    public boolean isInit = false;
+    int repCount = 0;
+    SequentialCommandGroup autoSequence;
     private Follower follower;
-
     private Timer opmodeTimer;
+    private PathChain shootPreloadAndLoadMid, shootMid, openGate, loadGate, shootGate, loadGoal, shootGoal;
 
     // VERY IMPORTANT: If this is not set, bad things will happen
     @Override
@@ -41,42 +50,14 @@ public class PartnerFar_FrontCloseGateInf extends CommandOpMode {
         disable();
     }
 
-    private final Pose startPose = new Pose(126, 120, Math.toRadians(37));
-
-    private final Pose shootPose = new Pose(90, 83, Math.toRadians(37));
-    private final Pose shootLeavePose = new Pose(88, 112);
-
-    private final Pose loadMidControl1Pose = new Pose(109, 62);
-    private final Pose loadMidPose = new Pose(130, 59);
-
-    private final Pose openGateMidControl1Pose = new Pose(121, 62);
-    private final Pose openGateMidPose = new Pose(128, 66, Math.toRadians(0));
-
-    private final Pose openGateControl1Pose = new Pose(97, 63.6);
-    private final Pose openGatePose = new Pose(129, 58.5f, Math.toRadians(20));
-    private final Pose loadGatePose = new Pose(132, 55, Math.toRadians(55));
-
-    private final Pose loadGoalPose = new Pose(124, 83);
-
-    private PathChain shootPreload, loadMid, openGateMid, shootMid, openGate, loadGate, shootGate, loadGoal, shootGoal;
     public void buildPaths() {
-        shootPreload = follower.pathBuilder()
-                .addPath(new BezierLine(robot.fromRed(startPose), robot.fromRed(shootPose)))
-                .setLinearHeadingInterpolation(robot.fromRed(startPose).getHeading(), robot.fromRed(shootPose).getHeading())
-                .build();
-
-        loadMid = follower.pathBuilder()
-                .addPath(new BezierCurve(robot.fromRed(shootPose), robot.fromRed(loadMidControl1Pose), robot.fromRed(loadMidPose)))
+        shootPreloadAndLoadMid = follower.pathBuilder()
+                .addPath(new BezierCurve(robot.fromRed(startPose), robot.fromRed(loadMidControl1Pose), robot.fromRed(loadMidControl2Pose), robot.fromRed(loadMidPose)))
                 .setTangentHeadingInterpolation()
                 .build();
 
-        openGateMid = follower.pathBuilder()
-                .addPath(new BezierCurve(robot.fromRed(loadMidPose), robot.fromRed(openGateMidControl1Pose), robot.fromRed(openGateMidPose)))
-                .setLinearHeadingInterpolation(Math.toRadians(robot.degreesFromRed(0.0d)), Math.toRadians(robot.degreesFromRed(0.0d)))
-                .build();
-
         shootMid = follower.pathBuilder()
-                .addPath(new BezierCurve(robot.fromRed(openGateMidPose), robot.fromRed(loadMidControl1Pose), robot.fromRed(shootPose)))
+                .addPath(new BezierLine(robot.fromRed(loadMidPose), robot.fromRed(shootPose)))
                 .setTangentHeadingInterpolation()
                 .setReversed()
                 .build();
@@ -102,13 +83,11 @@ public class PartnerFar_FrontCloseGateInf extends CommandOpMode {
                 .build();
 
         shootGoal = follower.pathBuilder()
-                .addPath(new BezierLine(robot.fromRed(loadGoalPose), robot.fromRed(shootPose)))
+                .addPath(new BezierLine(robot.fromRed(loadGoalPose), robot.fromRed(shootLeavePose)))
                 .setTangentHeadingInterpolation()
                 .setReversed()
                 .build();
     }
-
-    SequentialCommandGroup autoSequence;
 
     public void initialize_selected() {
         MConstants.OP_MODE_TYPE = MConstants.OpModeType.AUTO;
@@ -136,48 +115,43 @@ public class PartnerFar_FrontCloseGateInf extends CommandOpMode {
                     robot.shooter.setGate(MConstants.GATE_CLOSE);
                     robot.shooter.setKicker(0.0d);
                     robot.intake.stopIntake();
-                    robot.shooter.setSetChain(shootPreload);
+//                    robot.shooter.setSetChain(shootPreload);
+                    robot.shooter.enableAutomatic();
                 }),
-                // -------- SHOOT PRELOAD --------
+                // -------- SHOOT PRELOAD AND LOAD MID --------
                 new ParallelCommandGroup(
-                        new FollowPathCommand(follower, shootPreload),
-                        FuncCommands.shootThreeRapid(follower, robot)
+                        new FollowPathCommand(follower, shootPreloadAndLoadMid),
+                        new SequentialCommandGroup(
+                                SolverCommands.shootThreeRapid(robot),
+                                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER))
+                        )
                 ),
-                // -------- LOAD AND SHOOT MID --------
+                // -------- SHOOT MID --------
                 new InstantCommand(() -> robot.shooter.setSetChain(shootMid)),
-                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-                new ParallelRaceGroup(
-                        new FollowPathCommand(follower, loadMid),
-                        new WaitUntilCommand(() -> robot.intake.isFull())
-                ),
-                new FollowPathCommand(follower, openGateMid),
-                new InstantCommand(() -> robot.intake.stopIntake()),
-
+                new InstantCommand(() -> robot.shooter.disableAutomatic()),
                 new FollowPathCommand(follower, shootMid),
-                FuncCommands.shootThreeRapidU(follower, robot),
-                // -------- LOAD AND SHOOT GOAL --------
-                new InstantCommand(() -> robot.shooter.setSetChain(shootGoal)),
-                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
-                new ParallelRaceGroup(
-                        new FollowPathCommand(follower, loadGoal),
-                        new WaitUntilCommand(() -> robot.intake.isFull())
-                ),
                 new InstantCommand(() -> robot.intake.stopIntake()),
-
-                new FollowPathCommand(follower, shootGoal),
-                FuncCommands.shootThreeRapidU(follower, robot),
+                SolverCommands.shootThreeRapidU(follower, robot),
                 // -------- LOAD AND SHOOT GATE --------
-//                new InstantCommand(() -> robot.shooter.setSetChain(shootGate)),
-                new InstantCommand(() -> robot.shooter.enableAutomatic()),
+                new InstantCommand(() -> robot.shooter.setSetChain(shootGate)),
                 new RepeatCommand(new SequentialCommandGroup(
                         new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
                         new ParallelRaceGroup(
                                 new SequentialCommandGroup(
                                         new FollowPathCommand(follower, openGate),
                                         new WaitCommand(100),
-                                        new FollowPathCommand(follower, loadGate),
-                                        new WaitCommand(550),
-                                        new FollowPathCommand(follower, shootGate)
+                                        new FollowPathCommand(follower, loadGate).withTimeout(2500),
+                                        new ParallelRaceGroup(
+                                                new WaitCommand(500),
+                                                new WaitUntilCommand(() -> robot.intake.isFull())
+                                        ),
+                                        new ParallelCommandGroup(
+                                                new FollowPathCommand(follower, shootGate),
+                                                new SequentialCommandGroup(
+                                                        new WaitCommand(200),
+                                                        new InstantCommand(() -> robot.intake.stopIntake())
+                                                )
+                                        )
                                 ),
                                 new RepeatCommand(
                                         new InstantCommand(() -> {
@@ -187,11 +161,30 @@ public class PartnerFar_FrontCloseGateInf extends CommandOpMode {
                                         })
                                 )
                         ),
-                        new InstantCommand(() -> robot.intake.stopIntake()),
+//                        new InstantCommand(() -> robot.intake.stopIntake()),
 
-                        FuncCommands.shootThreeRapidU(follower, robot)
+                        SolverCommands.shootThreeRapidU(follower, robot),
+                        new InstantCommand(() -> repCount++)
 
-                ))
+                )).interruptOn(() -> repCount == 3),
+                // -------- LOAD AND SHOOT GOAL --------
+                new InstantCommand(() -> robot.shooter.setSetChain(shootGoal)),
+//                new InstantCommand(() -> robot.shooter.enableAutomatic()),
+                new InstantCommand(() -> robot.intake.setIntakePower(MConstants.INTAKE_POWER)),
+                new ParallelRaceGroup(
+                        new FollowPathCommand(follower, loadGoal),
+                        new WaitUntilCommand(() -> robot.intake.isFull())
+                ),
+//                new InstantCommand(() -> robot.intake.stopIntake()),
+
+                new ParallelCommandGroup(
+                        new FollowPathCommand(follower, shootGoal),
+                        new SequentialCommandGroup(
+                                new WaitCommand(200),
+                                new InstantCommand(() -> robot.intake.stopIntake())
+                        )
+                ),
+                SolverCommands.shootThreeRapidU(follower, robot)
         );
     }
 
@@ -253,7 +246,7 @@ public class PartnerFar_FrontCloseGateInf extends CommandOpMode {
             MConstants.robotPos = currPose;
         }
 
-        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), true);
+        robot.shooter.update(follower.getPose(), follower.getVelocity().getXComponent(), follower.getVelocity().getYComponent(), follower.getAcceleration());
 
         // Feedback to Driver Hub for debugging
         telemetry.addData("x", follower.getPose().getX());
@@ -263,3 +256,4 @@ public class PartnerFar_FrontCloseGateInf extends CommandOpMode {
         telemetry.update();
     }
 }
+

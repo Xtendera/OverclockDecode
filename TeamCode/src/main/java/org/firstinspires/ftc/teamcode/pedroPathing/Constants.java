@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.pedroPathing;
 
-import com.pedropathing.control.FilteredPIDFCoefficients;
 import com.pedropathing.control.PIDFCoefficients;
 import com.pedropathing.control.PredictiveBrakingCoefficients;
 import com.pedropathing.follower.Follower;
@@ -19,9 +18,8 @@ public class Constants {
     public static FollowerConstants followerConstants = new FollowerConstants()
             .mass(15.19534d)
             .headingPIDFCoefficients(new PIDFCoefficients(1, 0, 0.09, 0.014))
-            .predictiveBrakingCoefficients(new PredictiveBrakingCoefficients(0.1d, 0.2634025908621845d, -4.1740111680167507e-4d))
-            .centripetalScaling(0.0d)
-            ;
+            .predictiveBrakingCoefficients(new PredictiveBrakingCoefficients(0.1d, 0.05595464037391174d, 0.0016933509745641557d))
+            .centripetalScaling(0.0d);
 
     public static PathConstraints pathConstraints = new PathConstraints(0.94, 100, 1f, 1f);
     public static MecanumConstants driveConstants = new MecanumConstants()
@@ -34,8 +32,8 @@ public class Constants {
             .leftRearMotorDirection(DcMotorSimple.Direction.REVERSE)
             .rightFrontMotorDirection(DcMotorSimple.Direction.FORWARD)
             .rightRearMotorDirection(DcMotorSimple.Direction.FORWARD)
-            .xVelocity(80.8805257482d)
-            .yVelocity(56.0628788986d);
+            .xVelocity(67.00567146361344d)
+            .yVelocity(44.828127402958906d);
 
     public static PinpointConstants localizerConstants = new PinpointConstants()
             .forwardPodY(6.5f)

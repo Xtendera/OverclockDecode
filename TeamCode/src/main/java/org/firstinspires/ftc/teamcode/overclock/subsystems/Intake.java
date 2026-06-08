@@ -1,7 +1,6 @@
 package org.firstinspires.ftc.teamcode.overclock.subsystems;
 
 import com.seattlesolvers.solverslib.command.SubsystemBase;
-import com.seattlesolvers.solverslib.hardware.motors.Motor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.teamcode.overclock.globals.MConstants;
@@ -9,15 +8,16 @@ import org.firstinspires.ftc.teamcode.overclock.globals.Robot;
 
 public class Intake extends SubsystemBase {
     private final Robot robot = Robot.getInstance();
-
-    public void setIntakeMotorPower(Double power) {
-        robot.intakeMotor.set(power);
-    }
-
     private long nextUpdateTime = 0;
     private boolean sense1Cache = false;
     private boolean sense2Cache = false;
     private boolean sense3Cache = false;
+
+    private int[] sense3Val;
+
+    public void setIntakeMotorPower(Double power) {
+        robot.intakeMotor.set(power);
+    }
 
     public boolean isSense1() {
         return sense1Cache;
@@ -29,6 +29,10 @@ public class Intake extends SubsystemBase {
 
     public boolean isSense3() {
         return sense3Cache;
+    }
+
+    public int[] getSense3() {
+        return sense3Val;
     }
 
     @Override
@@ -47,7 +51,9 @@ public class Intake extends SubsystemBase {
 //            sense3Cache = colorsFlipper[2] >= SENSOR_FLIPPER_GREEN_THRES || colorsFlipper[3] >= SENSOR_FLIPPER_BLUE_THRES;
 //            double distanceFlipper = robot.sensorFlipper.distance(DistanceUnit.INCH);
 //            sense3Cache = distanceFlipper < MConstants.GATE_SENSOR_THRES;
-            sense3Cache = colorsFlipper[3] > MConstants.GATE_BLUE_THRES;
+            sense3Cache = colorsFlipper[3] > MConstants.GATE_BLUE_THRESH;
+
+            sense3Val = colorsFlipper;
 
             if (sense3Cache) {
                 int[] colorsMid = robot.sensorMid.getARGB();
@@ -55,12 +61,12 @@ public class Intake extends SubsystemBase {
 
 //                double distanceMid = robot.sensorMid.distance(DistanceUnit.INCH);
 //                sense2Cache = distanceMid < MConstants.MID_SENSOR_THRES;
-                sense2Cache = colorsMid[3] > MConstants.MID_BLUE_THRES;
+                sense2Cache = colorsMid[3] > MConstants.MID_BLUE_THRESH;
             }
 
             if (sense3Cache && sense2Cache) {
                 double distance = robot.sensorIntake.getDistance(DistanceUnit.INCH);
-                sense1Cache = distance < MConstants.INTAKE_SENSOR_THRES;
+                sense1Cache = distance < MConstants.INTAKE_SENSOR_THRESH;
             }
 
             robot.pixel.update();

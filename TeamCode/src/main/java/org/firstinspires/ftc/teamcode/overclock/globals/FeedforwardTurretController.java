@@ -25,8 +25,9 @@ public class FeedforwardTurretController {
 
     /**
      * Call every loop cycle.
-     * @param currentPos  current encoder position
-     * @param target      live target position (changes each cycle)
+     *
+     * @param currentPos current encoder position
+     * @param target     live target position (changes each cycle)
      * @return motor power
      */
     public double update(double currentPos, double target) {
@@ -35,7 +36,7 @@ public class FeedforwardTurretController {
         if (!initialized) {
             // First cycle — no previous data to compute velocity from
             lastTarget = target;
-            lastTime   = timer.getElapsedTimeSeconds();
+            lastTime = timer.getElapsedTimeSeconds();
             initialized = true;
 
             // PID only for the first cycle
@@ -45,7 +46,7 @@ public class FeedforwardTurretController {
         }
 
         double now = timer.getElapsedTimeSeconds();
-        double dt  = now - lastTime;
+        double dt = now - lastTime;
 
         // Estimate how fast the target is moving
         double targetVel = 0;
@@ -67,7 +68,7 @@ public class FeedforwardTurretController {
         output = pidOutput + ff;
 
         lastTarget = target;
-        lastTime   = now;
+        lastTime = now;
 
         return output;
     }
@@ -77,6 +78,11 @@ public class FeedforwardTurretController {
         timer.resetTimer();
     }
 
-    public void setKV(double kV) { this.kV = kV; }
-    public void setKS(double kS) { this.kS = kS; }
+    public void setKV(double kV) {
+        this.kV = kV;
+    }
+
+    public void setKS(double kS) {
+        this.kS = kS;
+    }
 }

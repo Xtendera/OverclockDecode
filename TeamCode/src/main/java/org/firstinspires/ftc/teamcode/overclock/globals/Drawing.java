@@ -10,15 +10,15 @@ import com.pedropathing.paths.Path;
 import com.pedropathing.paths.PathChain;
 import com.pedropathing.util.PoseHistory;
 
+// Class used to draw robot and paths on the Panels Visualizer. Most of the code is taken from the Tuning file from PedroPathing
 public class Drawing {
     public static final double ROBOT_RADIUS = 9; // woah
-    private static final FieldManager panelsField = PanelsField.INSTANCE.getField();
-
-    private static final Style robotLook = new Style(
-            "", "#3F51B5", 0.75
-    );
     public static final Style historyLook = new Style(
             "", "#4CAF50", 0.75
+    );
+    private static final FieldManager panelsField = PanelsField.INSTANCE.getField();
+    private static final Style robotLook = new Style(
+            "", "#3F51B5", 0.75
     );
 
     /**
