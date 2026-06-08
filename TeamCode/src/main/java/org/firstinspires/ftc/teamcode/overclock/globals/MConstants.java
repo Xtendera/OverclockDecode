@@ -15,8 +15,8 @@ public class MConstants {
     // Turret
     public static final double TURRET_KP = 1702.68449197861 / (2 * Math.PI);
     // Goal position for the red side
-    public static final Pose RED_GOAL_POS = new Pose(137.5, 137);
-    public static final Pose BLUE_GOAL_POS = new Pose(4.2f, 137);
+    public static final Pose RED_GOAL_POS = new Pose(20, 90);
+    public static final Pose BLUE_GOAL_POS = new Pose(125f, 90);
     // Shooter offset from the center of the robot
     public static final Pose SHOOTER_OFFSET = new Pose(1.7135d, 2.252d);
     // Shooter Bang-Bang Threshold
@@ -24,42 +24,56 @@ public class MConstants {
     // Velocity, hood, and time look-up tables for the shooter
     public static final ArrayList<Map.Entry<Double, Double>> velTable = new ArrayList<>(
             List.of(
-                    Map.entry(48.0d, 994.8d),
-                    Map.entry(55.7d, 1026.5d),
-                    Map.entry(63.2d, 1026.2d),
-                    Map.entry(67.3d, 1059.1d),
-                    Map.entry(69.1d, 1058.5d),
-                    Map.entry(75.4d, 1058.6d),
-                    Map.entry(81.9d, 1123.2d),
-                    Map.entry(90.1d, 1156.4d),
-                    Map.entry(98.4d, 1197.7d),
-                    Map.entry(109.4d, 1277.3d),
-                    Map.entry(122.0d, 1316.9d),
-                    Map.entry(133.3d, 1401.8d),
-                    Map.entry(137.9d, 1472.0d),
-                    Map.entry(142.8d, 1481.9d),
-                    Map.entry(153.2d, 1520.4d),
-                    Map.entry(163.2d, 1540.4d)
+                    Map.entry(20.6d, 500.3d),
+                    Map.entry(38.6, 507.6),
+                    Map.entry(43.5d, 650.4d),
+                    Map.entry(53.5, 679.0),
+                    Map.entry(58.3, 687.5),
+                    Map.entry(60.5d, 780.6d),
+                    Map.entry(78.0, 889.1),
+                    Map.entry(82.0d, 864.1d),
+                    Map.entry(90.0d, 962.5d),
+                    Map.entry(91.2,897.9),
+                    Map.entry(93.7d, 962.4d),
+                    Map.entry(105.3d, 1070.4d),
+                    Map.entry(110.3d, 1055.1d),
+                    Map.entry(137.6d, 1192.1d)
+//                    Map.entry(109.4d, 1277.3d),
+//                    Map.entry(122.0d, 1316.9d),
+//                    Map.entry(133.3d, 1401.8d),
+//                    Map.entry(137.9d, 1472.0d),
+//                    Map.entry(142.8d, 1481.9d),
+//                    Map.entry(153.2d, 1520.4d),
+//                    Map.entry(163.2d, 1540.4d)
             )
     );
     public static final ArrayList<Map.Entry<Double, Double>> hoodTable = new ArrayList<>(
             List.of(
-                    Map.entry(48.0d, 0.8611d),
-                    Map.entry(55.7d, 0.8461d),
-                    Map.entry(63.2d, 0.7894d),
-                    Map.entry(67.3d, 0.8328d),
-                    Map.entry(69.1d, 0.7894d),
-                    Map.entry(75.4d, 0.7539d),
-                    Map.entry(81.9d, 0.7539d),
-                    Map.entry(90.1d, 0.7539d),
-                    Map.entry(98.4d, 0.7517d),
-                    Map.entry(109.4d, 0.7189d),
-                    Map.entry(122.0d, 0.7189d),
-                    Map.entry(133.3d, 0.6778d),
-                    Map.entry(137.9d, 0.6606d),
-                    Map.entry(142.8d, 0.6606d),
-                    Map.entry(153.2d, 0.6650d),
-                    Map.entry(163.2d, 0.6750d)
+                    Map.entry(20.6d, 0.8717d),
+                    Map.entry(38.6, 0.86),
+                    Map.entry(43.4d, 0.8644d),
+                    Map.entry(53.5,0.87),
+                    Map.entry(58.3, 0.86),
+                    Map.entry(60.4d, 0.82d),
+                    Map.entry(78.0, 0.87),
+                    Map.entry(81.9d, 0.7544d),
+                    Map.entry(90.0d, 0.7544d),
+                    Map.entry(91.2d, 0.87d),
+                    Map.entry(94d, 0.7544d),
+                    Map.entry(105d, 0.7544d),
+                    Map.entry(110d, 0.7544d),
+                    Map.entry(137.6d, 0.7544d)
+
+//                    Map.entry(81.9d, 0.7544d),
+//                    Map.entry(90.1d, 0.7539d),
+//                    Map.entry(98.4d, 0.7517d),
+//                    Map.entry(109.4d, 0.7189d),
+//                    Map.entry(122.0d, 0.7189d),
+//                    Map.entry(133.3d, 0.6778d),
+//                    Map.entry(137.9d, 0.6606d),
+//                    Map.entry(142.8d, 0.6606d),
+//                    Map.entry(153.2d, 0.6650d),
+//                    Map.entry(163.2d, 0.6750d)
 
             )
     );

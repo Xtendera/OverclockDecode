@@ -100,11 +100,11 @@ public class TeleOp extends CommandOpMode {
 
         // Add command triggers here
 
-        driver.getGamepadButton(GamepadKeys.Button.OPTIONS).whenPressed(
-                () -> follower.setPose(robot.fromRed(new Pose(128.5, 79, Math.toRadians(0)))));
+//        driver.getGamepadButton(GamepadKeys.Button.OPTIONS).whenPressed(
+//                () -> follower.;
 
         driver.getGamepadButton(GamepadKeys.Button.SHARE).whenPressed(
-                () -> follower.setPose(robot.fromRed(new Pose(9, 8, Math.toRadians(180))))
+                () -> follower.setPose(robot.fromRed(new Pose(9, 8, Math.toRadians(0))))
 
         );
 
@@ -112,9 +112,9 @@ public class TeleOp extends CommandOpMode {
                 () -> robot.shooter.toggleTracking()
         );
 
-//        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
-//                () -> robot.tipperServo.set(MConstants.TIPPER_OPEN)
-//        );
+        driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
+                () -> //set goal pose to opposite color
+        );
 
         driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
                 () -> follower.setPose(robot.fromRed(new Pose(33, 8, Math.toRadians(0)))));
