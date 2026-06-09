@@ -113,7 +113,9 @@ public class TeleOp extends CommandOpMode {
         );
 
         driver.getGamepadButton(GamepadKeys.Button.DPAD_DOWN).whenPressed(
-                () -> //set goal pose to opposite color
+                () -> MConstants.ALLIANCE_COLOR = (MConstants.ALLIANCE_COLOR == MConstants.AllianceColor.RED)
+                        ? MConstants.AllianceColor.BLUE
+                        : MConstants.AllianceColor.RED
         );
 
         driver.getGamepadButton(GamepadKeys.Button.DPAD_LEFT).whenPressed(
