@@ -34,8 +34,8 @@ public class MConstants {
                     Map.entry(82.0d, 864.1d),
                     Map.entry(90.0d, 962.5d),
                     Map.entry(91.2,897.9),
-                    Map.entry(93.7d, 962.4d),
-                    Map.entry(105.3d, 1070.4d),
+                    Map.entry(93.7d, 942.4d),
+                    Map.entry(105.3d, 969.4d),
                     Map.entry(110.3d, 1055.1d),
                     Map.entry(137.6d, 1192.1d)
 //                    Map.entry(109.4d, 1277.3d),
