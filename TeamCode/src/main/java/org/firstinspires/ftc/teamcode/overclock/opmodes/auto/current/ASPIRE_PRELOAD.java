@@ -38,8 +38,8 @@ public class ASPIRE_PRELOAD extends CommandOpMode {
     private final Pose startPose = new Pose(104, 64, Math.toRadians(270));
 
     private final Pose preload = new Pose(104,55, Math.toRadians(270));
-    private final Pose intakeAlignPose = new Pose(102,  9, Math.toRadians(180));
-    private final Pose intakeEnd1Pose = new Pose( 57,  9, Math.toRadians(180));
+    private final Pose intakeAlignPose = new Pose(102,  7.5, Math.toRadians(180));
+    private final Pose intakeEnd1Pose = new Pose( 57,  7.5, Math.toRadians(180));
     private final Pose intakeAlign2Pose = new Pose(102, 14, Math.toRadians(180));
     private final Pose intakeEnd2Pose = new Pose( 57, 14, Math.toRadians(180));
 
